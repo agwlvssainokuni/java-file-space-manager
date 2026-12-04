@@ -2,6 +2,8 @@ package com.example.filespace.config;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -28,8 +30,11 @@ public record TransferRule(String from, String to, Set<TransferAction> actions) 
         if (to == null || to.isEmpty()) {
             throw new IllegalArgumentException("許可ルールの送信先が空です");
         }
-        if (actions == null || actions.isEmpty() || actions.contains(null)) {
+        if (actions == null || actions.isEmpty()) {
             throw new IllegalArgumentException("許可ルール " + from + " -> " + to + " の操作が空です");
+        }
+        if (actions.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("許可ルール " + from + " -> " + to + " の操作に null が含まれています");
         }
         actions = Set.copyOf(EnumSet.copyOf(actions));
     }
@@ -43,6 +48,6 @@ public record TransferRule(String from, String to, Set<TransferAction> actions) 
      * @return 許可ルール
      */
     public static TransferRule of(String from, String to, TransferAction... actions) {
-        return new TransferRule(from, to, Set.copyOf(Arrays.asList(actions)));
+        return new TransferRule(from, to, new HashSet<>(Arrays.asList(actions)));
     }
 }

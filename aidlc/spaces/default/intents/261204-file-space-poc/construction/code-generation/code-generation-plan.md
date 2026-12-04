@@ -57,7 +57,7 @@
     - 不正な設定は `IllegalArgumentException` とする。
   - `TransferPolicy`：明示ルールと自動生成ルール（`@temp`⇔`@temp`、`@temp`⇔各機能ID領域）をまとめる。同じ `(送信元, 送信先)` に明示ルールがあれば、明示ルールを優先する。
     - 判定の入力は「現在の機能ID」で、自動生成の `@temp`⇔機能ID領域 は、その領域が現在の機能IDと一致するときだけ有効にする。
-- [ ] **Step 6：Step 5 のテストを書いて実行する**（FR6.1〜FR6.5, FR3.5, FR7.5）
+- [x] **Step 6：Step 5 のテストを書いて実行する**（FR6.1〜FR6.5, FR3.5, FR7.5）
   - `FileSpacesConfigTest`：仕様書 4.2 と同じ構成が組み立てられる。`app` なし、`@temp` の重複、未定義の基底ディレクトリ、ID の重複、未定義IDのルール、`..` を含むサブパスは、それぞれ `IllegalArgumentException` になる。
   - `TransferPolicyTest`：自動ルールが生成される。明示ルールが優先される。自動の `@temp`⇔機能ID領域 は、現在の機能IDのときだけ有効になる。
 - [ ] **Step 7：境界検証と `FileSpaces` を実装する**（FR8, FR6.6, FR2.4）

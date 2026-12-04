@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -100,7 +101,7 @@ public record FileSpacesConfig(
         if (list == null) {
             throw new IllegalArgumentException(label + "のリストが null です");
         }
-        if (list.contains(null)) {
+        if (list.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException(label + "のリストに null が含まれています");
         }
         return List.copyOf(list);

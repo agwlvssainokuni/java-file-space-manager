@@ -1,0 +1,146 @@
+package com.example.filespace.config;
+
+import static com.example.filespace.config.TransferAction.COPY;
+import static com.example.filespace.config.TransferAction.MOVE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.example.filespace.TestConfigs;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** FR6.1〜FR6.4, FR7.5：設定の組み立てと構築時の検証。 */
+class FileSpacesConfigTest {
+
+    private static final Path ROOT = Path.of("/data");
+
+    @Test
+    void buildsSpecConfig() {
+        FileSpacesConfig config = TestConfigs.specConfig(ROOT);
+
+        assertEquals(3, config.baseDirectories().size());
+        assertEquals(4, config.spaces().size());
+        assertEquals(3, config.transfers().size());
+        assertEquals(SpaceDefinition.TEMP_ID, config.tempSpace().orElseThrow().id());
+        assertEquals(Set.of(COPY), config.transfers().get(2).actions());
+    }
+
+    @Test
+    void listsAreUnmodifiable() {
+        List<TransferRule> rules = new ArrayList<>(TestConfigs.specTransfers());
+        FileSpacesConfig config =
+                new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules);
+        rules.clear();
+
+        assertEquals(3, config.transfers().size());
+        assertThrows(UnsupportedOperationException.class, () -> config.transfers().clear());
+    }
+
+    @Test
+    void requiresAppBaseDirectory() {
+        List<BaseDirectory> bases = List.of(new BaseDirectory("sftp-partner-a", ROOT.resolve("a")));
+        List<SpaceDefinition> spaces = List.of(SpaceDefinition.function("F", "sftp-partner-a", ""));
+
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, spaces, List.of()));
+        assertTrue(e.getMessage().contains("app"));
+    }
+
+    @Test
+    void rejectsDuplicateTempSpace() {
+        List<SpaceDefinition> spaces = new ArrayList<>(TestConfigs.specSpaces());
+        spaces.add(SpaceDefinition.temp("sftp-partner-a", "tmp2"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), spaces, List.of()));
+    }
+
+    @Test
+    void rejectsUndefinedBaseDirectory() {
+        List<SpaceDefinition> spaces = new ArrayList<>(TestConfigs.specSpaces());
+        spaces.add(SpaceDefinition.function("FUNC_X", "no-such-base", "x"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), spaces, List.of()));
+    }
+
+    @Test
+    void rejectsDuplicateSpaceId() {
+        List<SpaceDefinition> spaces = new ArrayList<>(TestConfigs.specSpaces());
+        spaces.add(SpaceDefinition.function(TestConfigs.FUNC_INGEST, "sftp-partner-b", "other"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), spaces, List.of()));
+    }
+
+    @Test
+    void rejectsDuplicateBaseDirectoryName() {
+        List<BaseDirectory> bases = new ArrayList<>(TestConfigs.baseDirectories(ROOT));
+        bases.add(new BaseDirectory("app", ROOT.resolve("app2")));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(bases, TestConfigs.specSpaces(), List.of()));
+    }
+
+    @Test
+    void rejectsRuleWithUndefinedSpaceId() {
+        List<TransferRule> rules = List.of(TransferRule.of(TestConfigs.FUNC_INGEST, "FUNC_UNKNOWN", COPY));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"../escape", "a/../b", "/abs", "a//b", "a/", "./a", "a\\b"})
+    void rejectsInvalidSubPath(String subPath) {
+        assertThrows(IllegalArgumentException.class, () -> SpaceDefinition.function("F", "app", subPath));
+    }
+
+    @Test
+    void rejectsOverlappingSpacesInSameBaseDirectory() {
+        List<SpaceDefinition> nested = List.of(
+                SpaceDefinition.function("F1", "app", "functions"),
+                SpaceDefinition.function("F2", "app", "functions/F2"));
+        List<SpaceDefinition> rootAndChild = List.of(
+                SpaceDefinition.temp("app", "temp"),
+                SpaceDefinition.function("F_ROOT", "app", ""));
+        List<BaseDirectory> bases = List.of(new BaseDirectory("app", ROOT));
+
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, nested, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, rootAndChild, List.of()));
+    }
+
+    @Test
+    void allowsSiblingSpacesWithCommonNamePrefix() {
+        List<SpaceDefinition> siblings = List.of(
+                SpaceDefinition.function("F1", "app", "functions/F"),
+                SpaceDefinition.function("F2", "app", "functions/F2"));
+        List<BaseDirectory> bases = List.of(new BaseDirectory("app", ROOT));
+
+        assertEquals(2, new FileSpacesConfig(bases, siblings, List.of()).spaces().size());
+    }
+
+    @Test
+    void rejectsInconsistentTempDefinition() {
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition("TEMP2", "app", "t", true));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SpaceDefinition(SpaceDefinition.TEMP_ID, "app", "t", false));
+    }
+
+    @Test
+    void rejectsEmptyRuleActions() {
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", "B", Set.of()));
+        assertThrows(IllegalArgumentException.class, () -> TransferRule.of("A", "B"));
+    }
+
+    @Test
+    void ruleActionsAreCopied() {
+        assertEquals(Set.of(COPY, MOVE), TransferRule.of("A", "B", MOVE, COPY).actions());
+    }
+}
