@@ -6,7 +6,7 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 
 設計判断とその理由、オーバーヘッドの計測結果は [docs/design-notes.md](docs/design-notes.md) にまとめています。
 
-## 主な型（パッケージ `com.example.filespace`）
+## 主な型（パッケージ `cherry.filespace`）
 
 | 型 | 役割 |
 |----|------|
@@ -23,8 +23,8 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 設定は Java コードで組み立てます。不正な設定は、`record` の構築時に `IllegalArgumentException` になります。
 
 ```java
-import static com.example.filespace.config.TransferAction.COPY;
-import static com.example.filespace.config.TransferAction.MOVE;
+import static cherry.filespace.config.TransferAction.COPY;
+import static cherry.filespace.config.TransferAction.MOVE;
 
 FileSpacesConfig config = new FileSpacesConfig(
         // 基底ディレクトリ：app は必須。連携用は任意個
@@ -38,7 +38,7 @@ FileSpacesConfig config = new FileSpacesConfig(
                 SpaceDefinition.function("FUNC_INGEST", "app", "functions/FUNC_INGEST"),
                 SpaceDefinition.function("FUNC_SFTP_A_ROOT", "sftp-partner-a", ""),
                 SpaceDefinition.function("FUNC_SFTP_B_OUT", "sftp-partner-b", "outbox")),
-        // 明示の許可ルール（向きあり）
+        // 許可ルール（機能ID領域どうし。向きあり）。@temp は書けない
         List.of(
                 TransferRule.of("FUNC_INGEST", "FUNC_SFTP_A_ROOT", COPY, MOVE),
                 TransferRule.of("FUNC_SFTP_A_ROOT", "FUNC_INGEST", COPY, MOVE),
@@ -48,10 +48,15 @@ FileSpacesConfig config = new FileSpacesConfig(
 FileSpaces spaces = FileSpaces.initialize(config);
 ```
 
-次の標準ルールは自動で加わります。同じ `(送信元, 送信先)` に明示ルールがあれば、明示ルールが優先されます。
+許可ルールには機能ID領域どうしの転送だけを書きます。自動で加わるルールはありません。送信元または送信先に `@temp` を書いた許可ルールは、設定の構築時に `IllegalArgumentException` になります（以前の版では書けました。互換性のない変更です）。
 
-- `@temp` ⇔ `@temp` の copy / move
-- `@temp` ⇔ 各機能ID領域 の copy / move（現在の機能IDの領域に対してだけ有効）
+一時領域は、許可判定では「現在の機能ID」の領域として扱います。一時領域は自分の機能ID領域の作業場であり、自分の機能IDの権限を引き継ぎます。
+
+- 自分の一時領域どうし、自分の一時領域 ⇔ 自分の機能ID領域 の copy / move は、許可ルールなしで許可されます。
+- 自分の一時領域 → 他の機能ID領域 X は `(現在の機能ID → X)` のルールで、X → 自分の一時領域 は `(X → 現在の機能ID)` のルールで判定します。
+- 機能IDが束縛されていなければ、一時領域どうしの copy / move だけが許可されます。
+
+上の設定の例では、`FUNC_INGEST` の処理なら、一時領域から `FUNC_SFTP_A_ROOT` へ copy / move でき、`FUNC_SFTP_B_OUT` へは copy だけできます。`FUNC_SFTP_B_OUT` の処理では、一時領域から `FUNC_SFTP_A_ROOT` へは転送できません。
 
 ## 使い方
 
@@ -59,9 +64,11 @@ FileSpaces spaces = FileSpaces.initialize(config);
 
 | 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 他の機能ID領域 | 他のインスタンスの一時領域 |
 |------|:---:|:---:|:---:|:---:|
-| `listFiles` | 可 | 可 | 自領域との間に許可ルールがあれば可 | 不可 |
+| `listFiles` | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
 | 読み書き・ディレクトリ作成・削除 | 可 | 可 | 不可 | 不可 |
-| `copy` / `move` | 可 | 可 | 許可ルールがあれば可（どちらかが自領域であること） | 不可 |
+| `copy` / `move` | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域は現在の機能IDとして判定） | 不可 |
+
+`copy`（と、別ファイルシステム間の `move`）は、送信先と同じディレクトリに `.filespace-tmp-` で始まる一時名でコピーし、完成してから送信先の名前に付け替えます。コピー中に送信先の名前で書きかけのものが見えることはありません。
 
 ### Web（リクエストごと）
 
@@ -77,7 +84,7 @@ server.createContext("/ingest", exchange -> {
             try (OutputStream out = manager.newOutputStream(work.path("upload.dat"), false)) {
                 exchange.getRequestBody().transferTo(out);
             }
-            // 自分の機能ID領域へ移す（@temp ⇔ 自分の機能ID領域 は自動で許可される）
+            // 自分の機能ID領域へ移す（一時領域 ⇔ 自分の機能ID領域 は許可ルールなしで許可される）
             manager.move(work.path("upload.dat"), manager.currentSpace().path("inbox/upload.dat"));
             return "ok";
         } // close() で一時領域は消える
@@ -98,6 +105,10 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
                 manager.copy(entry.path(), partnerA.path("incoming/" + entry.path().fileName()));
             }
         }
+        // 一時領域で作ったものも、FUNC_INGEST -> FUNC_SFTP_A_ROOT のルールで連携先へ送れる
+        TempSpace work = manager.createTempSpace();
+        writeSummary(manager, work.path("summary.csv")); // 一時領域で集計結果を作る（アプリ側の処理）
+        manager.move(work.path("summary.csv"), partnerA.path("incoming/summary.csv"));
     }
 });
 ```
@@ -106,7 +117,8 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 
 - `FileSpaceManager` はスレッドセーフではありません。1 つの処理（1 スレッド）の中で使い、必ず閉じてください。
 - 機能IDの束縛は、同じスレッド内の呼び出しにだけ伝わります。別のスレッドで基盤を使う場合は、そのスレッドで束縛し直してください。
-- 相対パスに `..`、先頭の `/`、`.` だけの要素、空要素（`a//b`、末尾の `/`）、バックスラッシュ、NUL 文字は使えません。URL から取り出した値は、デコードしてから渡してください。
+- 相対パスに `..`、先頭の `/`、`.` だけの要素、空要素（`a//b`、末尾の `/`）、バックスラッシュ、NUL 文字、`.filespace-tmp-` で始まる要素は使えません。URL から取り出した値は、デコードしてから渡してください。
+- `.filespace-tmp-` は基盤が copy の作業中に使う予約接頭辞です。この名前のものは `listFiles` に現れず、配下にこの名前を含むディレクトリは copy / move できません。プロセスが copy の途中で異常終了すると、この名前のものが送信先のディレクトリに残ることがあります。
 - 領域外を指すシンボリックリンクをたどる操作は拒否されます。`delete` の対象がリンクなら、リンク自体だけを消します。
 
 ## ビルド・テスト・計測
@@ -121,7 +133,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 ./gradlew test
 
 # 特定のテストクラスだけ
-./gradlew test --tests 'com.example.filespace.TraversalAttackTest'
+./gradlew test --tests 'cherry.filespace.TraversalAttackTest'
 
 # オーバーヘッドの計測（テストではありません。結果は docs/design-notes.md に記録しています）
 ./gradlew benchmark
