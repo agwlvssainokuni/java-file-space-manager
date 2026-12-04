@@ -51,7 +51,7 @@
   - 拒否の規則（FR1.2）：`..` を含む、先頭が `/`、`.` だけの要素がある、空要素がある（末尾 `/` を含む）、`\` または NUL を含む。
 - [x] **Step 4：Step 3 のテストを書いて実行する**（FR1.1〜FR1.5）
   - `SpacePathTest`：受理（`a/b/c`、空文字＝ルート）、`resolve`、`parent`、`fileName`、`equals`。FR1 の受け入れ条件にある 7 つの拒否パターンは、パラメータ化テストで 1 件ずつ確かめる。
-- [ ] **Step 5：設定と許可テーブルを実装する**（FR6, FR3.4, FR3.5, FR7.5）
+- [x] **Step 5：設定と許可テーブルを実装する**（FR6, FR3.4, FR3.5, FR7.5）
   - `FileSpacesConfig`、`SpaceDefinition`、`TransferRule`、`TransferAction`。いずれも `record` / enum とし、検証はコンパクトコンストラクタで行う。
     - 検証内容：`app` が必須、`@temp` は 1 つだけ、未定義の基底ディレクトリの参照、領域IDの重複、未定義IDを参照するルール、サブパスの規則。
     - 不正な設定は `IllegalArgumentException` とする。
