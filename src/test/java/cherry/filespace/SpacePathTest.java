@@ -60,10 +60,11 @@ class SpacePathTest {
         assertNotEquals(SPACE.path("a/b"), SPACE.path("a/c"));
     }
 
-    /** FR1 の受け入れ条件にある 7 つの拒否パターンに、補足のパターンを加えたもの。 */
+    /** FR1 の受け入れ条件にある 7 つの拒否パターンに、補足のパターンと予約接頭辞のパターン（FR2.7）を加えたもの。 */
     @ParameterizedTest
     @ValueSource(strings = {"../a", "a/../b", "/a", "./a", "a//b", "a/", "a\\b",
-            "..", ".", "a/..", "a/.", "/", "//", "a\0b"})
+            "..", ".", "a/..", "a/.", "/", "//", "a\0b",
+            ".filespace-tmp-", ".filespace-tmp-x", "a/.filespace-tmp-x", ".filespace-tmp-x/a"})
     void rejectsInvalidPatterns(String relativePath) {
         assertThrows(InvalidSpacePathException.class, () -> SPACE.path(relativePath));
     }
@@ -76,5 +77,12 @@ class SpacePathTest {
     @Test
     void allowsDotsInsideNames() {
         assertEquals("a..b/.hidden/c...", SPACE.path("a..b/.hidden/c...").relativePath());
+    }
+
+    /** FR2.7：予約接頭辞で「始まる」要素だけを拒否する。似た名前は受理する。 */
+    @Test
+    void allowsNamesSimilarToReservedPrefix() {
+        assertEquals("x.filespace-tmp-a/.filespace-tmpa/.filespace",
+                SPACE.path("x.filespace-tmp-a/.filespace-tmpa/.filespace").relativePath());
     }
 }

@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +22,6 @@ class CopyMoveTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
     private final FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
-
-    /** 常に別ファイルシステムの失敗を返す差し替え。 */
-    private static final AtomicMover CROSS_FS = (source, target) -> {
-        throw new AtomicMoveNotSupportedException(source.toString(), target.toString(), "模擬：別ファイルシステム");
-    };
 
     private Path ingestDir() {
         return functionDir(FUNC_INGEST);
@@ -126,7 +121,8 @@ class CopyMoveTest extends SpaceTestSupport {
                     assertInstanceOf(AccessDeniedException.class, e.getCause());
                 });
             }
-            assertFalse(Files.exists(sftpADir().resolve("moved")), "途中の宛先は削除する");
+            assertFalse(Files.exists(sftpADir().resolve("moved")), "宛先の最終名は作らない");
+            assertEquals(List.of(), reservedEntries(sftpADir()), "作業中の一時名のものは削除する");
             assertTrue(Files.exists(ingestDir().resolve("tree/a.txt")), "元は残す");
         } finally {
             chmod(unreadable, "rw-r--r--");

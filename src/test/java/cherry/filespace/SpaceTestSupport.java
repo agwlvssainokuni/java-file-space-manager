@@ -5,12 +5,15 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,6 +24,18 @@ import org.junit.jupiter.api.io.TempDir;
  * 3 つの基底ディレクトリと、領域外の置き場 {@code outside} を作り、仕様書 4.2 と同じ構成で初期化する。
  */
 abstract class SpaceTestSupport {
+
+    /**
+     * 別ファイルシステムの移動を模擬する差し替え。移動元と移動先の親ディレクトリが異なれば
+     * {@link AtomicMoveNotSupportedException} を投げる。copy の最終段（同じディレクトリの中での一時名 → 最終名の
+     * 付け替え）は、実際にも同じファイルシステムの中で行われるため、標準の実装で移動する。
+     */
+    static final AtomicMover CROSS_FS = (source, target) -> {
+        if (!source.getParent().equals(target.getParent())) {
+            throw new AtomicMoveNotSupportedException(source.toString(), target.toString(), "模擬：別ファイルシステム");
+        }
+        AtomicMover.DEFAULT.move(source, target);
+    };
 
     @TempDir
     Path tempDir;
@@ -89,5 +104,14 @@ abstract class SpaceTestSupport {
 
     static boolean isPosix(Path path) {
         return path.getFileSystem().supportedFileAttributeViews().contains("posix");
+    }
+
+    /** dir 直下にある、予約接頭辞 {@code .filespace-tmp-} で始まる名前（copy の作業中の一時名）。 */
+    static List<String> reservedEntries(Path dir) throws IOException {
+        try (Stream<Path> children = Files.list(dir)) {
+            return children.map(p -> p.getFileName().toString())
+                    .filter(name -> name.startsWith(SpacePathSupport.RESERVED_PREFIX))
+                    .toList();
+        }
     }
 }
