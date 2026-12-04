@@ -96,6 +96,20 @@ public final class FileSpaces {
     }
 
     /**
+     * 処理単位ごとの {@link FileSpaceManager} を作る。使い終わったら必ず閉じる。
+     *
+     * @return 新しいマネージャ
+     */
+    public FileSpaceManager openManager() {
+        return openManager(AtomicMover.DEFAULT);
+    }
+
+    /** テスト用：アトミックな移動を差し替えたマネージャを作る。 */
+    FileSpaceManager openManager(AtomicMover mover) {
+        return new DefaultFileSpaceManager(this, mover);
+    }
+
+    /**
      * 設定を返す。
      *
      * @return 設定

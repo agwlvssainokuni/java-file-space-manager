@@ -65,7 +65,7 @@
     - シンボリックリンクの判定：自分自身がリンクかを `NOFOLLOW_LINKS` で調べる。
     - delete 用の解決：リンク自体を対象にし、親ディレクトリの実パスで検証する。R-07 の方針による。
   - `FileSpaces`：基底ディレクトリの存在確認（なければ `IllegalArgumentException`）、領域ルートの作成と実パスの保持、`openManager()`。
-- [ ] **Step 8：`DefaultFileSpaceManager` を実装する**（FR2.2〜FR2.6, FR3, FR4, FR5）
+- [x] **Step 8：`DefaultFileSpaceManager` を実装する**（FR2.2〜FR2.6, FR3, FR4, FR5）
   - 自領域の判定：現在の機能IDの領域と、このインスタンスが払い出した `TempSpace` の集合。
   - `currentSpace` / `space` / `createTempSpace`（`@temp` ルート配下に UUID 名のディレクトリを作る）。
   - `listFiles`：直下のみ、名前順、シンボリックリンクは除外する。
