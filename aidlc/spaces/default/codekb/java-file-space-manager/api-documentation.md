@@ -1,76 +1,68 @@
-# API 一覧
+# API Documentation — java-file-space-manager
 
-HTTP / RPC のエンドポイントはない。このライブラリの API は Java の公開型とメソッドである。パッケージ名は現在 `com.example.filespace`（今回の意図 (3) で `cherry.filespace` に変わる）。
+HTTP・gRPC・CLI の公開エンドポイントはない。公開面は Java ライブラリ API（パッケージ `cherry.filespace` と `cherry.filespace.config`）と、Gradle の独自タスク `benchmark` だけである。例外の使い分けは `docs/design-notes.md` 1.1 を参照。
 
-## 入口：`FileSpaces`
+## 1. 入口：`FileSpaces`（public final、不変、スレッド間で共有可）
 
-| メソッド | 内容 |
-|------|------|
-| `static FileSpaces initialize(FileSpacesConfig)` | 基底ディレクトリの存在確認、領域ルートの作成と実パス解決、重なり・基底外の拒否（`IllegalArgumentException`）、作成失敗は `SpaceIoException` |
-| `FileSpaceManager openManager()` | 処理単位ごとのマネージャを作る（`AtomicMover.DEFAULT` を使う） |
-| `FileSpacesConfig config()` / `TransferPolicy policy()` | 設定・許可テーブルを返す |
-| `openManager(AtomicMover)`、`functionRoot(String)`、`tempRoot()` | パッケージ内（テスト・実装用） |
+| メソッド | 説明 | 例外 |
+|---------|------|------|
+| `static FileSpaces initialize(FileSpacesConfig config)` | 基底ディレクトリと領域ルートを実パスで解決し、なければ領域ルートを作る | `IllegalArgumentException`（基底ディレクトリがない・ディレクトリでない、領域ルートが基底外、領域ルートの重なり）、`SpaceIoException`、`NullPointerException`（`config` が null） |
+| `FileSpaceManager openManager()` | 処理単位ごとのマネージャを作る | — |
+| `FileSpacesConfig config()` | 設定を返す | — |
+| `TransferPolicy policy()` | 許可テーブルを返す | — |
 
-## 処理単位の窓口：`FileSpaceManager`（`AutoCloseable`、非スレッドセーフ）
+パッケージプライベート：`openManager(AtomicMover)`、`openManager(AtomicMover, LinkCreator)`（テスト用）、`Optional<Path> functionRoot(String)`、`Optional<Path> tempRoot()`。
 
-| メソッド | 対象 | 主な例外 |
-|------|------|------|
-| `TempSpace createTempSpace()` | `@temp` 配下に UUID 名のディレクトリを払い出す | `@temp` 未定義・閉じた後は `SpaceAccessDeniedException` |
-| `FunctionSpace currentSpace()` | 束縛中の機能IDの領域 | 未束縛・未定義は `SpaceAccessDeniedException` |
-| `FunctionSpace space(String)` | 指定機能IDのハンドル（権限は与えない） | 未定義は `SpaceAccessDeniedException` |
-| `List<SpaceEntry> listFiles(SpacePath)` | 直下の一覧（名前順、リンク・特殊ファイル・表せない名前は除く） | 権限なし `SpaceAccessDeniedException`、不在・非ディレクトリ `SpaceIoException` |
-| `InputStream newInputStream(SpacePath)` | 自領域の通常ファイルの読み込み | 権限なし・通常ファイルでない `SpaceAccessDeniedException` |
-| `OutputStream newOutputStream(SpacePath, boolean overwrite)` | 自領域への書き込み（親を作る） | 既存かつ `overwrite=false` は `SpaceIoException` |
-| `void createDirectories(SpacePath)` | 自領域のディレクトリ作成 | |
-| `void delete(SpacePath)` | 自領域の削除（ディレクトリは配下ごと、リンクはリンク自体） | 領域ルートは `SpaceAccessDeniedException` |
-| `void copy(SpacePath source, SpacePath target)` | 領域間コピー（ディレクトリは再帰） | 許可なし・リンク `SpaceAccessDeniedException`、自分の配下へ `InvalidSpacePathException`、宛先が既存 `SpaceIoException` |
-| `void move(SpacePath source, SpacePath target)` | 領域間移動（ATOMIC_MOVE、不可ならコピー → 削除） | copy と同じ＋領域ルートの移動は拒否 |
-| `void close()` | 払い出した一時領域をすべて削除（2 回目以降は何もしない） | 一部失敗は最後に `SpaceIoException` |
+## 2. 操作：`FileSpaceManager`（public interface、`AutoCloseable`、スレッドセーフではない）
 
-### 操作の許可（README の表と実装の対応）
+| メソッド | 許可される対象 | 主な例外 |
+|---------|---------------|---------|
+| `TempSpace createTempSpace()` | — | `SpaceAccessDeniedException`（`@temp` 未定義、閉じた後）、`SpaceIoException` |
+| `FunctionSpace currentSpace()` | — | `SpaceAccessDeniedException`（未束縛、設定にない機能ID） |
+| `FunctionSpace space(String functionId)` | ハンドルの取得だけ（権限は与えない） | `SpaceAccessDeniedException`（設定にない、null） |
+| `List<SpaceEntry> listFiles(SpacePath directory)` | 自領域、現在の機能IDとの間に（向きを問わず）ルールがある他の機能ID領域 | `SpaceAccessDeniedException`、`SpaceIoException`（存在しない・ディレクトリでない） |
+| `InputStream newInputStream(SpacePath file)` | 自領域、通常のファイルのみ | `SpaceAccessDeniedException`（通常のファイルでない、領域外）、`SpaceIoException` |
+| `OutputStream newOutputStream(SpacePath file, boolean overwrite)` | 自領域。親がなければ作る | 同上。`overwrite=false` で既存なら `SpaceIoException` |
+| `void createDirectories(SpacePath directory)` | 自領域 | `SpaceAccessDeniedException`、`SpaceIoException` |
+| `void delete(SpacePath target)` | 自領域。リンクはリンク自体だけ。領域ルートは不可 | `SpaceAccessDeniedException`、`SpaceIoException`（存在しない） |
+| `void copy(SpacePath source, SpacePath target)` | 自領域の暗黙許可＋許可ルール。一時名経由のアトミックなコピー | `SpaceAccessDeniedException`（許可なし、リンク・予約名を含む）、`InvalidSpacePathException`（自分の配下へ）、`SpaceIoException`（宛先が既にある等） |
+| `void move(SpacePath source, SpacePath target)` | `copy` と同じ判定。領域ルートは不可 | `copy` と同じ。別 FS ではコピー → 削除に切り替え |
+| `void close()` | 払い出した一時領域をすべて削除。2 回目以降は何もしない | `SpaceIoException`（一部を削除できなかった。残りは試みる） |
 
-| 操作 | 自機能ID領域 | 自分の一時領域 | 他の機能ID領域 | 他インスタンスの一時領域 |
-|------|:---:|:---:|:---:|:---:|
-| `listFiles` | 可 | 可 | 自領域との間に有効なルールがあれば可 | 不可 |
-| 読み書き・作成・削除 | 可 | 可 | 不可 | 不可 |
-| `copy` / `move` | 可 | 可 | 許可ルールがあれば可（どちらかが自領域） | 不可 |
+転送の判定順序（`DefaultFileSpaceManager#checkTransfer`）：①他インスタンスの一時領域なら拒否 → ②どちらも自領域でなければ拒否 → ③自分の一時領域どうしは許可 → ④一時領域が絡み機能ID未束縛なら拒否 → ⑤一時領域を現在の機能IDに置き換えて同じ ID なら許可 → ⑥`TransferPolicy#allows` で判定。
 
-**現行の判定規則（今回の意図 (1) の対象）**：許可テーブルを引くときの領域IDは、機能ID領域は機能ID、一時領域は常に `@temp` である（`DefaultFileSpaceManager#policyId`）。`listFiles` の「自領域との間のルール」は、現在の機能IDとの間のルールと、一時領域を 1 つ以上払い出していれば `@temp` との間のルールを見る（`#isListableOther`）。そのため「自分の一時領域 → 他の機能ID領域」は、`現在の機能ID → 他領域` の明示ルールがあっても拒否される。
+## 3. 値オブジェクト
 
-## 許可テーブル：`TransferPolicy`（不変）
-
-| メソッド | 内容 |
-|------|------|
-| `static TransferPolicy from(FileSpacesConfig)` | 明示ルールに、`@temp` があれば標準ルール（`@temp ⇔ @temp` 無条件、`@temp ⇔ 各機能ID` はその機能IDが現在の機能IDのときだけ有効）を加える。同じ `(送信元, 送信先)` に明示ルールがあれば明示を優先 |
-| `boolean allows(from, to, action, currentFunctionId)` | 向き付きで判定 |
-| `boolean hasAnyRule(a, b, currentFunctionId)` | 向きを問わず有効なルールがあるか（`listFiles` 用） |
-
-## 領域とパス
-
-| 型 | 主なメンバー |
-|------|------|
+| 型 | 主なメンバ |
+|----|-----------|
 | `sealed interface Space permits TempSpace, FunctionSpace` | `id()`、`rootPath()`、`path(String)` |
-| `record FunctionSpace(String functionId)` | `id()` は機能ID |
-| `record TempSpace(String id)` | ID は UUID 文字列。手作りしても自領域にならない |
-| `sealed interface SpacePath permits SpacePathSupport.DefaultSpacePath` | `space()`、`relativePath()`、`fileName()`、`parent()`、`resolve(String)`、`static root(Space)`、`static of(Space, String)`。`toString()` は `<領域ID>:/<相対パス>` |
-| `SpacePathSupport` | `create(Space, String)`、`validate(String)`（`..`・先頭 `/`・`.`・空要素・`\`・NUL を拒否） |
-| `record SpaceEntry(SpacePath path, EntryType type, long size)` | `EntryType` は `FILE` / `DIRECTORY` |
-| `ExecutionContext.FUNCTION_ID` | `ScopedValue<String>` |
+| `record FunctionSpace(String functionId)` | null・空文字は不可 |
+| `record TempSpace(String id)` | null・空文字は不可。自領域かどうかはマネージャが払い出し記録で判定 |
+| `sealed interface SpacePath permits SpacePathSupport.DefaultSpacePath` | `space()`、`relativePath()`、`fileName()`、`Optional<SpacePath> parent()`、`resolve(String)`、`static root(Space)`、`static of(Space, String)` |
+| `final class SpacePathSupport` | `static SpacePath create(Space, String)`、`static void validate(String)`（null も `InvalidSpacePathException`）。パッケージ内：`RESERVED_PREFIX = ".filespace-tmp-"`、`isReservedName(String)` |
+| `record SpaceEntry(SpacePath path, EntryType type, long size)` | `EntryType { FILE, DIRECTORY }` |
+| `final class ExecutionContext` | `static final ScopedValue<String> FUNCTION_ID` |
+| `final class TransferPolicy` | `static from(FileSpacesConfig)`、`allows(fromId, toId, action, currentFunctionId)`、`hasAnyRule(a, b, currentFunctionId)`（`currentFunctionId` は判定に使わない） |
 
-## 例外
+相対パスの規則（`SpacePathSupport.validate`）：null、`..` の要素、先頭 `/`、`.` だけの要素、空要素、バックスラッシュ、NUL、予約接頭辞 `.filespace-tmp-`（大文字小文字を区別しない）で始まる要素を拒否する。空文字は領域ルート。
 
-`SpaceException`（非チェック、基底）の下に `InvalidSpacePathException`（パス規則違反、自分の配下への転送）、`SpaceAccessDeniedException`（権限違反・領域外・領域ルート・閉じた後・特殊ファイル）、`SpaceIoException`（I/O、`getCause()` は `IOException`）。設定の不正は `IllegalArgumentException`。
+## 4. 例外（すべて非チェック）
 
-## 設定（`config` パッケージ）
+`SpaceException extends RuntimeException` の下に `InvalidSpacePathException`（パス規則違反、自分の配下への copy/move）、`SpaceAccessDeniedException`（権限違反、領域外、領域ルートの削除・移動、閉じた後、通常でないファイル、予約名）、`SpaceIoException`（I/O エラー。`IOException getCause()`）。設定の不正は `IllegalArgumentException`。
+
+## 5. 設定：`cherry.filespace.config`
 
 | 型 | 内容 |
-|------|------|
-| `record FileSpacesConfig(List<BaseDirectory>, List<SpaceDefinition>, List<TransferRule>)` | `app` 必須、名前・ID の重複不可、`@temp` は 1 つまで、未定義参照不可、同じ基底内の重なり不可。`tempSpace()` |
-| `record BaseDirectory(String name, Path path)` | |
-| `record SpaceDefinition(String id, String baseDirectory, String subPath, boolean ephemeral)` | `TEMP_ID = "@temp"`、`temp(base, sub)`、`function(id, base, sub)` |
-| `record TransferRule(String from, String to, Set<TransferAction> actions)` | `of(from, to, actions...)` |
-| `enum TransferAction` | `COPY`、`MOVE` |
+|----|------|
+| `record FileSpacesConfig(List<BaseDirectory>, List<SpaceDefinition>, List<TransferRule>)` | 構築時に検証（`app` 必須、名前・ID の重複不可、`@temp` は 1 つまで、未定義の参照不可、ルールに `@temp` 不可、同じ基底内の領域の重なり不可）。`APP_BASE_DIRECTORY = "app"`、`Optional<SpaceDefinition> tempSpace()` |
+| `record BaseDirectory(String name, Path path)` | 名前・パスは必須 |
+| `record SpaceDefinition(String id, String baseDirectory, String subPath, boolean ephemeral)` | `TEMP_ID = "@temp"`、`static temp(base, subPath)`、`static function(id, base, subPath)`。サブパスは相対パスの規則で検証 |
+| `record TransferRule(String from, String to, Set<TransferAction> actions)` | 操作は空不可。`static of(from, to, TransferAction...)` |
+| `enum TransferAction { COPY, MOVE }` | — |
 
-## パッケージ内の差し替え口
+## 6. ビルドのタスク
 
-`@FunctionalInterface interface AtomicMover { void move(Path, Path) throws IOException; }`、`DEFAULT` は `Files.move(src, dst, ATOMIC_MOVE)`。テストは `AtomicMoveNotSupportedException` を投げる実装で別ファイルシステムを模擬する。
+| タスク | 内容 |
+|-------|------|
+| `./gradlew build` / `test` | コンパイル（`-Xlint:all -Werror`）と JUnit 5 のテスト |
+| `./gradlew benchmark` | `OverheadBenchmark` を test の実行時クラスパスで実行し、基盤経由と素の `Files` の処理時間を比べる。作業ディレクトリは `build/benchmark` |

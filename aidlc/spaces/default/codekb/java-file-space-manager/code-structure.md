@@ -1,65 +1,57 @@
-# コード構成
+# Code Structure — java-file-space-manager
 
 ## ディレクトリ構成
 
 ```text
 ./
-├── build.gradle.kts            ビルド定義（Java 25、JUnit 5、benchmark タスク）
-├── settings.gradle.kts         rootProject.name
+├── build.gradle.kts            ビルド定義（Kotlin DSL）
+├── settings.gradle.kts         rootProject.name = "java-file-space-manager"
 ├── gradle/wrapper/             Gradle Wrapper 9.9.0
-├── gradlew, gradlew.bat        Wrapper スクリプト（生成物）
-├── README.md                   使い方（日本語）
-├── docs/design-notes.md        設計判断・計測結果
+├── gradlew, gradlew.bat        Wrapper のスクリプト
+├── README.md                   使い方・設定・ビルド手順
+├── docs/design-notes.md        設計判断・計測結果・既知の限界
 ├── LICENSE                     Apache License 2.0
 └── src/
-    ├── main/java/com/example/filespace/          コア API と実装（17 ファイル）
-    │   └── config/                               設定（5 ファイル）
-    └── test/java/com/example/filespace/          テスト・補助・計測（17 ファイル）
-        └── config/                               設定のテスト（1 ファイル）
+    ├── main/java/cherry/filespace/          本体（18 ファイル）
+    │   └── config/                          設定（5 ファイル）
+    └── test/java/cherry/filespace/          テスト・テスト支援・計測（20 ファイル）
+        └── config/                          設定のテスト（1 ファイル）
 ```
 
-リソースディレクトリ（`src/*/resources`）はない。
+ソースは Java のみ（main 1,957 行、test 2,964 行。合計 4,921 行）。リソース（`src/*/resources`）はない。
 
-## パッケージ
+## パッケージ構成
 
-| パッケージ | 役割 |
-|------|------|
-| `com.example.filespace` | 公開 API（`FileSpaces`、`FileSpaceManager`、領域とパスの型、例外）とパッケージ内実装（`DefaultFileSpaceManager`、`PathGuard`、`AtomicMover`） |
-| `com.example.filespace.config` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferRule`）と `TransferAction` |
+| パッケージ | 役割 | 公開性 |
+|-----------|------|--------|
+| `cherry.filespace` | 公開 API（`FileSpaces`、`FileSpaceManager`、`Space` 系、`SpacePath`、`SpaceEntry`、`ExecutionContext`、`TransferPolicy`、例外）と実装（`DefaultFileSpaceManager`、`PathGuard`、`AtomicMover`、`LinkCreator`） | 実装クラスはパッケージプライベート |
+| `cherry.filespace.config` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferRule`）と enum `TransferAction` | すべて public |
 
-## ファイルの分類（main）
+テストは本体と同じパッケージ名（`cherry.filespace`、`cherry.filespace.config`）に置き、パッケージプライベートの型（`PathGuard`、`AtomicMover`、`LinkCreator`、`SpacePathSupport.DefaultSpacePath`、`FileSpaces#openManager(AtomicMover, LinkCreator)`）を直接使う。`module-info.java` と `package-info.java` はない。
 
-| 分類 | ファイル |
-|------|------|
-| Service / UseCase | `DefaultFileSpaceManager.java`、`FileSpaces.java`、`TransferPolicy.java` |
-| インタフェース（公開 API） | `FileSpaceManager.java`、`Space.java`、`SpacePath.java` |
-| Model / 値オブジェクト | `FunctionSpace.java`、`TempSpace.java`、`SpaceEntry.java` |
-| Utility / 検証 | `PathGuard.java`、`SpacePathSupport.java` |
-| 差し替え口 | `AtomicMover.java` |
-| 実行コンテキスト | `ExecutionContext.java` |
-| 例外 | `SpaceException.java`、`SpaceAccessDeniedException.java`、`InvalidSpacePathException.java`、`SpaceIoException.java` |
-| Configuration | `config/FileSpacesConfig.java`、`config/BaseDirectory.java`、`config/SpaceDefinition.java`、`config/TransferRule.java`、`config/TransferAction.java` |
+## ファイルの分類
 
-テストファイルの分類は [code-quality-assessment.md](code-quality-assessment.md) の「テスト」を参照。
+各ファイルの責務と依存は `component-inventory.md` に一覧がある。ここでは分類だけを示す。
+
+| 分類 | main | test |
+|------|------|------|
+| Service / ファサード | `FileSpaceManager`、`DefaultFileSpaceManager`、`FileSpaces` | — |
+| Model / 値オブジェクト | `Space`、`FunctionSpace`、`TempSpace`、`SpacePath`、`SpaceEntry` | — |
+| Utility / 検証 | `SpacePathSupport`、`PathGuard`、`TransferPolicy` | — |
+| Adapter / 差し替え口 | `AtomicMover`、`LinkCreator` | — |
+| Context | `ExecutionContext` | — |
+| 例外 | `SpaceException`、`InvalidSpacePathException`、`SpaceAccessDeniedException`、`SpaceIoException` | — |
+| Configuration | `config/FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferRule`、`TransferAction` | `TestConfigs` |
+| Test 支援 | — | `SpaceTestSupport`（抽象基底）、`PropagationWorkload` |
+| Test | — | `AccessControlTest`、`AtomicCopyTest`、`BatchPropagationTest`、`CopyMoveTest`、`ExecutionContextTest`、`FileOperationsTest`、`FileSpacesInitTest`、`ForgedSpacePathTest`、`SpacePathTest`、`SpecialFileTest`、`TempSpaceLifecycleTest`、`TempSpacePermissionTest`、`TransferPolicyTest`、`TraversalAttackTest`、`WebPropagationTest`、`config/FileSpacesConfigTest` |
+| 計測（テストではない） | — | `OverheadBenchmark`（`main` メソッドあり、`./gradlew benchmark` で実行） |
 
 ## コードのパターン
 
-- **sealed interface と record**：`Space permits TempSpace, FunctionSpace`、`SpacePath permits SpacePathSupport.DefaultSpacePath`。権限判定は `switch` のパターンマッチ（`DefaultFileSpaceManager#isOwn`、`#rootOf`）
-- **compact constructor での検証**：設定の record と値オブジェクトは構築時に検証し、不正なら `IllegalArgumentException`（設定）または `InvalidSpacePathException`（パス）
-- **非チェック例外への変換**：I/O の `IOException` はすべて `SpaceIoException`（原因を必ず保持）に包む
-- **不変の共有オブジェクトと可変の処理単位オブジェクトの分離**：`FileSpaces`・`TransferPolicy` は不変、`DefaultFileSpaceManager` は非スレッドセーフ
-- **テスト用の差し替え口**：パッケージ内の `AtomicMover` と `FileSpaces#openManager(AtomicMover)`
-- **要件 ID の参照**：Javadoc とコメントに FR / NFR / R-xx を記す
-
-## 命名と言語
-
-- 識別子は英語の Java 慣習（クラスは PascalCase、メソッドは camelCase）
-- Javadoc・コメント・例外メッセージ・テストのメッセージは日本語
-- ファイルは UTF-8（`options.encoding = "UTF-8"`）
-
-## パッケージ名変更（今回の意図 (3)）で動くもの
-
-- `src/main/java/com/example/filespace/` と `src/test/java/com/example/filespace/` のディレクトリ（`cherry/filespace/` へ）
-- 40 個の Java ファイルの `package` 文と `import` / `import static` 文
-- `build.gradle.kts` の `group`（5 行目）と `benchmark` タスクの `mainClass` 文字列（35 行目）
-- `README.md` と `docs/design-notes.md` のパッケージ名・パス表記（箇所は [code-quality-assessment.md](code-quality-assessment.md) を参照）
+- **sealed による閉じた型**：`Space permits TempSpace, FunctionSpace`、`SpacePath permits SpacePathSupport.DefaultSpacePath`。`DefaultFileSpaceManager#isOwn` / `#rootOf` はパターンマッチの `switch` で網羅する。
+- **record と compact コンストラクタでの検証**：`FunctionSpace`、`TempSpace`、`SpaceEntry`、設定の `record` 4 つ。リストは `List.copyOf`、集合は `Set.copyOf` で不変にする。
+- **差し替え口の定数実装**：`AtomicMover.DEFAULT`（ラムダ）、`LinkCreator.DEFAULT`（メソッド参照）。テスト用のオーバーロード `FileSpaces#openManager(AtomicMover[, LinkCreator])` はパッケージプライベート。
+- **例外の包み方**：`IOException` は `SpaceIoException(message, cause)` に包み、原因を必ず保持する（`getCause()` の戻り値を `IOException` に絞る）。後始末の失敗は `addSuppressed`。
+- **リンクをたどらない操作**：`LinkOption.NOFOLLOW_LINKS` を定数 `NOFOLLOW` として多用する。
+- **Javadoc とコメントは日本語**。要件ID（`FR2.1` など）とレビュー指摘ID（`R-01` など）をコメントで参照する。
+- **テストの構成**：`SpaceTestSupport` が `@TempDir` の下に 3 つの基底ディレクトリと領域外の `outside` を作り、仕様書 4.2 の構成（`TestConfigs.specConfig`）で初期化する。`runAs` / `callAs` で機能IDを束縛する。POSIX 権限や `mkfifo` が要るテストは `assumeTrue` でスキップできる。

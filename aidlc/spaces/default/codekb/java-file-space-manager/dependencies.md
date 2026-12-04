@@ -1,38 +1,41 @@
-# 依存関係
+# Dependencies — java-file-space-manager
 
 ## 外部依存
 
-| 構成 | 依存 | バージョン | 備考 |
-|------|------|------|------|
-| `testImplementation` | `org.junit:junit-bom`（platform） | 5.13.4 | |
-| `testImplementation` | `org.junit.jupiter:junit-jupiter` | BOM による | |
-| `testRuntimeOnly` | `org.junit.platform:junit-platform-launcher` | BOM による | |
-| リポジトリ | Maven Central | — | |
+バージョンと用途は `technology-stack.md` の「ライブラリ」に一覧がある。要点だけを示す。
 
-本体（main）は JDK 以外のライブラリに依存しない（`build.gradle.kts:18-19` のコメント、NFR4）。この制約は今回の変更でも維持する。
+| 構成 | 依存 |
+|------|------|
+| `implementation` / `api`（main） | なし（JDK のみ。NFR4） |
+| `testImplementation` | JUnit BOM 5.13.4、`junit-jupiter` |
+| `testRuntimeOnly` | `junit-platform-launcher` |
+
+JDK の主なモジュール：`java.base`（`java.nio.file`、`java.util`、`ScopedValue`）。テストだけ `jdk.httpserver`（`com.sun.net.httpserver`）と `java.net.http` を使う。`module-info.java` はないため、モジュールの宣言はない。
 
 ## 内部依存（パッケージ間）
 
 ```mermaid
 flowchart LR
-    F[com.example.filespace] --> C[com.example.filespace.config]
-    C --> F
+    core["cherry.filespace"] --> cfg["cherry.filespace.config"]
+    cfg --> core
 ```
 
-テキスト版：`filespace` は設定型（`FileSpacesConfig`、`SpaceDefinition`、`TransferRule`、`TransferAction`、`BaseDirectory`）を使う。逆に `config.SpaceDefinition` は `filespace.SpacePathSupport` と `filespace.InvalidSpacePathException` を使う。パッケージ単位の循環がある（クラス単位の循環ではない）。
+テキストによる代替：`cherry.filespace` → `cherry.filespace.config`（`FileSpaces`・`TransferPolicy`・`DefaultFileSpaceManager` が設定の型と `TransferAction` を使う）。`cherry.filespace.config` → `cherry.filespace`（`SpaceDefinition` が `SpacePathSupport.validate` と `InvalidSpacePathException` を使う）。2 つのパッケージは相互に参照しており、パッケージ単位の循環がある（クラス単位の循環ではない）。
 
-## 内部依存（主なクラス間）
+## 内部依存（クラス間の主なもの）
 
-| クラス | 依存先 |
-|------|------|
-| `FileSpaces` | `FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`SpaceIoException` |
-| `DefaultFileSpaceManager` | `FileSpaces`、`TransferPolicy`、`PathGuard`、`SpacePathSupport`、`AtomicMover`、`ExecutionContext`、`SpaceDefinition`、`TransferAction`、`Space` 系、例外 3 種 |
-| `TransferPolicy` | `FileSpacesConfig`、`SpaceDefinition`、`TransferRule`、`TransferAction` |
-| `PathGuard` | `SpaceAccessDeniedException`、`SpaceIoException`、`InvalidSpacePathException` |
-| `SpacePathSupport` | `Space`、`SpacePath`、`InvalidSpacePathException` |
-| `config.SpaceDefinition` | `SpacePathSupport`、`InvalidSpacePathException` |
-| `config.FileSpacesConfig` | `BaseDirectory`、`SpaceDefinition`、`TransferRule` |
+| 依存元 | 依存先 |
+|--------|--------|
+| `FileSpaces` | `FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`LinkCreator` |
+| `DefaultFileSpaceManager` | `FileSpaces`、`PathGuard`、`SpacePathSupport`、`TransferPolicy`、`AtomicMover`、`LinkCreator`、`ExecutionContext`、`Space`/`FunctionSpace`/`TempSpace`、`SpaceEntry`、例外 3 種、`TransferAction` |
+| `PathGuard` | 例外 3 種 |
+| `SpacePath` ⇔ `SpacePathSupport` | `SpacePath.of` が `SpacePathSupport.create` を呼び、`SpacePath` の `permits` が `SpacePathSupport.DefaultSpacePath` を挙げる（同じパッケージ内の相互参照） |
+| `FunctionSpace` / `TempSpace` | `SpacePath`（`root`、`of`） |
+| `TransferPolicy` | `FileSpacesConfig`、`TransferRule`、`TransferAction` |
+| `SpaceDefinition` | `SpacePathSupport`、`InvalidSpacePathException` |
+| テスト | `SpaceTestSupport` ← 12 のテストクラス（`FileSpacesInitTest`、`SpacePathTest`、`TransferPolicyTest`、`config/FileSpacesConfigTest` 以外）。`TestConfigs` ← ほぼすべてのテストと `OverheadBenchmark` |
 
-## ビルドとパッケージ名の結びつき
+## このワークフローとの関係
 
-`build.gradle.kts:35` の `mainClass = "com.example.filespace.OverheadBenchmark"` は文字列なので、パッケージ名を変えてもコンパイルでは検出されない（`./gradlew benchmark` の実行時に初めて失敗する）。今回の意図 (3) で併せて変える必要がある。
+- JSpecify を足すと、main に初めて外部の依存（注釈）が入る。NFR4 との整合（`compileOnly` にするか、`api` で公開するか）を決める必要がある。
+- ArchUnit で「ファイル API は本体の実装の中だけ」を表すとき、`config` → `cherry.filespace` の参照と、テストが同じパッケージにあることを考慮する（`code-quality-assessment.md` を参照）。

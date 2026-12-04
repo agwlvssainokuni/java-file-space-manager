@@ -1,133 +1,153 @@
-# アーキテクチャ
+# Architecture — java-file-space-manager
 
 ## Architecture Analysis
 
 ### System Overview
 
-単一モジュールの Java 25 ライブラリ。アプリ全体で共有する不変の `FileSpaces`（設定・許可テーブル・領域ルートの実パス）と、処理単位ごとに作る可変の `FileSpaceManager`（払い出した一時領域の表を持つ）の 2 層で構成される。現在の機能IDは操作のたびに `ScopedValue` から読むため、コア API は HTTP やバッチフレームワークに依存しない。
+単一の Gradle プロジェクトで作る、外部依存のない Java 25 ライブラリである。入口の `FileSpaces`（アプリ全体で 1 つ、不変）が設定から領域ルートを実パスで解決し、処理単位ごとに `FileSpaceManager`（実装は `DefaultFileSpaceManager`）を払い出す。マネージャは、受け取った `SpacePath` を検証し直し、権限を判定し、`PathGuard` で実パスの境界を検証してから `java.nio.file.Files` を呼ぶ。
 
 ### Architectural Style
 
-モノリシックなライブラリ（デプロイ単位なし）。インタフェース `FileSpaceManager` とパッケージ内実装 `DefaultFileSpaceManager` を分け、権限判定（`TransferPolicy`）・境界検証（`PathGuard`）・パス検証（`SpacePathSupport`）・アトミック移動（`AtomicMover`）を小さな協力クラスに分けている。証拠：`build.gradle.kts` は `java` プラグインのみで `application` などがない。
+モノリシックなライブラリ（単一モジュール、2 パッケージ）。根拠：`settings.gradle.kts` は `rootProject.name` だけ、`build.gradle.kts` は `java` プラグインだけ。サーバーやエントリポイント（`main`）は本体になく、利用側のアプリから呼ばれる。設計の型は「ファサード＋値オブジェクト＋差し替え口」：
+
+- ファサード：`FileSpaceManager`（公開 interface）と `DefaultFileSpaceManager`（パッケージ内の final クラス）
+- 値オブジェクト：`SpacePath`（sealed、実装は `SpacePathSupport.DefaultSpacePath` の 1 つ）、`Space`（sealed：`FunctionSpace` / `TempSpace`）、`SpaceEntry`、設定の `record`
+- 差し替え口：`AtomicMover`、`LinkCreator`（パッケージ内の関数型 interface。テストで別ファイルシステムや割り込みを模擬する）
 
 ### Component Relationships
 
 ```mermaid
 flowchart LR
-    App[利用アプリ] --> FS[FileSpaces]
-    App --> FSM[FileSpaceManager]
-    App --> EC[ExecutionContext]
-    FS --> CFG[config.FileSpacesConfig]
-    FS --> TP[TransferPolicy]
-    FS -->|openManager| DFSM[DefaultFileSpaceManager]
-    DFSM -.implements.-> FSM
-    DFSM --> TP
-    DFSM --> PG[PathGuard]
-    DFSM --> SPS[SpacePathSupport]
-    DFSM --> AM[AtomicMover]
-    DFSM --> EC
-    TP --> CFG
+    App["利用側アプリ"] --> FS["FileSpaces"]
+    App --> EC["ExecutionContext.FUNCTION_ID"]
+    FS --> CFG["config: FileSpacesConfig"]
+    FS --> TP["TransferPolicy"]
+    FS -->|openManager| DFM["DefaultFileSpaceManager"]
+    DFM -.implements.-> FSM["FileSpaceManager"]
+    DFM --> SPS["SpacePathSupport"]
+    DFM --> PG["PathGuard"]
+    DFM --> TP
+    DFM --> AM["AtomicMover"]
+    DFM --> LC["LinkCreator"]
+    DFM --> EC
+    PG --> NIO["java.nio.file.Files"]
+    DFM --> NIO
+    FS --> NIO
+    AM --> NIO
+    LC --> NIO
     CFG --> SPS
 ```
 
-テキスト版：利用アプリは `FileSpaces`・`FileSpaceManager`・`ExecutionContext` を使う。`FileSpaces` は設定から `TransferPolicy` を作り、`openManager` で `DefaultFileSpaceManager`（`FileSpaceManager` の実装）を作る。`DefaultFileSpaceManager` は許可判定に `TransferPolicy`、境界検証に `PathGuard`、相対パスの再検証に `SpacePathSupport`、移動に `AtomicMover`、機能IDの取得に `ExecutionContext` を使う。`config.SpaceDefinition` もサブパスの検証に `SpacePathSupport` を使う（パッケージ間の相互依存）。
+テキストによる代替：
 
-各コンポーネントの責務は [component-inventory.md](component-inventory.md) を参照。
+- 利用側アプリ → `FileSpaces`（初期化・マネージャの払い出し）、`ExecutionContext.FUNCTION_ID`（機能IDの束縛）
+- `FileSpaces` → `FileSpacesConfig`（設定）、`TransferPolicy`（許可テーブル）、`DefaultFileSpaceManager`（`openManager` で生成）
+- `DefaultFileSpaceManager` は `FileSpaceManager` を実装し、`SpacePathSupport`（再検証）、`PathGuard`（境界検証）、`TransferPolicy`（転送の許可）、`AtomicMover`・`LinkCreator`（差し替え口）、`ExecutionContext`（現在の機能ID）を使う
+- `java.nio.file.Files` を呼ぶのは `DefaultFileSpaceManager`、`PathGuard`、`FileSpaces`、`AtomicMover`、`LinkCreator` の 5 つだけ
+- 設定（`SpaceDefinition`）は `SpacePathSupport.validate` でサブパスを検証する
 
 ### Data Flow
 
-1. 起動時：`FileSpacesConfig`（record、構築時に検証）→ `FileSpaces.initialize` が基底ディレクトリ・領域ルートを実パスに解決し、領域の重なりを拒否し、`TransferPolicy` を構築する。
-2. 処理単位ごと：`ScopedValue.where(FUNCTION_ID, id)` の中で `openManager()` → 操作 → `close()`（一時領域を削除）。
-3. 操作ごと：`SpacePath` を再検証 → 自領域・許可ルールを判定 → `PathGuard` で実パスに解決し領域ルート配下かを検証 → `java.nio.file.Files` で I/O → `IOException` を `SpaceIoException` に包む。
+1. 起動時：`FileSpacesConfig` を Java コードで組み立てる（構築時に検証、不正なら `IllegalArgumentException`）→ `FileSpaces.initialize` が基底ディレクトリと領域ルートを `toRealPath()` で解決し、重なり・基底外を拒否する。
+2. 処理ごと：機能IDを `ScopedValue` に束縛 → `openManager()` → 操作 → `close()` で払い出した一時領域を削除。
+3. 操作ごと：`SpacePath`（領域＋相対パス）→ 相対パスの再検証 → 権限判定（自領域か、許可ルールがあるか）→ 領域ルートの実パスから対象を解決して `startsWith` で境界検証 → `Files` で実行 → `IOException` は `SpaceIoException` に包む。
+4. データ（ファイル内容）は `InputStream` / `OutputStream` で呼び出し側とやり取りする。基盤は内容を解釈しない。
 
 ### Key Design Decisions
 
-| 判断 | 理由・影響（出典：`docs/design-notes.md`） |
-|------|------|
-| 疑わしい表記（`..`、先頭 `/` など）は正規化せず一律拒否 | 抜け道を作りにくい（1.2 節） |
-| 実パス（`toRealPath`）による境界検証を全操作で行う | シンボリックリンクによる領域外到達を防ぐ。TOCTOU は既知の限界（3 章） |
-| `SpacePath` を sealed にし、受け取った値も再検証する | 偽造パスで領域ルートを消せた指摘 R-01 への多重防御（8.1 節） |
-| 一時領域はマネージャ内の ID → 実パス表で管理 | 同じ ID で手作りした `TempSpace` を自領域とみなさない |
-| 許可テーブル上、一時領域は常に `@temp` として引く | `@temp` ⇔ 機能ID領域の標準ルールは現在の機能IDにだけ効く。結果として一時領域から他の機能ID領域へは明示の `@temp` ルールがない限り転送できない（今回の意図 (1) の対象） |
-| move はまず `ATOMIC_MOVE`、不可ならコピー → 元を削除 | 別マウントの SFTP 連携に対応し、データを失わない方を優先（1.3 節） |
-| copy は宛先の最終名へ直接コピーし、失敗時に宛先を削除 | コピー途中の状態が宛先名で見える（今回の意図 (2) の対象） |
-| 本体は JDK 以外に依存しない | NFR4 |
+`docs/design-notes.md` に詳しい。要点だけを挙げる。
+
+- 疑わしいパス表記は正規化せず一律に拒否する（1.2）。文字列検証と実パス検証の二段構え（3 章）。
+- `SpacePath` を sealed にし、受け取った値も再検証、`PathGuard.resolveEntry` で末尾の `.`/`..` を拒否する三段の防御（8.1）。
+- 例外は非チェックの `SpaceException` 系 3 種。設定の不正だけ `IllegalArgumentException`（1.1）。
+- 一時領域は許可判定で「現在の機能ID」として扱う（9 章）。
+- copy は一時名を経由してハードリンク／アトミック移動で付け替える（10 章）。
+- 機能IDは `ScopedValue` で渡し、コア API は HTTP やバッチフレームワークに依存しない（5 章）。
 
 ### Improvement Opportunities
 
-- 今回の意図 (1)(2)(3)（[code-quality-assessment.md](code-quality-assessment.md) 参照）
-- `filespace` ⇔ `filespace.config` の相互依存の解消（検証関数を config 側に置く、など）
-- TOCTOU 対策（`SecureDirectoryStream` 等）と一時領域の残骸の掃除（PoC 範囲外として記録済み）
+- `DefaultFileSpaceManager`（612 行）を、権限判定・パス解決・ツリー操作に分ける余地がある。
+- ファイル API を使ってよいクラスが規約でしか守られていない。ArchUnit で機械的に守る（このワークフローの目的）。
+- null の扱いが `Objects.requireNonNull`・明示の null 確認・`Optional` の併用で、注釈がない。JSpecify と NullAway で契約を型に表す（このワークフローの目的）。
+- TOCTOU と残骸の掃除は既知の限界として残る（`docs/design-notes.md` 3 章・7 章・10.5）。
 
 ## Interaction Diagrams
 
-### 1. Web リクエストでの書き込みと自領域への移動
+### 1. Web リクエストでの書き込みと移動（README の例）
 
 ```mermaid
 sequenceDiagram
-    participant H as HTTP ハンドラ
+    participant H as HTTPハンドラ
     participant SV as ScopedValue
     participant FS as FileSpaces
     participant M as DefaultFileSpaceManager
-    participant PG as PathGuard
-    participant AM as AtomicMover
+    participant G as PathGuard
+    participant F as java.nio.file.Files
     H->>SV: where(FUNCTION_ID, "FUNC_INGEST").call
     SV->>FS: openManager()
     FS-->>SV: manager
     SV->>M: createTempSpace()
-    M-->>SV: TempSpace(UUID)
-    SV->>M: newOutputStream(temp:/upload.dat)
-    M->>PG: resolveFollowing(tempRoot, "upload.dat")
-    PG-->>M: 実パス（領域内を検証済み）
+    M->>F: createDirectory(@temp/UUID)
+    SV->>M: newOutputStream(temp:/upload.dat, false)
+    M->>G: resolveFollowing(tempRoot, "upload.dat")
+    G->>F: exists / toRealPath
+    G-->>M: 実パス（領域内）
+    M->>F: newOutputStream(CREATE_NEW, NOFOLLOW_LINKS)
     SV->>M: move(temp:/upload.dat, FUNC_INGEST:/inbox/upload.dat)
-    M->>M: checkTransfer（@temp → FUNC_INGEST の標準ルール、現在の機能IDと一致）
-    M->>AM: move(src, dst)  ATOMIC_MOVE
+    M->>M: checkTransfer（一時領域⇔自機能ID領域は許可）
+    M->>F: move(ATOMIC_MOVE)（AtomicMover 経由）
     SV->>M: close()
-    M->>M: 払い出した一時領域を削除
+    M->>F: walkFileTree + delete（一時領域を削除）
 ```
 
-テキスト版：ハンドラが機能IDを束縛し、マネージャを開く。一時領域を払い出して書き込み（`PathGuard` で境界検証）、`move` で自分の機能ID領域へ移す。`checkTransfer` は一時領域を `@temp` として許可テーブルを引き、`@temp → FUNC_INGEST` の標準ルール（現在の機能IDが FUNC_INGEST のときだけ有効）で許可する。移動は `AtomicMover` の `ATOMIC_MOVE`。最後に `close()` で一時領域を消す。
+テキストによる代替：ハンドラが機能IDを束縛 → `openManager()` → `createTempSpace()` が `@temp/<UUID>` を作る → `newOutputStream` は `PathGuard.resolveFollowing` で実パスを検証してから `NOFOLLOW_LINKS` 付きで開く → `move` は `checkTransfer` で許可を判定し、`AtomicMover` で `ATOMIC_MOVE` する → `close()` が払い出した一時領域を配下ごと削除する。
 
-### 2. 領域間 copy の権限判定と実行（現行）
-
-```mermaid
-flowchart TD
-    A[copy source, target] --> B[ensureOpen と SpacePath の再検証]
-    B --> C{自分が払い出していない一時領域が絡むか}
-    C -- はい --> X[SpaceAccessDeniedException]
-    C -- いいえ --> D{送信元・送信先のどちらかが自領域か}
-    D -- いいえ --> X
-    D -- はい --> E{同じ領域か}
-    E -- はい --> G[resolveSource / resolveTarget]
-    E -- いいえ --> F{"policy.allows(policyId(from), policyId(to), COPY, 現在の機能ID)<br/>一時領域は @temp に置き換え"}
-    F -- いいえ --> X
-    F -- はい --> G
-    G --> H[宛先が存在しないことを確認し親を作成]
-    H --> I[copyTree：宛先の最終名へ直接コピー]
-    I -- 失敗 --> J[宛先を削除して SpaceIoException]
-    I -- 成功 --> K[完了]
-```
-
-テキスト版：`copy` はまず閉じていないことと `SpacePath` を確かめる。他インスタンスの一時領域が絡めば拒否、どちらも自領域でなければ拒否、同じ領域なら許可、それ以外は許可テーブルで判定する（一時領域は `@temp` に置き換える）。許可されたら送信元（リンクは拒否）と送信先（存在すれば失敗、親は作る）を解決し、`copyTree` で宛先の最終名へ直接コピーする。失敗したら宛先を削除して `SpaceIoException` を投げる。今回の意図では、(1) の置き換え規則と (2) の直接コピーがそれぞれ変更対象になる。
-
-### 3. move の別ファイルシステムへのフォールバック
+### 2. 領域間の copy（アトミックなコピー）
 
 ```mermaid
 sequenceDiagram
+    participant C as 呼び出し側
     participant M as DefaultFileSpaceManager
-    participant AM as AtomicMover
-    participant F as Files
-    M->>M: checkTransfer(MOVE) と領域ルートの移動拒否
-    M->>M: ensureNoSymbolicLinks(src)
-    M->>AM: move(src, dst)
-    alt 成功
-        AM-->>M: 完了
-    else AtomicMoveNotSupportedException
-        M->>F: copyTree(src, dst)
-        M->>F: deleteTree(src)
-    else その他の IOException
-        M-->>M: SpaceIoException（切り替えない）
+    participant TP as TransferPolicy
+    participant G as PathGuard
+    participant L as LinkCreator
+    participant A as AtomicMover
+    participant F as java.nio.file.Files
+    C->>M: copy(source, target)
+    M->>M: revalidate（相対パスを再検証）
+    M->>TP: allows(fromId, toId, COPY, current)
+    M->>G: resolveEntry(source) / resolveFollowing(target)
+    M->>F: exists(target) / createDirectories(parent)
+    M->>F: walkFileTree + copy → .filespace-tmp-UUID
+    alt ファイル
+        M->>L: createLink(final, temp)
+        M->>F: delete(temp)
+    else ディレクトリ、またはハードリンク不可
+        M->>F: exists(final)
+        M->>A: move(temp, final)
+    end
+    opt 失敗
+        M->>F: 自分の一時名だけを削除
     end
 ```
 
-テキスト版：move は権限判定と領域ルートの移動拒否の後、配下にリンクがないことを確かめて `ATOMIC_MOVE` を試す。別ファイルシステムで不可なら `copyTree` → `deleteTree` に切り替え、その他の I/O エラーは切り替えずに `SpaceIoException` にする。
+テキストによる代替：`copy` は相対パスの再検証と許可判定の後、送信元をリンク自体で、送信先を実パスで解決する。送信先と同じディレクトリの一時名 `.filespace-tmp-<UUID>` にツリーをコピーし（走査中にリンクと予約名を拒否）、ファイルならハードリンクで最終名を作って一時名を消す。ディレクトリ、またはハードリンクを使えないときは、最終名がないことを確かめて `AtomicMover` で付け替える。失敗したら自分の一時名のものだけを消す。
+
+### 3. 別ファイルシステム間の move
+
+```mermaid
+flowchart TD
+    S["move(source, target)"] --> P["checkTransfer(MOVE)"]
+    P --> R["resolveSource / resolveTarget"]
+    R --> E["ensureTransferable（リンク・予約名の検査）"]
+    E --> AM{"AtomicMover.move"}
+    AM -->|成功| OK["完了"]
+    AM -->|AtomicMoveNotSupportedException| CP["copyAtomically（一時名経由）"]
+    AM -->|そのほかの IOException| ERR1["SpaceIoException"]
+    CP -->|失敗| ERR2["SpaceIoException（宛先は作らない）"]
+    CP -->|成功| DEL["deleteTree(source)"]
+    DEL -->|失敗| ERR3["SpaceIoException（宛先は残す）"]
+    DEL -->|成功| OK
+```
+
+テキストによる代替：`move` はまずアトミックな移動を試す。`AtomicMoveNotSupportedException` のときだけ、一時名を経由するコピーと元の削除に切り替える。コピーに失敗したら宛先を作らずに、元の削除に失敗したら宛先を残したまま `SpaceIoException` を投げる。それ以外の `IOException` は切り替えずに `SpaceIoException` にする。

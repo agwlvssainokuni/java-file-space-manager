@@ -1,114 +1,177 @@
-# コンポーネント一覧
+# Component Inventory — java-file-space-manager
 
-パッケージ表記は `com.example.filespace` を `filespace` と略す。公開 API の詳細は [api-documentation.md](api-documentation.md) を参照。
+各コンポーネントの見出し名は、`reverse-engineering-timestamp.md` の `analyzed.components` と一致させている。「ファイル API」の詳細（使うメソッドの一覧）は `code-quality-assessment.md` の「このワークフローに関わる所見」にまとめている。パスはすべて `src/main/java/cherry/filespace/` または `src/test/java/cherry/filespace/` からの相対である。
 
-## 本体（src/main）
+## 本体：`cherry.filespace`
 
 ### FileSpaces
-- 場所：`filespace/FileSpaces.java`（公開、不変）
-- 責務：設定から基底ディレクトリ・領域ルートを実パスで初期化し、重なりと基底外を拒否する。`TransferPolicy` を保持し、`DefaultFileSpaceManager` を払い出す
-- 依存：`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`
+- 種別：public final class（入口、不変） — `FileSpaces.java`
+- 責務：設定から基底ディレクトリ・領域ルートを実パスで解決して保持し、`FileSpaceManager` を払い出す
+- 依存：`config.*`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`LinkCreator`、`SpaceIoException`
+- ファイル API：あり
 
 ### FileSpaceManager
-- 場所：`filespace/FileSpaceManager.java`（公開インタフェース、`AutoCloseable`）
-- 責務：処理単位ごとのファイル操作の窓口（10 メソッド）
+- 種別：public interface（`AutoCloseable`） — `FileSpaceManager.java`
+- 責務：処理単位ごとの操作の窓口（API 契約と Javadoc）
+- 依存：`Space` 系、`SpacePath`、`SpaceEntry`
+- ファイル API：なし（`InputStream`/`OutputStream` を戻り値の型として使うだけ）
 
 ### DefaultFileSpaceManager
-- 場所：`filespace/DefaultFileSpaceManager.java`（パッケージ内、非スレッドセーフ、494 行）
-- 責務：`FileSpaceManager` の実装。自領域判定（`isOwn`）、他領域の一覧可否（`isListableOther`）、直接操作の許可（`requireDirect`）、copy / move の許可（`checkTransfer`、`policyId`）、送信元・送信先の解決、`copyTree` / `deleteTree` / `ensureNoSymbolicLinks`、一時領域の払い出しと `close()` での削除
-- 依存：`FileSpaces`、`TransferPolicy`、`PathGuard`、`SpacePathSupport`、`AtomicMover`、`ExecutionContext`、`SpaceDefinition`、`TransferAction`
-- 今回の意図 (1)(2) の主な変更箇所
-
-### TransferPolicy
-- 場所：`filespace/TransferPolicy.java`（公開、不変）
-- 責務：明示ルールと標準ルール（`@temp` 関連）をまとめた許可テーブル。`allows`、`hasAnyRule`
-- 依存：`FileSpacesConfig`、`SpaceDefinition`、`TransferRule`、`TransferAction`
+- 種別：package-private final class（実装、612 行） — `DefaultFileSpaceManager.java`
+- 責務：再検証、自領域・転送の権限判定、境界の解決、一覧・読み書き・削除、アトミックなコピー、move のフォールバック、一時領域の払い出しと `close()` での削除
+- 依存：`FileSpaces`、`PathGuard`、`SpacePathSupport`、`TransferPolicy`、`AtomicMover`、`LinkCreator`、`ExecutionContext`、例外 3 種、`config.TransferAction`
+- ファイル API：あり（本体で最も多い）
 
 ### PathGuard
-- 場所：`filespace/PathGuard.java`（パッケージ内）
-- 責務：実パスによる境界検証。`resolveFollowing`（リンクをたどる。未存在部分は最も近い既存祖先から結合）、`resolveEntry`（末尾要素はリンク自体。末尾 `.`/`..` を拒否）、`isSymbolicLink`
-
-### AtomicMover
-- 場所：`filespace/AtomicMover.java`（パッケージ内、関数型インタフェース）
-- 責務：`ATOMIC_MOVE` 付き移動の差し替え口。今回の意図 (2) で copy の最終段にも使う候補
-
-### SpacePath
-- 場所：`filespace/SpacePath.java`（公開、sealed）
-- 責務：領域と検証済み相対パスの組
+- 種別：package-private final class（static ユーティリティ） — `PathGuard.java`
+- 責務：領域ルートの実パスを基準に対象を解決し、`startsWith` で境界を検証する（`resolveFollowing`、`resolveEntry`、`isSymbolicLink`）
+- 依存：`SpaceAccessDeniedException`、`SpaceIoException`、`InvalidSpacePathException`
+- ファイル API：あり
 
 ### SpacePathSupport
-- 場所：`filespace/SpacePathSupport.java`（公開）
-- 責務：相対パスの検証（`validate`）と `SpacePath` の唯一の実装 `DefaultSpacePath`（record、パッケージ内からは検証なしで構築可能）
+- 種別：public final class ＋ package-private の record `DefaultSpacePath` — `SpacePathSupport.java`
+- 責務：相対パスの検証（`validate`）、予約接頭辞の判定（`isReservedName`）、`SpacePath` の唯一の実装
+- 依存：`Space`、`SpacePath`、`InvalidSpacePathException`
+- ファイル API：なし
+
+### SpacePath
+- 種別：public sealed interface — `SpacePath.java`
+- 責務：領域と検証済み相対パスの組（値オブジェクト）
+- 依存：`Space`、`SpacePathSupport`
+- ファイル API：なし
 
 ### Space
-- 場所：`filespace/Space.java`（公開、sealed）
-- 責務：領域ハンドルの共通インタフェース（`TempSpace`、`FunctionSpace`）
+- 種別：public sealed interface（`permits TempSpace, FunctionSpace`） — `Space.java`
+- 責務：論理的な領域のハンドル
+- 依存：`SpacePath`
+- ファイル API：なし
 
 ### FunctionSpace
-- 場所：`filespace/FunctionSpace.java`（公開 record）
+- 種別：public record — `FunctionSpace.java`
 - 責務：機能ID領域のハンドル
+- 依存：`Space`、`SpacePath`
+- ファイル API：なし
 
 ### TempSpace
-- 場所：`filespace/TempSpace.java`（公開 record）
-- 責務：一時領域のハンドル（ID は UUID）
+- 種別：public record — `TempSpace.java`
+- 責務：一時領域のハンドル（ID は `@temp` 配下の UUID のディレクトリ名）
+- 依存：`Space`、`SpacePath`
+- ファイル API：なし
 
 ### SpaceEntry
-- 場所：`filespace/SpaceEntry.java`（公開 record）
-- 責務：`listFiles` の要素（パス・種別・サイズ）
+- 種別：public record ＋ enum `EntryType` — `SpaceEntry.java`
+- 責務：`listFiles` の返却要素
+- 依存：`SpacePath`
+- ファイル API：なし
 
 ### ExecutionContext
-- 場所：`filespace/ExecutionContext.java`（公開）
-- 責務：現在の機能ID `FUNCTION_ID`（`ScopedValue<String>`）
+- 種別：public final class — `ExecutionContext.java`
+- 責務：現在の機能ID（`ScopedValue<String> FUNCTION_ID`）の保持
+- 依存：なし
+- ファイル API：なし
+
+### TransferPolicy
+- 種別：public final class（不変） — `TransferPolicy.java`
+- 責務：機能ID領域どうしの明示ルールの許可テーブル（`allows`、`hasAnyRule`）
+- 依存：`config.FileSpacesConfig`、`config.TransferRule`、`config.TransferAction`
+- ファイル API：なし
+
+### AtomicMover
+- 種別：package-private functional interface（差し替え口） — `AtomicMover.java`
+- 責務：アトミックな移動。`DEFAULT` は `Files.move(..., ATOMIC_MOVE)` を呼ぶラムダ
+- 依存：なし
+- ファイル API：あり（`DEFAULT` のみ）
+
+### LinkCreator
+- 種別：package-private functional interface（差し替え口） — `LinkCreator.java`
+- 責務：ハードリンクの作成。`DEFAULT` は `Files::createLink` のメソッド参照
+- 依存：なし
+- ファイル API：あり（`DEFAULT` のみ）
 
 ### SpaceException
-- 場所：`filespace/SpaceException.java`（公開、非チェック例外の基底）
-
-### SpaceAccessDeniedException
-- 場所：`filespace/SpaceAccessDeniedException.java`（公開）
-- 責務：権限違反・領域外到達など
+- 種別：public class（`RuntimeException` の子、例外の共通基底） — `SpaceException.java`
+- 責務：実行時のファイル操作の失敗の共通基底
+- 依存：なし
+- ファイル API：なし
 
 ### InvalidSpacePathException
-- 場所：`filespace/InvalidSpacePathException.java`（公開）
-- 責務：相対パスの規則違反、自分の配下への転送
+- 種別：public class（`SpaceException` の子） — `InvalidSpacePathException.java`
+- 責務：相対パスの規則違反、自分の配下への copy / move
+- 依存：`SpaceException`
+- ファイル API：なし
+
+### SpaceAccessDeniedException
+- 種別：public class（`SpaceException` の子） — `SpaceAccessDeniedException.java`
+- 責務：権限違反、領域外への到達、領域ルートの削除・移動、閉じた後の操作など
+- 依存：`SpaceException`
+- ファイル API：なし
 
 ### SpaceIoException
-- 場所：`filespace/SpaceIoException.java`（公開）
-- 責務：I/O エラー（原因の `IOException` を必ず保持）
+- 種別：public class（`SpaceException` の子） — `SpaceIoException.java`
+- 責務：I/O エラー。原因の `IOException` を必ず保持する
+- 依存：`SpaceException`
+- ファイル API：なし
+
+## 本体：`cherry.filespace.config`
 
 ### FileSpacesConfig
-- 場所：`filespace/config/FileSpacesConfig.java`（公開 record）
-- 責務：設定全体と構築時の検証
+- 種別：public record — `config/FileSpacesConfig.java`
+- 責務：設定全体。構築時に検証し、リストを不変にする
 - 依存：`BaseDirectory`、`SpaceDefinition`、`TransferRule`
+- ファイル API：なし
 
 ### BaseDirectory
-- 場所：`filespace/config/BaseDirectory.java`（公開 record）
+- 種別：public record — `config/BaseDirectory.java`
+- 責務：基底ディレクトリの名前と実パス
+- 依存：`java.nio.file.Path`（型として保持するだけ）
+- ファイル API：なし
 
 ### SpaceDefinition
-- 場所：`filespace/config/SpaceDefinition.java`（公開 record）
-- 責務：領域の定義と `TEMP_ID`。サブパスの検証に `SpacePathSupport` を使う（`config` → `filespace` の逆向き依存）
+- 種別：public record — `config/SpaceDefinition.java`
+- 責務：領域の定義（ID、基底ディレクトリ名、サブパス、一時領域か）
+- 依存：`cherry.filespace.SpacePathSupport`、`cherry.filespace.InvalidSpacePathException`（パッケージをまたぐ参照）
+- ファイル API：なし
 
 ### TransferRule
-- 場所：`filespace/config/TransferRule.java`（公開 record）
+- 種別：public record — `config/TransferRule.java`
+- 責務：向きのある許可ルール（送信元、送信先、操作の集合）
+- 依存：`TransferAction`
+- ファイル API：なし
 
 ### TransferAction
-- 場所：`filespace/config/TransferAction.java`（公開 enum）
+- 種別：public enum（`COPY`、`MOVE`） — `config/TransferAction.java`
+- 責務：転送操作の種類
+- 依存：なし
+- ファイル API：なし
 
-## テスト補助（src/test）
+## テスト側
 
 ### SpaceTestSupport
-- 場所：`filespace/SpaceTestSupport.java`
-- 責務：`@TempDir` に 3 つの基底ディレクトリと領域外 `outside` を作り、仕様書 4.2 の構成で初期化する抽象基底。`runAs`、`callAs`、`write`、`read`、`chmod` など
+- 種別：package-private abstract class（テストの共通基底） — `SpaceTestSupport.java`
+- 責務：`@TempDir` の下に基底ディレクトリと `outside` を作って初期化、`runAs`/`callAs`、生のファイル書き込み、POSIX 権限の変更、`CROSS_FS`（別 FS の模擬）、予約名の列挙
+- 依存：`FileSpaces`、`TestConfigs`、`AtomicMover`、`ExecutionContext`、JUnit
+- ファイル API：あり
 
 ### TestConfigs
-- 場所：`filespace/TestConfigs.java`
-- 責務：仕様書 4.2 の設定（`FUNC_INGEST`、`FUNC_SFTP_A_ROOT`、`FUNC_SFTP_B_OUT`、明示ルール 3 本）
+- 種別：public final class — `TestConfigs.java`
+- 責務：仕様書 4.2 の構成（基底ディレクトリ 3 つ、領域 4 つ、ルール 3 つ）を組み立てる
+- 依存：`config.*`
+- ファイル API：なし（`Path#resolve` だけ）
 
 ### PropagationWorkload
-- 場所：`filespace/PropagationWorkload.java`
-- 責務：Web / バッチの伝播テストで使う 1 回分の処理（一時領域 2 つ → copy → 自領域へ move）
+- 種別：package-private final class — `PropagationWorkload.java`
+- 責務：Web / バッチの伝播テストで使う 1 回分の処理（一時領域 2 つ、copy、move、読み戻し）
+- 依存：`FileSpaces`、`FileSpaceManager`、`ExecutionContext`
+- ファイル API：なし（基盤経由のみ）
 
 ### OverheadBenchmark
-- 場所：`filespace/OverheadBenchmark.java`
-- 責務：NFR2 の計測プログラム（テストではない）。`./gradlew benchmark` から `mainClass` 文字列で起動される
+- 種別：public final class（`main` あり。テストではない） — `OverheadBenchmark.java`
+- 責務：基盤経由と素の `Files` の write / read / list / copy の時間を比べる
+- 依存：`FileSpaces`、`TestConfigs`、`ExecutionContext`
+- ファイル API：あり（比較対象として素の `Files` を意図的に使う）
 
-テストクラス（14 個）の一覧は [code-quality-assessment.md](code-quality-assessment.md) の「テスト」を参照。
+### Test classes
+- 種別：JUnit 5 のテストクラス 16 個（`config/FileSpacesConfigTest` を含む）
+- 責務：要件（FR1〜FR9、NFR1）とレビュー指摘（R-01〜R-07）の検証。一覧と対象は `code-structure.md` の「ファイルの分類」と `code-quality-assessment.md` を参照
+- 依存：本体の全公開型、パッケージプライベートの `PathGuard`・`AtomicMover`・`LinkCreator`・`SpacePathSupport.DefaultSpacePath`
+- ファイル API：あり（12 クラスが前提の準備と結果の確認に `Files` を直接使う）
