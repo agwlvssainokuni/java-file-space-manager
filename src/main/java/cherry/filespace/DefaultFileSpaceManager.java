@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@link FileSpaceManager} の実装（FR2〜FR5）。スレッドセーフではない。
@@ -315,7 +316,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /** 現在の機能ID。束縛されていない、または設定にない場合は null。 */
-    private String ownFunctionId() {
+    private @Nullable String ownFunctionId() {
         if (!ExecutionContext.FUNCTION_ID.isBound()) {
             return null;
         }
@@ -399,12 +400,19 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
         // ④ 自分の一時領域を、判定用の機能IDに置き換える（FR1.1）
         String current = ownFunctionId();
-        if ((fromTemp || toTemp) && current == null) {
-            throw new SpaceAccessDeniedException(
-                    "機能ID が束縛されていないため、一時領域と機能ID領域の間では転送できません: " + source + " -> " + target);
+        String fromId;
+        String toId;
+        if (fromTemp || toTemp) {
+            if (current == null) {
+                throw new SpaceAccessDeniedException(
+                        "機能ID が束縛されていないため、一時領域と機能ID領域の間では転送できません: " + source + " -> " + target);
+            }
+            fromId = fromTemp ? current : from.id();
+            toId = toTemp ? current : to.id();
+        } else {
+            fromId = from.id();
+            toId = to.id();
         }
-        String fromId = fromTemp ? current : from.id();
-        String toId = toTemp ? current : to.id();
         // ⑤ 同じ領域の中、一時領域 ⇔ 自機能ID領域 は許可する（FR1.2）
         if (fromId.equals(toId)) {
             return;
@@ -600,7 +608,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             }
 
             @Override
-            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+            public FileVisitResult postVisitDirectory(Path dir, @Nullable IOException exc) throws IOException {
                 if (exc != null) {
                     throw exc;
                 }

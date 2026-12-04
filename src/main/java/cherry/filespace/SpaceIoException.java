@@ -27,6 +27,7 @@ public class SpaceIoException extends SpaceException {
      */
     @Override
     public synchronized IOException getCause() {
-        return (IOException) super.getCause();
+        // コンストラクタで null でない原因を渡しており、Throwable の原因は後から変えられないので、null にならない
+        return (IOException) Objects.requireNonNull(super.getCause(), "cause");
     }
 }

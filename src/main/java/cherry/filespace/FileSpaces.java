@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 設定から領域ルートを初期化し、{@link FileSpaceManager} を払い出す入口（FR6.6, FR2.4）。
@@ -34,9 +35,10 @@ public final class FileSpaces {
     private final FileSpacesConfig config;
     private final TransferPolicy policy;
     private final Map<String, Path> functionRoots;
-    private final Path tempRoot;
+    /** 一時領域（{@code @temp}）のルートの実パス。定義されていなければ null。 */
+    private final @Nullable Path tempRoot;
 
-    private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, Path tempRoot) {
+    private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, @Nullable Path tempRoot) {
         this.config = config;
         this.policy = TransferPolicy.from(config);
         this.functionRoots = Map.copyOf(functionRoots);
@@ -64,10 +66,11 @@ public final class FileSpaces {
         }
 
         Map<String, Path> functionRoots = new HashMap<>();
-        Path tempRoot = null;
+        @Nullable Path tempRoot = null;
         List<Map.Entry<String, Path>> allRoots = new ArrayList<>();
         for (SpaceDefinition space : config.spaces()) {
-            Path baseReal = baseReals.get(space.baseDirectory());
+            // FileSpacesConfig が、領域の参照する基底ディレクトリが定義済みであることを確かめているので、null にならない
+            Path baseReal = Objects.requireNonNull(baseReals.get(space.baseDirectory()), "baseReal");
             Path root = space.subPath().isEmpty() ? baseReal : baseReal.resolve(space.subPath());
             try {
                 Files.createDirectories(root);

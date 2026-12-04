@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 明示の許可ルール（機能ID領域どうし）をまとめた、1 つの許可テーブル（FR6.5, FR1.6）。
@@ -64,7 +65,7 @@ public final class TransferPolicy {
      * @param currentFunctionId 現在の機能ID（判定には使わない）
      * @return 許可されていれば true
      */
-    public boolean allows(String fromId, String toId, TransferAction action, String currentFunctionId) {
+    public boolean allows(String fromId, String toId, TransferAction action, @Nullable String currentFunctionId) {
         Objects.requireNonNull(action, "action");
         Set<TransferAction> actions = table.get(new Key(fromId, toId));
         return actions != null && actions.contains(action);
@@ -80,7 +81,7 @@ public final class TransferPolicy {
      * @param currentFunctionId 現在の機能ID（判定には使わない）
      * @return どちらかの向きにルールがあれば true
      */
-    public boolean hasAnyRule(String a, String b, String currentFunctionId) {
+    public boolean hasAnyRule(String a, String b, @Nullable String currentFunctionId) {
         return table.containsKey(new Key(a, b)) || table.containsKey(new Key(b, a));
     }
 }

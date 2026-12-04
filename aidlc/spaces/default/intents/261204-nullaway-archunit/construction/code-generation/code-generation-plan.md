@@ -47,21 +47,21 @@
 
 ### Step 2: 本体に null 注釈を付け、NullAway と Error Prone の指摘を直す（FR1.2、FR1.3、FR1.4、FR2.3、FR3.1、FR3.2／BR1.2、BR1.3、BR1.4、BR2.3、BR3.1、BR3.2）
 
-- [ ] `package-info.java` を作り、`@NullMarked` を付ける。対象は次の 2 つ。
+- [x] `package-info.java` を作り、`@NullMarked` を付ける。対象は次の 2 つ。
   - `src/main/java/cherry/filespace/package-info.java`
   - `src/main/java/cherry/filespace/config/package-info.java`
-- [ ] `@Nullable`（`org.jspecify.annotations.Nullable`）を付ける。
+- [x] `@Nullable`（`org.jspecify.annotations.Nullable`）を付ける。
   - `DefaultFileSpaceManager#ownFunctionId` の戻り値
   - `FileSpaces` のコンストラクタの中のローカル変数 `tempRoot`。フィールドが null を取りうるなら、そのフィールドと、それを返すメソッドにも付ける。
   - `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId`
   - `DefaultFileSpaceManager` の `postVisitDirectory` の引数 `exc`
   - そのほか、NullAway が指摘した箇所のうち、実際に null を取りうるもの（`Path#getFileName`、`Path#getParent`、`Map#get` の戻り値を受ける変数など）
-- [ ] null を取りえないのに NullAway が指摘する箇所は、コードで非 null を示す。示せない箇所に限り、理由をコメントに書いて抑止する（BR2.3）。
-- [ ] 引数の null を実行時に拒否する既存の検査は、そのまま残す（BR1.4）。
-- [ ] Error Prone の標準チェックの指摘（main と test）を直す。
+- [x] null を取りえないのに NullAway が指摘する箇所は、コードで非 null を示す。示せない箇所に限り、理由をコメントに書いて抑止する（BR2.3）。
+- [x] 引数の null を実行時に拒否する既存の検査は、そのまま残す（BR1.4）。
+- [x] Error Prone の標準チェックの指摘（main と test）を直す。
   - 直すのが妥当でないものは、チェックを個別に無効にする。名前と理由を `build.gradle.kts` のコメントに書き、Step 7 で design-notes にも書く（BR3.2）。
-- [ ] `./gradlew compileJava compileTestJava` が警告なしで成功することを確かめる。
-- [ ] コミットする。
+- [x] `./gradlew compileJava compileTestJava` が警告なしで成功することを確かめる。
+- [x] コミットする。
 
 ### Step 3: 既存のテストを動かす（NFR1、FR1.4）
 

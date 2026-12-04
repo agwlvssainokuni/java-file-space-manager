@@ -65,7 +65,7 @@ class WebPropagationTest extends SpaceTestSupport {
         int status;
         String body;
         try {
-            String[] parts = exchange.getRequestURI().getPath().split("/");
+            String[] parts = exchange.getRequestURI().getPath().split("/", -1);
             // ["", "fn", 機能ID, リクエストID]
             if (parts.length != 4) {
                 throw new IllegalArgumentException("パスの形式が不正です: " + exchange.getRequestURI());
