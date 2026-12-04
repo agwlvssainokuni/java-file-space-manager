@@ -27,6 +27,18 @@ tasks.test {
     useJUnitPlatform()
 }
 
+// オーバーヘッドの計測（NFR2）。テストではない。結果は docs/design-notes.md に記録する。
+tasks.register<JavaExec>("benchmark") {
+    description = "基盤経由と素の Files の処理時間を比べる"
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "com.example.filespace.OverheadBenchmark"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    args(layout.buildDirectory.dir("benchmark").get().asFile.absolutePath)
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
