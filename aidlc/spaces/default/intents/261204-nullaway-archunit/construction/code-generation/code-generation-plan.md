@@ -71,7 +71,7 @@
 
 ### Step 4: 配る ArchUnit ルールを作る（FR4.1〜FR4.3／BR4.1〜BR4.6、BR4.8）
 
-- [ ] `src/testFixtures/java/cherry/filespace/archunit/FileSpaceArchRules.java` を作る。
+- [x] `src/testFixtures/java/cherry/filespace/archunit/FileSpaceArchRules.java` を作る。
   - インスタンスを作れない `final` クラスにする。
   - `public static final ArchRule NO_DIRECT_FILE_ACCESS` を 1 つ置く。
   - 対象：パッケージが `cherry.filespace` と `cherry.filespace.config` のどちらとも完全に一致しないクラス（サブパッケージは対象に含める）（BR4.2）。
@@ -81,9 +81,9 @@
   - `Path` 型と、それ以外の `Path` のメソッドは禁止しない（BR4.4）。
   - 説明文を付ける（例：「基盤（cherry.filespace）の外のクラスはファイル API を直接使ってはならない」）。理由（because）も付ける（BR4.5）。
   - 検査対象が 0 件でも失敗しないようにする（`allowEmptyShould(true)`）（BR4.6）。
-- [ ] このクラス自身は、ファイル API を使わない（BR4.8）。
-- [ ] `./gradlew compileTestFixturesJava` が警告なしで成功することを確かめる。
-- [ ] コミットする。
+- [x] このクラス自身は、ファイル API を使わない（BR4.8）。
+- [x] `./gradlew compileTestFixturesJava` が警告なしで成功することを確かめる。
+- [x] コミットする。
 
 ### Step 5: ArchUnit ルールのテストを書いて動かす（FR4.4、FR4.5／BR4.5〜BR4.8）
 
