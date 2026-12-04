@@ -1738,3 +1738,148 @@
 **Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: a4fad9e3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: a4fad9e3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:28Z
+**Event**: SENSOR_FIRED
+**Fire id**: b254a4b8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:28Z
+**Event**: SENSOR_PASSED
+**Fire id**: b254a4b8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 116f2bd1
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 116f2bd1
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2b51a220
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2b51a220
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: 320fd56b
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: 320fd56b
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_FIRED
+**Fire id**: af9c2187
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: SENSOR_PASSED
+**Fire id**: af9c2187
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 78
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-04T23:42:29Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --iteration 1 --project-dir <project-dir>
+**Error**: Cannot start review for "functional-design": this stage's output document <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json has no recorded write. Save the document again, so its write descends from the current confirmation, then continue.\n{"kind":"ask","ask_type":"guard-recovery","response_route":"execute-remedy","question":"Functional Design can't go ahead as things stand: which way would you like to go on?","stage":"functional-design","reason_codes":["SUMMARY_ARTIFACT_UNAUTHORIZED"],"remedies":[{"op":"produce-stage-output","action":"Cannot start review for \"functional-design\": this stage's output document <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json has no recorded write. Save the document again, so its write descends from the current confirmation, then continue.","requiresHuman":false,"executableNow":true,"interaction":"external-work"}],"agent_work":true}
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:42:39Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
