@@ -68,7 +68,12 @@ final class PathGuard {
      *
      * @param rootReal 領域ルートの実パス
      * @param relativePath 検証済みの相対パス
+     * <p>多重の防御として、末尾の要素が {@code .} または {@code ..} なら拒否する（レビュー指摘 R-01）。
+     * {@code a/..} のような末尾の要素は、{@code Path#resolve} では正規化されずに残り、{@code startsWith} の
+     * 検証を通ったまま領域ルートそのもの（またはその親）を指してしまうためである。
+     *
      * @return 対象自体を指すパス（領域ルートなら {@code rootReal}）
+     * @throws InvalidSpacePathException 末尾の要素が {@code .} または {@code ..} の場合
      * @throws SpaceAccessDeniedException 親ディレクトリが領域外に到達する場合
      * @throws SpaceIoException 実パスを解決できなかった場合
      */
@@ -79,6 +84,9 @@ final class PathGuard {
         int slash = relativePath.lastIndexOf('/');
         String parent = slash < 0 ? "" : relativePath.substring(0, slash);
         String name = relativePath.substring(slash + 1);
+        if (name.equals(".") || name.equals("..")) {
+            throw new InvalidSpacePathException("末尾が . または .. のパスは使えません: " + relativePath);
+        }
         Path entry = resolveFollowing(rootReal, parent).resolve(name);
         checkInside(rootReal, entry, relativePath);
         return entry;

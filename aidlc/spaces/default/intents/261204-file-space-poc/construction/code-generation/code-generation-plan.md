@@ -38,34 +38,34 @@
 
 ## 手順
 
-- [x] **Step 1：プロジェクト構成とビルド設定**（NFR3, NFR4）
+- [ ] **Step 1：プロジェクト構成とビルド設定**（NFR3, NFR4）
   - `settings.gradle.kts`（プロジェクト名 `java-file-space-manager`）と `build.gradle.kts` を作る。内容は `java` プラグイン、Java 25 ツールチェーン、`version = "0.0.0"`、`group = "com.example"`、本体の依存なし、`-Xlint:all` と `-Werror`。
   - Gradle Wrapper を `gradle wrapper --gradle-version 9.9.0` で生成する（`gradlew`、`gradlew.bat`、`gradle/wrapper/*`）。
   - `.gitignore` に `.gradle/` と `build/` を追記する。既存の行は変えない。理由：ビルド出力をコミットしないため（本人のファイルへの変更）。
-- [x] **Step 2：テスト実行環境の準備**（Testing Contract）
+- [ ] **Step 2：テスト実行環境の準備**（Testing Contract）
   - `build.gradle.kts` に JUnit 5（`org.junit:junit-bom:5.13.4`、`junit-jupiter`、`junit-platform-launcher`）をテスト依存として追加し、`useJUnitPlatform()` を設定する。
   - 動作確認用のテスト `SmokeTest` を 1 件置き、`./gradlew test --tests 'com.example.filespace.*'` が通ることを確かめる。後続のテストを書いたら、このテストは削除する。
-- [x] **Step 3：例外・領域の型・`SpacePath` を実装する**（FR1, FR2.1, FR7）
+- [ ] **Step 3：例外・領域の型・`SpacePath` を実装する**（FR1, FR2.1, FR7）
   - `SpaceException`、`InvalidSpacePathException`、`SpaceAccessDeniedException`、`SpaceIoException`（`IOException` を原因として保持）。
   - `ExecutionContext`、`Space`、`TempSpace`、`FunctionSpace`、`SpaceEntry`、`SpacePath`、`SpacePathSupport`。
   - 拒否の規則（FR1.2）：`..` を含む、先頭が `/`、`.` だけの要素がある、空要素がある（末尾 `/` を含む）、`\` または NUL を含む。
-- [x] **Step 4：Step 3 のテストを書いて実行する**（FR1.1〜FR1.5）
+- [ ] **Step 4：Step 3 のテストを書いて実行する**（FR1.1〜FR1.5）
   - `SpacePathTest`：受理（`a/b/c`、空文字＝ルート）、`resolve`、`parent`、`fileName`、`equals`。FR1 の受け入れ条件にある 7 つの拒否パターンは、パラメータ化テストで 1 件ずつ確かめる。
-- [x] **Step 5：設定と許可テーブルを実装する**（FR6, FR3.4, FR3.5, FR7.5）
+- [ ] **Step 5：設定と許可テーブルを実装する**（FR6, FR3.4, FR3.5, FR7.5）
   - `FileSpacesConfig`、`SpaceDefinition`、`TransferRule`、`TransferAction`。いずれも `record` / enum とし、検証はコンパクトコンストラクタで行う。
     - 検証内容：`app` が必須、`@temp` は 1 つだけ、未定義の基底ディレクトリの参照、領域IDの重複、未定義IDを参照するルール、サブパスの規則。
     - 不正な設定は `IllegalArgumentException` とする。
   - `TransferPolicy`：明示ルールと自動生成ルール（`@temp`⇔`@temp`、`@temp`⇔各機能ID領域）をまとめる。同じ `(送信元, 送信先)` に明示ルールがあれば、明示ルールを優先する。
     - 判定の入力は「現在の機能ID」で、自動生成の `@temp`⇔機能ID領域 は、その領域が現在の機能IDと一致するときだけ有効にする。
-- [x] **Step 6：Step 5 のテストを書いて実行する**（FR6.1〜FR6.5, FR3.5, FR7.5）
+- [ ] **Step 6：Step 5 のテストを書いて実行する**（FR6.1〜FR6.5, FR3.5, FR7.5）
   - `FileSpacesConfigTest`：仕様書 4.2 と同じ構成が組み立てられる。`app` なし、`@temp` の重複、未定義の基底ディレクトリ、ID の重複、未定義IDのルール、`..` を含むサブパスは、それぞれ `IllegalArgumentException` になる。
   - `TransferPolicyTest`：自動ルールが生成される。明示ルールが優先される。自動の `@temp`⇔機能ID領域 は、現在の機能IDのときだけ有効になる。
-- [x] **Step 7：境界検証と `FileSpaces` を実装する**（FR8, FR6.6, FR2.4）
+- [ ] **Step 7：境界検証と `FileSpaces` を実装する**（FR8, FR6.6, FR2.4）
   - `PathGuard`：領域ルートの実パスを基準に、対象を解決する。未存在のパスは、存在する最も近い親まで `toRealPath()` で解決し、残りを結合する。そのうえで `startsWith` で検証する。
     - シンボリックリンクの判定：自分自身がリンクかを `NOFOLLOW_LINKS` で調べる。
     - delete 用の解決：リンク自体を対象にし、親ディレクトリの実パスで検証する。R-07 の方針による。
   - `FileSpaces`：基底ディレクトリの存在確認（なければ `IllegalArgumentException`）、領域ルートの作成と実パスの保持、`openManager()`。
-- [x] **Step 8：`DefaultFileSpaceManager` を実装する**（FR2.2〜FR2.6, FR3, FR4, FR5）
+- [ ] **Step 8：`DefaultFileSpaceManager` を実装する**（FR2.2〜FR2.6, FR3, FR4, FR5）
   - 自領域の判定：現在の機能IDの領域と、このインスタンスが払い出した `TempSpace` の集合。
   - `currentSpace` / `space` / `createTempSpace`（`@temp` ルート配下に UUID 名のディレクトリを作る）。
   - `listFiles`：直下のみ、名前順、シンボリックリンクは除外する。
@@ -78,7 +78,7 @@
     - 次の場合は拒否する：宛先が既にある、自分の配下への copy / move（`InvalidSpacePathException`）、領域ルートの move、再帰中に見つかったシンボリックリンク（作りかけの宛先を削除する）。
     - move：まずアトミックな移動を試し、`AtomicMoveNotSupportedException` などの別ファイルシステムの失敗のときは「コピー → 元を削除」に切り替える。FR5.3 の後始末を行う。
   - `close`：払い出した一時領域をすべて削除する。2 回目以降は何もしない。失敗は集めて最後に `SpaceIoException` を投げる。閉じた後の操作は拒否する。
-- [x] **Step 9：Step 7〜8 のテストを書いて実行する**（FR2, FR3, FR4, FR5, FR8, NFR1）
+- [ ] **Step 9：Step 7〜8 のテストを書いて実行する**（FR2, FR3, FR4, FR5, FR8, NFR1）
   - 一時ディレクトリ（JUnit の `@TempDir`）に、`app`、`sftp-partner-a`、`sftp-partner-b` の 3 つの基底ディレクトリを作り、仕様書 4.2 と同じ構成で試す。
   - `ExecutionContextTest`（FR2.1〜FR2.3, FR2.6）：機能IDなしで `currentSpace` を呼ぶと拒否、未定義IDの `space` は拒否、閉じた後の操作は拒否。
   - `TempSpaceLifecycleTest`（FR2.4, FR2.5）：複数の一時領域を作れて、`close` ですべて消える。機能ID領域は残る。`close` を 2 回呼んでもよい。
@@ -96,26 +96,26 @@
     - 権限：他の機能ID領域への書き込み・削除、第3領域間の転送、他インスタンスの一時領域。
     - 領域ルート：直下 ID の領域ルートの削除・move。
     - R-07 の方針：領域内に置かれた「領域外を指すリンク」を `delete` すると、リンクだけが消えてリンク先は残る。
-- [x] **Step 10：Web / バッチ検証を実装する**（FR9）
+- [ ] **Step 10：Web / バッチ検証を実装する**（FR9）
   - テストソースに `WebPropagationTest` を置く。
     - JDK 標準の `com.sun.net.httpserver.HttpServer` を、`Executors.newVirtualThreadPerTaskExecutor()` で動かす。
     - リクエストのパスから機能IDを取り出して `ScopedValue.where(...).call(...)` で束縛し、基盤でファイルを書いて、自分の機能IDを返す。
     - `HttpClient` で、2 つの機能IDにまたがる 20 件以上のリクエストを同時に送る。
   - テストソースに `BatchPropagationTest` を置く。通常のスレッドで機能IDを束縛して、同じ処理を行う。
   - どちらも、1 回の処理で複数の一時領域を作り、`close` で消えることを確かめる。
-- [x] **Step 11：Step 10 のテストを実行する**（FR9.1〜FR9.3）
+- [ ] **Step 11：Step 10 のテストを実行する**（FR9.1〜FR9.3）
   - 合格条件：全レスポンスが自分の機能IDを返す。他の機能ID領域にファイルが作られていない。一時領域がすべて消えている。
-- [x] **Step 12：オーバーヘッド計測プログラム**（NFR2）
+- [ ] **Step 12：オーバーヘッド計測プログラム**（NFR2）
   - テストソースに `OverheadBenchmark`（`main` メソッド）を置く。小さなファイル（1 KiB）について、書き込み・読み込み・一覧・コピーを基盤経由と素の `Files` でそれぞれ繰り返す。ウォームアップの後に計測し、1 操作あたりの平均時間と比率を表示する。
   - `build.gradle.kts` に、これを実行する `JavaExec` タスク `benchmark` を追加する。
   - 実行し、計測条件と結果を設計メモに書く。許容値は設けない。
-- [x] **Step 13：文書**（FR10）
+- [ ] **Step 13：文書**（FR10）
   - `README.md`（新規作成）：概要、設定の組み立て方、Web / バッチでの使い方、ビルド・テスト・計測の手順（`./gradlew test`、`./gradlew benchmark`）。
   - `docs/design-notes.md`（新規作成）：仕様書 7.2 の 3 つの設計判断（RA-Q1〜Q3）と理由、R-07 の方針、`ScopedValue` の伝播範囲（同じスレッド内のみ）、オーバーヘッドの計測結果、PoC 成功後の判断材料。
   - 主要な公開型に Javadoc を書く。
-- [x] **Step 14：全体のビルドとテスト**
+- [ ] **Step 14：全体のビルドとテスト**
   - `./gradlew build` が警告なしで成功し、全テストが合格することを確かめる。
-- [ ] **Step 15：コードレビュー指摘の反映（本人の Request Changes による）**（FR1.2, FR4.2, FR4.3, FR4.5, FR5.6, NFR1, FR10.2）
+- [x] **Step 15：コードレビュー指摘の反映（本人の Request Changes による）**（FR1.2, FR4.2, FR4.3, FR4.5, FR5.6, NFR1, FR10.2）
   - **R-01**：利用側が `SpacePath` を独自に実装して渡すと、領域ルートを削除・移動できてしまう穴を塞ぐ。
     - `SpacePath` を `sealed` にし、許可する実装を `SpacePathSupport` の中の 1 つに限る。仕様書 3 のシグネチャに `sealed ... permits` を足すだけで、メソッドは変えない。
     - 多重の防御として、`DefaultFileSpaceManager` は受け取ったすべての `SpacePath` について、`relativePath()` を `SpacePathSupport` の検証（FR1.2）にかけ直す。

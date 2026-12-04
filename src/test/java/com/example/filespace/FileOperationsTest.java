@@ -93,7 +93,8 @@ class FileOperationsTest extends SpaceTestSupport {
         Files.createDirectories(functionDir(FUNC_INGEST).resolve("dir"));
         runAs(FUNC_INGEST, () -> {
             assertThrows(SpaceIoException.class, () -> manager.newInputStream(ingest.path("missing.txt")));
-            assertThrows(SpaceIoException.class, () -> manager.newInputStream(ingest.path("dir")));
+            // R-02：ディレクトリは通常のファイルではないため、権限違反として拒否する
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.newInputStream(ingest.path("dir")));
         });
     }
 

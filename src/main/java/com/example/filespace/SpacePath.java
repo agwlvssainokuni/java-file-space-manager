@@ -8,8 +8,11 @@ import java.util.Optional;
  * <p>相対パスは {@code /} 区切りの要素列で、領域ルートは空文字で表す。{@code ..}・先頭 {@code /}・
  * {@code .} だけの要素・空要素・バックスラッシュ・NUL 文字を含むパスは作れない（FR1.2）。
  * 同じ領域と同じ相対パスを持つものは等しい（FR1.5）。
+ *
+ * <p>この型は {@code sealed} で、実装は {@link SpacePathSupport} の中の 1 つに限る。利用側が独自に実装して、
+ * 検証を経ない相対パス（{@code ..} など）を渡すことはできない（レビュー指摘 R-01）。
  */
-public interface SpacePath {
+public sealed interface SpacePath permits SpacePathSupport.DefaultSpacePath {
 
     /**
      * 所属する領域を返す。

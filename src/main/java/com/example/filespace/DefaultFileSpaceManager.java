@@ -92,7 +92,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     @Override
     public List<SpaceEntry> listFiles(SpacePath directory) {
         ensureOpen();
-        Objects.requireNonNull(directory, "directory");
+        revalidate(directory, "directory");
         Space space = directory.space();
         if (!isOwn(space) && !isListableOther(space)) {
             throw new SpaceAccessDeniedException("一覧する権限がありません: " + directory);
@@ -134,9 +134,15 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     public InputStream newInputStream(SpacePath file) {
         Path root = requireDirect(file);
         Path real = PathGuard.resolveFollowing(root, file.relativePath());
-        if (Files.isDirectory(real)) {
-            throw new SpaceIoException("ディレクトリは読み込めません: " + file,
-                    new FileSystemException(real.toString(), null, "ディレクトリです"));
+        // R-02：通常のファイル以外（ディレクトリ・FIFO・デバイスなど）は開かない。FIFO は開くとブロックしうる
+        BasicFileAttributes attrs;
+        try {
+            attrs = Files.readAttributes(real, BasicFileAttributes.class, NOFOLLOW);
+        } catch (IOException e) {
+            throw new SpaceIoException("ファイルを開けません: " + file, e);
+        }
+        if (!attrs.isRegularFile()) {
+            throw new SpaceAccessDeniedException("通常のファイルではないため読み込めません: " + file);
         }
         try {
             return Files.newInputStream(real, NOFOLLOW);
@@ -149,6 +155,10 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     public OutputStream newOutputStream(SpacePath file, boolean overwrite) {
         Path root = requireDirect(file);
         Path real = PathGuard.resolveFollowing(root, file.relativePath());
+        // R-02：既にある対象が通常のファイルでなければ（ディレクトリ・FIFO・デバイスなど）開かない
+        if (Files.exists(real, NOFOLLOW) && !Files.isRegularFile(real, NOFOLLOW)) {
+            throw new SpaceAccessDeniedException("通常のファイルではないため書き込めません: " + file);
+        }
         OpenOption[] options = overwrite
                 ? new OpenOption[] {StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING,
                         StandardOpenOption.WRITE, NOFOLLOW}
@@ -284,6 +294,16 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
     }
 
+    /**
+     * 受け取った {@link SpacePath} の相対パスを、FR1.2 の規則で検証し直す（レビュー指摘 R-01 の多重の防御）。
+     * {@code SpacePath} は sealed だが、検証を経ない値が紛れ込んでも領域ルートやその外に届かないようにする。
+     */
+    private static void revalidate(SpacePath path, String name) {
+        Objects.requireNonNull(path, name);
+        Objects.requireNonNull(path.space(), name + ".space");
+        SpacePathSupport.validate(path.relativePath());
+    }
+
     /** 現在の機能ID。束縛されていない、または設定にない場合は null。 */
     private String ownFunctionId() {
         if (!ExecutionContext.FUNCTION_ID.isBound()) {
@@ -331,7 +351,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     /** FR3.1：直接操作は自領域に対してのみ許可する。 */
     private Path requireDirect(SpacePath path) {
         ensureOpen();
-        Objects.requireNonNull(path, "path");
+        revalidate(path, "path");
         if (!isOwn(path.space())) {
             throw new SpaceAccessDeniedException("自領域ではないため操作できません: " + path);
         }
@@ -341,8 +361,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     /** FR3.3, FR3.4：copy / move の権限判定。 */
     private void checkTransfer(SpacePath source, SpacePath target, TransferAction action) {
         ensureOpen();
-        Objects.requireNonNull(source, "source");
-        Objects.requireNonNull(target, "target");
+        revalidate(source, "source");
+        revalidate(target, "target");
         Space from = source.space();
         Space to = target.space();
         // ① 自領域でない一時領域が絡めば、許可テーブルを見る前に拒否する

@@ -70,8 +70,19 @@ public final class SpacePathSupport {
         return value.replace("\0", "\\0");
     }
 
-    /** {@link SpacePath} の実装。値オブジェクトとして record で表す。 */
-    private record DefaultSpacePath(Space space, String relativePath) implements SpacePath {
+    /**
+     * {@link SpacePath} の唯一の実装。値オブジェクトとして record で表す。
+     *
+     * <p>{@code sealed} の {@code permits} に挙げるため、パッケージ内からは見える。コンストラクタは相対パスを
+     * 検証しないので、パッケージの外に出る値は必ず {@link SpacePathSupport#create(Space, String)} などの
+     * 検証済みの経路で作る。検証を経ない値は、R-01 の回帰テストが同じパッケージから作るだけである。
+     */
+    record DefaultSpacePath(Space space, String relativePath) implements SpacePath {
+
+        DefaultSpacePath {
+            Objects.requireNonNull(space, "space");
+            Objects.requireNonNull(relativePath, "relativePath");
+        }
 
         @Override
         public String fileName() {
