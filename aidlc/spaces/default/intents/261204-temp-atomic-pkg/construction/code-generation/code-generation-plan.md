@@ -22,7 +22,7 @@
   - `build.gradle.kts` の `group` を `cherry.filespace` に、`benchmark` タスクの `mainClass` を `cherry.filespace.OverheadBenchmark` にする。
   - `.idea/` 配下で `com.example` を含むファイルがあれば直す。
   - 振る舞いは変えない。
-- [ ] **Step 2：既存テストの実行環境の確認**（Testing Contract）
+- [x] **Step 2：既存テストの実行環境の確認**（Testing Contract）
   - `./gradlew test --tests 'cherry.filespace.*'` を実行し、パッケージ名の変更後も既存の 155 件がすべて合格することを確かめる。単体テストの手順書に記録したコマンドである。
 - [ ] **Step 3：一時領域を自機能IDとして扱う権限判定を実装する**（FR1.1〜FR1.8）
   - `config.FileSpacesConfig`：許可ルールの送信元・送信先に `@temp` があれば、`IllegalArgumentException` にする（FR1.7）。
