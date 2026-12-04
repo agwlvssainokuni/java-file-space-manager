@@ -43,6 +43,8 @@
 
 <!-- Technology choices locked for this project. -->
 
+- ビルドには Gradle Wrapper（gradlew）を使い、プロジェクトのバージョンは 0.0.0 とする。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:1fa8b45879b859f82c00a7b374fb58e746f9d59ce252585263e6f141f128e262 -->
+
 ## Decided
 
 <!-- Decisions made in earlier stages that should not be re-asked. -->

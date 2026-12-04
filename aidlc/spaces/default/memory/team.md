@@ -11,6 +11,8 @@
 <!-- We use GitHub Flow with feature branches. Branches live 3-5 days max. -->
 <!-- Hotfixes branch from main and merge back via expedited review. -->
 
+- コミットは初稿作成時・レビュー反映時・ステージ完了時にこまめに行い、コミットメッセージは日本語で書く。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:b9398152ad5da90f0973c93c119f8475638b84e4859b49ad8f3b6b9be91b3170 -->
+
 ## Walking Skeleton
 
 <!-- Affirmed during practices-discovery. Example: -->
@@ -48,3 +50,4 @@
 ## Corrections
 
 <!-- Self-learning loop appends here. -->
+- 選択肢を示すときは、AI の推奨（Recommended）とその理由もあわせて示す。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:2bca4cced6f0d85c20a4fa4d60a93099b330b8560dc4afe3c37627d545b71b7a -->
