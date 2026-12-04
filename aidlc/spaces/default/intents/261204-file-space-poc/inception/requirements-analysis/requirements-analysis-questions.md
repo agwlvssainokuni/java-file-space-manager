@@ -12,7 +12,7 @@ C. 領域内に収まる `.` / `..` は正規化して許可し、先頭 `/` は
 D. PoC で A と B の両方を実装し、比較してから決める
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q2. [開発者] 例外の分類
 
@@ -24,7 +24,7 @@ C. 独自例外を作らず、標準の `IllegalArgumentException` / `SecurityEx
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] 別ファイルシステム間の `move`
 
@@ -36,7 +36,7 @@ C. アトミックな移動を試さず、常に「コピー → 元を削除」
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [プロダクト] オーバーヘッド計測の合否基準
 
@@ -48,7 +48,7 @@ C. 1 操作あたりの絶対時間を合格条件にする（時間を指定し
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [開発者] 設定の読み込み
 
@@ -60,7 +60,7 @@ C. A と B の両方に対応する（設定オブジェクトを Java で組み
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q6. [開発者] 対象の Java バージョン
 
@@ -72,4 +72,20 @@ C. Java 21 と 25 の両方でビルド・テストする
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- パスの扱い（Q1）：`..` を 1 つでも含む、先頭が `/`、`.` だけの要素、空要素（`a//b`）のいずれかに当たる相対パスは拒否する
+- 例外の分類（Q2）：非チェック例外の共通基底 `SpaceException` の下に、`InvalidSpacePathException`（パス不正）、`SpaceAccessDeniedException`（権限違反・領域外）、`SpaceIoException`（I/O エラー）を置く
+- 別ファイルシステム間の move（Q3）：アトミックな移動を試し、失敗したら「コピー → 元を削除」に切り替える。コピー失敗時は宛先の作りかけを削除し、元の削除失敗時は宛先を残して例外を出す
+- オーバーヘッド計測（Q4）：計測・記録のみで、許容値は設けない
+- 設定（Q5）：YAML は読まず、Java コードで設定オブジェクト（baseDir・領域・許可ルール）を組み立てる。許可ルールの自動展開は設定オブジェクトの構築時に行う。外部ライブラリは使わない
+- Java バージョン（Q6）：Java 25 のみを対象にする
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
