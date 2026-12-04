@@ -176,3 +176,5 @@ PoC の結果を見て本人が判断するための材料を、観点ごとに�
 **確認**：`SpecialFileTest`。領域内に FIFO（`mkfifo` で作る。使えない環境では `assumeTrue` でスキップ）とディレクトリを置き、`newInputStream` / `newOutputStream` が `SpaceAccessDeniedException` で拒否されること、5 秒の制限時間内に戻ること（ブロックしないこと）を確かめた。FIFO を指す領域内のリンクも確かめた。
 
 **限界**：属性の確認から実際に開くまでの間に、対象が差し替えられる可能性は残る（3 章の TOCTOU と同じ）。
+
+- `newInputStream` / `newOutputStream` で通常のファイルかを確認してから開くまでの間に、同じ領域を同時に書き換える別のプロセスが対象を FIFO などに差し替える競合（TOCTOU）は残る。これは、領域内に書き込むのがこのアプリだけであることを前提とする PoC の想定する脅威の外である（2 回目のコードレビュー指摘 R-05）。
