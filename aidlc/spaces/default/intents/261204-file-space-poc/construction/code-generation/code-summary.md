@@ -35,9 +35,25 @@
 - **`close()`**：先に閉じた状態にしてから、すべての一時領域の削除を試みる。失敗は最初の 1 件を原因にし、残りを suppressed に加えて、最後に投げる。
 - **限界**：検証してから操作するまでの間に、ファイルを差し替えられる可能性（TOCTOU）は扱っていない。設計メモ 3 章に記録した。
 
+## コードレビュー指摘の反映（Step 15、本人の Request Changes による）
+
+- **R-01**（利用側が `SpacePath` を独自に実装して渡すと、領域ルートを削除・移動できた穴）は、次の 3 段で塞いだ。
+  1. `SpacePath` を `sealed interface ... permits SpacePathSupport.DefaultSpacePath` にした。メソッドは仕様書 3 のまま。
+  2. `DefaultFileSpaceManager` は、受け取ったすべての `SpacePath` の `relativePath()` を `SpacePathSupport.validate` にかけ直す（`revalidate`）。
+  3. `PathGuard.resolveEntry` は、末尾の要素が `.` / `..` なら `InvalidSpacePathException` で拒否する。
+- **R-02**（通常のファイル以外を開いてしまう）：
+  - `newInputStream` は、通常のファイルでなければ `SpaceAccessDeniedException` で拒否する。属性はリンクをたどらずに読む。
+  - `newOutputStream` は、既にある対象が通常のファイルでなければ同じ例外で拒否する。
+  - これに合わせて、ディレクトリを読もうとしたときの例外を `SpaceIoException` から `SpaceAccessDeniedException` に変えた（`FileOperationsTest` の期待値を 1 か所変更）。対象が存在しない場合は、これまでどおり `SpaceIoException`。
+- **R-03**：コードは変えていない。`docs/design-notes.md` の 7 章に、次の 2 点を追記した。
+  - `close()` で削除に失敗した一時領域は、`@temp` 配下に残る。
+  - 本番化するときの掃除方法の候補：起動時の掃除、古いものを消す定期ジョブ、ログと監視。
+- 設計メモに 8 章（R-01 / R-02 の問題・対処・理由・確かめたテスト）を足した。
+- 追加したテスト：`ForgedSpacePathTest`（20 件）、`SpecialFileTest`（4 件、FIFO を含む）。
+
 ## テストの結果
 
-- `./gradlew build`：警告なしで成功した。テストは 131 件すべて合格（失敗 0、スキップ 0）。`./gradlew javadoc` もエラー・警告なしで通る。
+- `./gradlew build`：警告なしで成功した。テストは 155 件すべて合格（失敗 0、スキップ 0）。最初のビルドの 131 件に、Step 15 の 24 件を加えた数。`./gradlew javadoc` もエラー・警告なしで通る（最初のビルド時点）。
 
 | テストクラス | 件数 |
 |---|---:|
@@ -53,13 +69,15 @@
 | TraversalAttackTest | 25 |
 | WebPropagationTest | 1 |
 | BatchPropagationTest | 2 |
+| ForgedSpacePathTest | 20 |
+| SpecialFileTest | 4 |
 
 - `WebPropagationTest`：2 つの機能IDにまたがる 30 件のリクエストを、仮想スレッドで同時に処理した。全件が自分の機能IDを返し、一時領域 60 個はすべて消えた。
 - テストが検査を実際に確かめていることも確認した。一時的に境界検査を無効にすると、`TraversalAttackTest` のシンボリックリンク系 5 件が失敗した（確認後に元に戻した。コミットには含まれていない）。
 
 ## 実行していないテスト
 
-- なし。権限で失敗を模擬する 3 件は、POSIX でない環境や root で実行した場合だけ `assumeTrue` でスキップする作りだが、この環境ではすべて実行された。
+- なし。FIFO のテスト（`SpecialFileTest`）は `mkfifo` が使える環境だけで動く作りで、この環境では実行された。修正前のコードで、新しい回帰テストが失敗することは確かめていない（作業ツリーを戻さない方針のため）。コードを読んだ限りでは、修正前は `a/..` を渡した `delete` で領域ルートが消えるので、このテストは失敗するはず。権限で失敗を模擬する 3 件は、POSIX でない環境や root で実行した場合だけ `assumeTrue` でスキップする作りだが、この環境ではすべて実行された。
 - CI の設定はない（`poc` プランに CI Pipeline のステージはない）。テストはローカルの `./gradlew build` で実行した。
 
 ## オーバーヘッドの計測（NFR2、`./gradlew benchmark`）

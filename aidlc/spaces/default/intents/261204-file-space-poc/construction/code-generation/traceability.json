@@ -15,7 +15,7 @@
   ],
   "coverage": [
     { "id": "FR1.1", "status": "OK", "target": "src/main/java/com/example/filespace/SpacePathSupport.java" },
-    { "id": "FR1.2", "status": "OK", "target": "src/test/java/com/example/filespace/SpacePathTest.java" },
+    { "id": "FR1.2", "status": "OK", "target": "src/test/java/com/example/filespace/ForgedSpacePathTest.java" },
     { "id": "FR1.3", "status": "OK", "target": "src/test/java/com/example/filespace/SpacePathTest.java" },
     { "id": "FR1.4", "status": "OK", "target": "src/test/java/com/example/filespace/SpacePathTest.java" },
     { "id": "FR1.5", "status": "OK", "target": "src/test/java/com/example/filespace/SpacePathTest.java" },
@@ -31,7 +31,7 @@
     { "id": "FR3.4", "status": "OK", "target": "src/main/java/com/example/filespace/TransferPolicy.java" },
     { "id": "FR3.5", "status": "OK", "target": "src/test/java/com/example/filespace/TransferPolicyTest.java" },
     { "id": "FR4.1", "status": "OK", "target": "src/test/java/com/example/filespace/FileOperationsTest.java" },
-    { "id": "FR4.2", "status": "OK", "target": "src/test/java/com/example/filespace/FileOperationsTest.java" },
+    { "id": "FR4.2", "status": "OK", "target": "src/test/java/com/example/filespace/SpecialFileTest.java" },
     { "id": "FR4.3", "status": "OK", "target": "src/test/java/com/example/filespace/FileOperationsTest.java" },
     { "id": "FR4.4", "status": "OK", "target": "src/test/java/com/example/filespace/FileOperationsTest.java" },
     { "id": "FR4.5", "status": "OK", "target": "src/test/java/com/example/filespace/FileOperationsTest.java" },
