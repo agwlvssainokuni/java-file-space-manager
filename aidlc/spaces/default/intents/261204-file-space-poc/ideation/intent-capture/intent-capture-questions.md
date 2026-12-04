@@ -15,7 +15,7 @@ C. トラバーサル攻撃パターンの遮断テストが全件合格する�
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q2. [プロダクト] PoC を始めるきっかけ
 
@@ -27,7 +27,7 @@ C. Java 21+ / 25 の `ScopedValue`・仮想スレッドの業務適用性の評�
 D. Not applicable
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [プロダクト] 関係者と意思決定者
 
@@ -39,7 +39,7 @@ C. 複数チームやアーキテクト／セキュリティ担当なども採�
 D. Not identified
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [プロダクト] 結果の共有方法
 
@@ -51,7 +51,7 @@ C. 定例会議やレビューの場で報告する
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q5. [開発者] この PoC でやらないこと（select all that apply）
 
@@ -63,4 +63,38 @@ C. 性能・高負荷・大量同時実行の検証
 D. None（仕様書に書かれた範囲はすべて実施し、除外はない）
 X. Other (please specify)
 
+[Answer]: A, B
+
+## Q6. [開発者] Web 側の検証にフレームワーク統合を含めるか
+
+Q5 で「フレームワーク統合」は対象外に選ばれませんでした。一方、仕様書はコア API を HTTP やバッチフレームワークに依存させない方針です。Web（仮想スレッド含む）での機能ID伝播を、どの形で確認するかを決めさせてください。
+
+A. フレームワークなしで確認する（JDK 標準の HTTP サーバ等を仮想スレッドで動かし、リクエストごとに機能IDを渡す）— 推奨：コア API の非依存性をそのまま示せ、PoC の範囲を小さく保てる
+B. Spring Boot に組み込んで確認する（Web フィルタ等で機能IDを渡す）
+C. A と B の両方で確認する
+D. Not yet defined
+X. Other (please specify)
+
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 成功基準（Q1）：仕様書 7.1 の検証項目がすべて自動テストで合格し、7.2 の 3 つの設計判断が文書化され、さらに境界検証のオーバーヘッド（処理時間）を計測・記録すること
+- きっかけ（Q2）：既存アプリでのディレクトリトラバーサル脆弱性や、その指摘への対応
+- 関係者（Q3）：自分のみ（利用者も採否の判断者も自分）
+- 結果の共有（Q4）：リポジトリ内の README や設計メモで共有する
+- 対象外（Q5）：Spring Boot などのフレームワーク統合（DI・自動設定・Web フィルタ等）と、実際の SFTP サーバとの接続（連携用 `baseDir` はローカルディレクトリで代用）。性能の計測は Q1 のオーバーヘッド計測として実施する
+- Web 側の検証方法（Q6）：フレームワークなし（JDK 標準の HTTP サーバ等を仮想スレッドで動かし、リクエストごとに機能IDを渡す）
+
+- Looks correct
+- Request changes
+
 [Answer]:
+
+## Requested Changes Feedback
+
+What should change?
+
+[Answer]: 推奨どおり、Spring Boot統合は対象外にして
