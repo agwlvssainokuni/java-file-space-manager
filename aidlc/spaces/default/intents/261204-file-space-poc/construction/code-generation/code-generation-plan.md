@@ -78,7 +78,7 @@
     - 次の場合は拒否する：宛先が既にある、自分の配下への copy / move（`InvalidSpacePathException`）、領域ルートの move、再帰中に見つかったシンボリックリンク（作りかけの宛先を削除する）。
     - move：まずアトミックな移動を試し、`AtomicMoveNotSupportedException` などの別ファイルシステムの失敗のときは「コピー → 元を削除」に切り替える。FR5.3 の後始末を行う。
   - `close`：払い出した一時領域をすべて削除する。2 回目以降は何もしない。失敗は集めて最後に `SpaceIoException` を投げる。閉じた後の操作は拒否する。
-- [ ] **Step 9：Step 7〜8 のテストを書いて実行する**（FR2, FR3, FR4, FR5, FR8, NFR1）
+- [x] **Step 9：Step 7〜8 のテストを書いて実行する**（FR2, FR3, FR4, FR5, FR8, NFR1）
   - 一時ディレクトリ（JUnit の `@TempDir`）に、`app`、`sftp-partner-a`、`sftp-partner-b` の 3 つの基底ディレクトリを作り、仕様書 4.2 と同じ構成で試す。
   - `ExecutionContextTest`（FR2.1〜FR2.3, FR2.6）：機能IDなしで `currentSpace` を呼ぶと拒否、未定義IDの `space` は拒否、閉じた後の操作は拒否。
   - `TempSpaceLifecycleTest`（FR2.4, FR2.5）：複数の一時領域を作れて、`close` ですべて消える。機能ID領域は残る。`close` を 2 回呼んでもよい。
