@@ -1,0 +1,36 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6", "FR1.7", "FR1.8",
+    "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5", "FR2.6", "FR2.7", "FR2.8",
+    "FR3.1", "FR3.2", "FR3.3",
+    "FR4.1", "FR4.2",
+    "NFR1", "NFR2", "NFR3"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/main/java/cherry/filespace/DefaultFileSpaceManager.java" },
+    { "id": "FR1.2", "status": "OK", "target": "src/test/java/cherry/filespace/TempSpacePermissionTest.java" },
+    { "id": "FR1.3", "status": "OK", "target": "src/test/java/cherry/filespace/TempSpacePermissionTest.java" },
+    { "id": "FR1.4", "status": "OK", "target": "src/test/java/cherry/filespace/TempSpacePermissionTest.java" },
+    { "id": "FR1.5", "status": "OK", "target": "src/test/java/cherry/filespace/TempSpacePermissionTest.java" },
+    { "id": "FR1.6", "status": "OK", "target": "src/test/java/cherry/filespace/TransferPolicyTest.java" },
+    { "id": "FR1.7", "status": "OK", "target": "src/test/java/cherry/filespace/config/FileSpacesConfigTest.java" },
+    { "id": "FR1.8", "status": "OK", "target": "src/test/java/cherry/filespace/TempSpacePermissionTest.java" },
+    { "id": "FR2.1", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR2.2", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR2.3", "status": "OK", "target": "src/main/java/cherry/filespace/DefaultFileSpaceManager.java" },
+    { "id": "FR2.4", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR2.5", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR2.6", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR2.7", "status": "OK", "target": "src/test/java/cherry/filespace/SpacePathTest.java" },
+    { "id": "FR2.8", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "FR3.1", "status": "OK", "target": "src/main/java/cherry/filespace/FileSpaceManager.java" },
+    { "id": "FR3.2", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "FR3.3", "status": "OK", "target": "README.md" },
+    { "id": "FR4.1", "status": "OK", "target": "docs/design-notes.md" },
+    { "id": "FR4.2", "status": "OK", "target": "README.md" },
+    { "id": "NFR1", "status": "OK", "target": "src/test/java/cherry/filespace/AtomicCopyTest.java" },
+    { "id": "NFR2", "status": "OK", "target": "build.gradle.kts" },
+    { "id": "NFR3", "status": "OK", "target": "build.gradle.kts" }
+  ]
+}
