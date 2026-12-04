@@ -87,7 +87,7 @@
 
 ### Step 5: ArchUnit ルールのテストを書いて動かす（FR4.4、FR4.5／BR4.5〜BR4.8）
 
-- [ ] `src/test/java/cherry/filespace/archunit/samples/` に、サンプルのクラスを置く。どれもテストの中で取り込むだけで、実行はしない（ファイルには触れない）。
+- [x] `src/test/java/cherry/filespace/archunit/samples/` に、サンプルのクラスを置く。どれもテストの中で取り込むだけで、実行はしない（ファイルには触れない）。
   - 違反するもの 8 つ（FR4.2 の 5 分類をすべて含む）：
     - `UsesFiles`（`Files` のメソッドを呼ぶ）
     - `UsesFileStream`（`FileInputStream` を生成する）
@@ -99,14 +99,14 @@
     - `UsesFileSystemProvider`（`FileSystemProvider` を使う）
   - 違反しないもの 1 つ：`UsesPathOnly`（`Path.of` と `Path#resolve` だけを使い、`Path` 型の引数を持つ）
   - Error Prone の標準チェック（戻り値を使わない、など）に掛からないように書く。
-- [ ] `src/test/java/cherry/filespace/archunit/FileSpaceArchRulesTest.java` を作る。テストは 12 件。
+- [x] `src/test/java/cherry/filespace/archunit/FileSpaceArchRulesTest.java` を作る。テストは 12 件。
   - 検出の確認：違反するサンプル 8 つについて、それぞれ違反が報告されること（8 件。分類 5 つをすべて確かめる）
   - 違反しないこと：`UsesPathOnly`（1 件）
   - メッセージ：`UsesFiles` の違反メッセージに、説明文、`cherry.filespace.archunit.samples.UsesFiles`、`java.nio.file.Files` が含まれること（1 件。BR4.5）
   - 回帰の見張り：main の出力ディレクトリ（`FileSpaceManager` のクラスの場所）から取り込み、1 件以上取り込めて、違反 0 件で合格すること（1 件）。コメントに、「現時点では検査対象が 0 件で、基盤の外のパッケージが本体に加わったときの見張りである」と書く（BR4.7）。
   - ルールのクラス自身：testFixtures の出力ディレクトリ（`FileSpaceArchRules` のクラスの場所）から取り込み、1 件以上取り込めて、違反 0 件であること（1 件。BR4.8）
-- [ ] `./gradlew test --tests 'cherry.filespace.archunit.*'` を動かし、合格することを確かめる。
-- [ ] コミットする。
+- [x] `./gradlew test --tests 'cherry.filespace.archunit.*'` を動かし、合格することを確かめる。
+- [x] コミットする。
 
 ### Step 6: NullAway の効き目の確認を作って動かす（FR2.4／BR2.4、BR2.5）
 
