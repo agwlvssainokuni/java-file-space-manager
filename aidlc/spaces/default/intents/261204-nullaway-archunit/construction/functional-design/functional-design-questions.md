@@ -11,7 +11,9 @@ B. `cherry.filespace.FileSpaceRules` クラスの定数 `FILE_ACCESS_ONLY_VIA_FI
 C. 名前を指定する（Other に書いてください）
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+補足（本人の確認への回答）：ルールのクラスは `src/test/java` ではなく `src/testFixtures/java` に置く（利用側に配るため。FR4.1）。このリポジトリに当てるテストと違反用のサンプルは `src/test/java` に置く。
 
 ## Q2. [開発者] NullAway が効いていることを自動で確かめる方法（FR2.4、レビュー指摘 R-09）
 
@@ -22,4 +24,19 @@ B. Gradle に専用のソースセットとタスクを作る。違反用のソ�
 C. Gradle TestKit で小さな別プロジェクトをビルドし、その失敗を確かめる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- ルールの置き場所と名前（Q1）：`src/testFixtures/java` の `cherry.filespace.archunit.FileSpaceArchRules` クラスに、定数 `NO_DIRECT_FILE_ACCESS` を 1 つ置く。このパッケージは許可する 2 パッケージの外なので、ルールのクラス自身もルールの対象になる。このリポジトリに当てるテストと違反用のサンプルは `src/test/java` に置く。
+- NullAway の効き目の確認（Q2）：JUnit のテストで JDK のコンパイラ API に Error Prone と NullAway を組み込み、違反用のソース（テストのリソース。テストとしてはコンパイルしない）をコンパイルして、NullAway のエラーが出ることを確かめる。NullAway の設定値は `build.gradle.kts` の 1 か所で定義し、本体のコンパイルとこのテストに同じ値を渡す。`./gradlew check`（test）で毎回動く。FR2.4 の「Gradle のタスク」は、この JUnit のテストで満たす。
+- 要件定義のレビューで残った 2 点の扱い（本人の判断は不要なため、設計で次のとおり決める）：
+  - R-08：README の使い方の例では、`ImportOption.DoNotIncludeTests` で利用側のテストのクラスを除外して取り込む。
+  - R-09：上の Q2 のとおり、設定を 1 か所に集めて共有する。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct

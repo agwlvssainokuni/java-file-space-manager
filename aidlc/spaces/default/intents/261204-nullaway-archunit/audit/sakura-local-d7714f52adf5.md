@@ -1552,3 +1552,159 @@
 **Context**: construction > functional-design > functional-design-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-04T23:35:18Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1-Q2
+**Options**: Q1: A. cherry.filespace.archunit.FileSpaceArchRules.NO_DIRECT_FILE_ACCESS (Recommended) / B. cherry.filespace.FileSpaceRules.FILE_ACCESS_ONLY_VIA_FILE_SPACE / C. 名前を指定,Q2: A. JUnit で JavaCompiler API＋設定を 1 か所に集約 (Recommended) / B. 専用ソースセットと失敗を読み替えるタスク / C. Gradle TestKit
+**Question Id**: bcf7b3cd
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:7a15bf0e716d96249601f5fecdc2b4a4664ba91c70c86d2eddf318dfefc0e663
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T23:37:47Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["ArchUnitルールはsrc/test/javaに置くイメージであってる？","A (Recommended)"]
+**Message Id**: 6da6491f
+**Open Questions**: bcf7b3cd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md","entries":{"Q1":"a1d9e0b86d132de4","Q2":"6893d81de2fd5bc2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:37:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. 利用側のアプリが参照する ArchUnit ルールの、クラスと定数の名前（公開 API になります）をどうしますか？
+**Reply**: ArchUnitルールはsrc/test/javaに置くイメージであってる？
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:37:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q2. NullAway が効いていることを自動で確かめる方法（FR2.4、R-09）はどれにしますか？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:37:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T23:38:14Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)"]
+**Message Id**: 775c14dd
+**Open Questions**: bcf7b3cd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md","entries":{"Q1":"a1d9e0b86d132de4","Q2":"6893d81de2fd5bc2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:38:15Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. ルールのクラス（src/testFixtures/java に置き、利用側に配る）の名前をどうしますか？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","配らず src/test/java に置く"]
+**Recommended**: ["A"]
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-04T23:38:20Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log answer --stage functional-design --question-id bcf7b3cd --answer Q1: A, Q2: A --message 775c14dd
+**Error**: Cannot record this answer: "--question-id" is not an option of log answer. It takes --batch-file, --checkpoint, --collaborators, --command, --command-file, --depth, --details, --details-file, --ends-turn, --field, --guard-policy, --guard.plan-approval, --guard.review-freeze, --guard.reviewer-scope, --guard.state-transition, --hash-option-labels, --learnings, --legacy-directive-options, --message, --on-instruction, --on-instruction-file, --options, --override, --override-file, --park, --plan-approval, --project-dir, --questions-file, --reason, --request-file, --review, --sensors, --session, --single, --stage, --stage-level, --summary-confirmation, --test-strategy, --unit, --units, --value. If "--question-id" is part of a value that a bare double quote split: Run the command again with each value as one argument, in the person's exact words; in Windows PowerShell write each double quote inside a value as \" (for example --details 'Run \"todo --help\" first'), or as a single quote ('') when the value also holds &, |, <, > or ^. An answer holding any of those, or a quote, $, %, ! or a line break, goes in a file instead: write it to <record>/.aidlc-engine/answer-text/answer.txt with your file tool and pass --details-file .aidlc-engine/answer-text/answer.txt.
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-04T23:38:25Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A, Q2: A
+**Message Id**: 775c14dd
+**Person Reply**: A (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-04T23:38:38Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md
+**Question Id**: 5037d2e3
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:72ad16c187e43f9851c8dfb5d73839c82b01cb0e01e83fa2cb8587c604b06511
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T23:39:27Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: ec2443f1
+**Open Questions**: bcf7b3cd, 5037d2e3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md","entries":{"Q1":"7ae02e5bde311dc5","Q2":"6893d81de2fd5bc2","Consolidated Summary Confirmation":"06005dd4b46fa557"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:39:27Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 5037d2e3
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-04T23:39:32Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md
+**Questions SHA-256**: a1434dd5fcdc8fa3c6721adc5a9fe6123f8b1e833a41a6d688a4fb8cb4c6370f
+**Hash Scope**: confirmed-content-v2
+**Message Id**: ec2443f1
+**Message Ids**: 6da6491f,ec2443f1
+**Person Reply**: ArchUnitルールはsrc/test/javaに置くイメージであってる？\nA (Recommended)\nLooks correct
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+**Git Name**: agwlvssainokuni
+
+---
