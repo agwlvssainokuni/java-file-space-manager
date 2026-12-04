@@ -4,6 +4,7 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.main.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.test.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.testFixtures.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.testFixtures.iml" />
     </modules>
   </component>
 </project>

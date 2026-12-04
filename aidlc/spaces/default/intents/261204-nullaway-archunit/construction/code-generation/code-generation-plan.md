@@ -110,25 +110,25 @@
 
 ### Step 6: NullAway の効き目の確認を作って動かす（FR2.4／BR2.4、BR2.5）
 
-- [ ] `src/test/resources/nullaway-probe/` に、2 つのソースを置く。どちらも同じ構成で、違いは `value()` メソッドの戻り値だけ（R-04）。
+- [x] `src/test/resources/nullaway-probe/` に、2 つのソースを置く。どちらも同じ構成で、違いは `value()` メソッドの戻り値だけ（R-04）。
   - `clean/probe/package-info.java`（`@NullMarked`）と `clean/probe/Probe.java`（`value()` が `"ok"` を返す）
   - `violation/probe/package-info.java`（`@NullMarked`）と `violation/probe/Probe.java`（`value()` が `null` を返す）
-- [ ] `build.gradle.kts` を変更する。
+- [x] `build.gradle.kts` を変更する。
   - Error Prone と NullAway の実行に要るクラスパスを、専用の構成（例：`nullawayProbe`）から作る。
   - `test` タスクに、システムプロパティを 3 つ渡す。
     - `filespace.nullaway.args`：Step 1 で定義した列を、空白区切りの 1 つの文字列にしたもの
     - `filespace.errorprone.path`：上のクラスパス
     - `filespace.probe.classpath`：JSpecify のクラスパス
   - `test` タスクに、JDK のコンパイラの内部パッケージを開く JVM 引数（`--add-exports` / `--add-opens`）を渡す。
-- [ ] `src/test/java/cherry/filespace/NullAwayProbeTest.java` を作る（1 件）。
+- [x] `src/test/java/cherry/filespace/NullAwayProbeTest.java` を作る（1 件）。
   - システムプロパティを 3 つ読む。どれかがなければ失敗させる。
   - `ToolProvider.getSystemJavaCompiler()` を使う。取得できなければ失敗させる。
   - 引数は、`-XDcompilePolicy=simple`、`--should-stop=ifError=FLOW`、`-processorpath`、`-classpath`、`-d <一時ディレクトリ>`、`-Xplugin:ErrorProne <列>`。
   - 比較用がエラーなくコンパイルできることと、違反用が `[NullAway]` の印のあるエラーで失敗することを、両方確かめる。
   - 一時ディレクトリは JUnit の `@TempDir` を使う。
-- [ ] `./gradlew test --tests 'cherry.filespace.NullAwayProbeTest'` を動かし、合格することを確かめる。
-- [ ] NullAway の列を一時的に `-Xep:NullAway:OFF` に替えると、このテストが失敗することを手で確かめる。確かめたら元に戻し、その結果を code-summary.md に書く（FR2.4 の受け入れ条件）。
-- [ ] コミットする。
+- [x] `./gradlew test --tests 'cherry.filespace.NullAwayProbeTest'` を動かし、合格することを確かめる。
+- [x] NullAway の列を一時的に `-Xep:NullAway:OFF` に替えると、このテストが失敗することを手で確かめる。確かめたら元に戻し、その結果を code-summary.md に書く（FR2.4 の受け入れ条件）。
+- [x] コミットする。
 
 ### Step 7: 文書を書く（FR5.1、FR5.2／BR5.1、BR5.2）
 

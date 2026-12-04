@@ -45,8 +45,44 @@ val nullAwayArgs = listOf(
     "-XepOpt:NullAway:JSpecifyMode=true",
 )
 
+// NullAway の効き目の確認（NullAwayProbeTest）で、Error Prone と NullAway を動かすためのクラスパス。
+// バージョンを二重に書かないよう、errorprone の構成を引き継ぐ。
+val nullawayProbe: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    extendsFrom(configurations["errorprone"])
+}
+
+// テストの JVM の中で Error Prone を動かすため、JDK のコンパイラの内部パッケージを開く。
+val javacInternalAccess = listOf(
+    "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+    "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+    "--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+    "--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
+)
+
 tasks.test {
     useJUnitPlatform()
+
+    // NullAway の効き目の確認に渡す値。NullAway の設定は、本体のコンパイルと同じ nullAwayArgs を使う。
+    val errorpronePath = nullawayProbe
+    val probeClasspath = configurations["compileClasspath"] // 本体のコンパイルのクラスパス（JSpecify だけ）
+    inputs.files(errorpronePath).withPropertyName("nullawayProbeErrorpronePath").withNormalizer(ClasspathNormalizer::class)
+    inputs.files(probeClasspath).withPropertyName("nullawayProbeClasspath").withNormalizer(ClasspathNormalizer::class)
+    systemProperty("filespace.nullaway.args", nullAwayArgs.joinToString(" "))
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "-Dfilespace.errorprone.path=${errorpronePath.asPath}",
+            "-Dfilespace.probe.classpath=${probeClasspath.asPath}",
+        )
+    })
+    jvmArgs(javacInternalAccess)
 }
 
 // オーバーヘッドの計測（NFR2）。テストではない。結果は docs/design-notes.md に記録する。
