@@ -37,7 +37,7 @@
     7. それ以外は `policy.allows(置き換えた送信元, 置き換えた送信先, 操作)` で判定する。
   - `DefaultFileSpaceManager#isListableOther`：現在の機能IDと X の間に、向きを問わずルールがあるかだけで判定する。一時領域の経路は削除し、未束縛なら拒否する（FR1.5）。
   - 不要になった `policyId` を削除する。
-- [ ] **Step 4：Step 3 のテストを書いて実行する**（FR1、NFR1）
+- [x] **Step 4：Step 3 のテストを書いて実行する**（FR1、NFR1）
   - 旧仕様を前提にしていた既存テストの期待値を直す。対象は `AccessControlTest`（自分の一時領域から他の機能ID領域への転送の拒否など）、`TransferPolicyTest`（自動ルールの生成）、テスト用設定の `@temp` ルールなど。直した箇所は計画の完了時に要約へ記録する。
   - 新しいテストを `TempSpacePermissionTest` に置く。
     - FR1.3 の受け入れ条件（FUNC_INGEST の copy は成功、move は拒否、FUNC_SFTP_B_OUT の処理による同じ copy は拒否）

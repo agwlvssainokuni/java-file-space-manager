@@ -96,6 +96,28 @@ class FileSpacesConfigTest {
                 () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
     }
 
+    /** FR1.7：送信元に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
+    @Test
+    void rejectsRuleWithTempAsSource() {
+        List<TransferRule> rules = new ArrayList<>(TestConfigs.specTransfers());
+        rules.add(TransferRule.of(SpaceDefinition.TEMP_ID, TestConfigs.FUNC_INGEST, COPY));
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
+        assertTrue(e.getMessage().contains(SpaceDefinition.TEMP_ID));
+    }
+
+    /** FR1.7：送信先に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
+    @Test
+    void rejectsRuleWithTempAsTarget() {
+        List<TransferRule> rules = new ArrayList<>(TestConfigs.specTransfers());
+        rules.add(TransferRule.of(TestConfigs.FUNC_INGEST, SpaceDefinition.TEMP_ID, COPY, MOVE));
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
+        assertTrue(e.getMessage().contains(SpaceDefinition.TEMP_ID));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"../escape", "a/../b", "/abs", "a//b", "a/", "./a", "a\\b"})
     void rejectsInvalidSubPath(String subPath) {

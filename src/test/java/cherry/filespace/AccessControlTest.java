@@ -108,20 +108,21 @@ class AccessControlTest extends SpaceTestSupport {
                 manager.copy(temp.path("t.txt"), ingest.path("t.txt"));
                 manager.move(ingest.path("t.txt"), temp2.path("t.txt"));
                 manager.copy(temp2.path("t.txt"), temp.path("t2.txt"));
-                // 自動の @temp ⇔ 機能ID領域 は、現在の機能IDのときだけ有効
+                // 一時領域 ⇔ 他の機能ID領域 は、現在の機能IDのルールで判定する（FR1.3）。
+                // FUNC_INGEST -> FUNC_SFTP_B_OUT は copy だけなので、move は拒否される
                 assertThrows(SpaceAccessDeniedException.class,
-                        () -> manager.copy(temp.path("t.txt"), sftpA.path("t.txt")));
+                        () -> manager.move(temp.path("t.txt"), sftpB.path("t.txt")));
             });
         }
         assertFalse(Files.exists(functionDir(FUNC_INGEST).resolve("t.txt")));
-        assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("t.txt")));
+        assertFalse(Files.exists(functionDir(FUNC_SFTP_B_OUT).resolve("t.txt")));
     }
 
     @Test
-    void listFilesOnOtherSpaceViaTempRequiresExplicitRule() {
+    void listFilesOnOtherSpaceWithoutFunctionIdIsDeniedEvenWithTemp() {
         try (FileSpaceManager manager = spaces.openManager()) {
             manager.createTempSpace();
-            // 機能IDなし：@temp との自動ルールは現在の機能IDにしか効かないので一覧できない
+            // 機能IDなし：一時領域を払い出していても、他の機能ID領域は一覧できない（FR1.5）
             assertThrows(SpaceAccessDeniedException.class, () -> manager.listFiles(ingest.rootPath()));
         }
     }
