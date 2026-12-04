@@ -1946,3 +1946,340 @@
 **Review Record Digest**: sha256:73c9d25e2ba8f9f00a4e8847a16bebb4fb96ada223a196273bcf51e7fc189810
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 76ba73b8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:40Z
+**Event**: SENSOR_PASSED
+**Fire id**: 76ba73b8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:40Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53684940
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53684940
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: a15a9cb8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: a15a9cb8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 76311673
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 76311673
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: a07e6c70
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: a07e6c70
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7bb36955
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:44:41Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7bb36955
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 80
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-04T23:44:42Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 621d4e2b
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:511e054544f5c682e0c432485982cce5d55906c8614fca0cabda060a5ffd962f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T23:46:00Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Request Changes"]
+**Message Id**: 5042adbb
+**Open Questions**: bcf7b3cd, 621d4e2b
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md","entries":{"Q1":"7ae02e5bde311dc5","Q2":"6893d81de2fd5bc2","Consolidated Summary Confirmation":"06005dd4b46fa557"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:46:01Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Functional Design が完了しました。どう進めますか？（Request Changes で上の私の案をそのまま使う場合は、そう書き添えてください）\n\nApprove accepts the open review findings R-01 (取り込む対象の絞り方が決まっていない。本体（main）のクラスは `cherry.filespace` と...), R-02 (WF1 は「JDK の内部 API にアクセスできない」を、実装を止めて本人に相談する事象（BR3.3）の例に挙げている。一方、WF2 は、テストの...), R-03 (`javax.tools` で Error Prone と NullAway...), R-04 (比較用ソースと違反用ソースを、同じパッケージ構成で別々にコンパイルする。しかし、`@NullMarked`...) and R-05 (`allowed-path-only` のサンプルは、どの `ForbiddenApi`...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Request Changes
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-12-04T23:46:04Z
+**Event**: GATE_REJECTED
+**Stage**: functional-design
+**Feedback**: Request Changes
+**Message Id**: 5042adbb
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-12-04T23:46:04Z
+**Event**: STAGE_REVISING
+**Stage**: functional-design
+**Revision count**: 2
+**Feedback**: Request Changes
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T23:46:13Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["私の案で R-01～R-05 を反映 (Recommended)"]
+**Message Id**: 6041e05b
+**Open Questions**: bcf7b3cd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-design-questions.md","entries":{"Q1":"7ae02e5bde311dc5","Q2":"6893d81de2fd5bc2","Consolidated Summary Confirmation":"06005dd4b46fa557"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-04T23:46:13Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: 何を変えますか？
+**Reply**: 私の案で R-01～R-05 を反映 (Recommended)
+**Options**: ["私の案で R-01～R-05 を反映 (Recommended)","R-01 だけ反映","別の方針で反映"]
+**Recommended**: ["私の案で R-01～R-05 を反映"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:40Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:46:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-04T23:47:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---

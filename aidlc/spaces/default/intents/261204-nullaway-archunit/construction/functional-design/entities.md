@@ -118,11 +118,16 @@ entities:
       - name: violationSource
         type: string
         required: true
-        constraints: "テストのリソースに置く。@NullMarked のパッケージで、非 null の戻り値に null を返すメソッドを 1 つ持つ。テストとしてはコンパイルしない（BR2.4）"
+        constraints: "テストのリソースに置く。package-info.java（@NullMarked）とクラス 1 つで構成し、そのクラスのメソッド 1 つが非 null の戻り値に null を返す。テストとしてはコンパイルしない（BR2.4）"
       - name: controlSource
         type: string
         required: true
-        constraints: "同じパッケージ構成で null 違反のないソース。テストの仕組みそのものが正しく動くことを確かめる（BR2.4）"
+        constraints: "violationSource と同じ構成（package-info.java の @NullMarked、同じ名前のクラス）で、違いは同じメソッドが非 null の値を返すことだけ。テストの仕組みそのものが正しく動くことを確かめる（BR2.4）"
+      - name: systemProperties
+        type: list<string>
+        required: true
+        allowed: [filespace.nullaway.args, filespace.errorprone.path, filespace.probe.classpath]
+        constraints: "どれかがなければテストを失敗させる"
       - name: expectedOutcome
         type: enum
         required: true
@@ -234,8 +239,9 @@ entities:
         cardinality: "N:1（test）"
         direction: "ViolationSample → SourceSet"
       - target: ForbiddenApi
-        cardinality: "N:1（分類）"
+        cardinality: "N:0..1（分類）"
         direction: "ViolationSample → ForbiddenApi"
+        constraints: "allowed-path-only だけは対応する ForbiddenApi を持たない"
 ```
 
 ## まとめ

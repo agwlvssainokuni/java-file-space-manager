@@ -80,7 +80,7 @@ rules:
     category: constraint
     applies_to: NullAwaySettings
     trigger: ビルドの構成
-    logic: IF NullAway の設定を変える THEN その 1 か所だけを変え、本体とテストに同時に反映される
+    logic: NullAway の設定は Error Prone の引数の列として 1 か所で定義し、本体のコンパイルにはそのまま、テストにはシステムプロパティ filespace.nullaway.args で渡す。IF NullAway の設定を変える THEN その 1 か所だけを変え、本体とテストに同時に反映される
     violation: 本体とテストで設定がずれ、本体で NullAway が無効でもテストだけが成功する（R-09）
     source: FR2.4
 
@@ -106,7 +106,7 @@ rules:
     category: policy
     applies_to: ビルドの構成
     trigger: Code Generation で最初にビルドの構成を変えたとき
-    logic: IF Java 25 で Error Prone か NullAway が動かない THEN 実装を止め、事象と選択肢を示して本人に判断を仰ぐ
+    logic: IF JDK の内部 API へのアクセスが拒まれる THEN --add-exports / --add-opens を渡す（通常の設定作業で、停止の対象ではない）。IF その設定をしても Java 25 で Error Prone か NullAway が起動しない THEN 実装を止め、事象と選択肢を示して本人に判断を仰ぐ
     violation: 本人の承認のない回避策は不合格
     source: NFR3
 
@@ -165,7 +165,7 @@ rules:
     category: validation
     applies_to: ViolationSample
     trigger: ./gradlew test
-    logic: IF 本体のクラスを取り込む THEN 違反 0 件で合格する。IF 分類ごとの違反用サンプルを取り込む THEN 違反を報告する。IF 違反しないサンプルを取り込む THEN 違反を報告しない
+    logic: 取り込みはパッケージ名ではなく、main の出力ディレクトリ、またはサンプルのクラスの指定で絞る（test のクラスを含めない）。IF main の出力ディレクトリのクラスを取り込む THEN 1 件以上取り込めて、違反 0 件で合格する。IF 分類ごとの違反用サンプルを取り込む THEN 違反を報告する。IF 違反しないサンプルを取り込む THEN 違反を報告しない
     violation: テストが失敗する
     source: FR4.4
   - id: BR4.8
@@ -173,7 +173,7 @@ rules:
     category: constraint
     applies_to: FileAccessRule
     trigger: ルールのクラスの実装
-    logic: IF ルールのクラスを書く THEN ForbiddenApi に依存しない。ルールのクラス自身も検査対象のパッケージにあるため、BR4.7 の確認で同じルールを当てられる
+    logic: IF ルールのクラスを書く THEN ForbiddenApi に依存しない。確かめるときは testFixtures の出力ディレクトリのクラスだけを取り込み（test のクラスと samples を含めない）、1 件以上取り込めて違反 0 件であることを確かめる
     violation: ルールのクラスを取り込んだ検査で違反が出る
     source: FR4.2
 

@@ -62,27 +62,48 @@ flowchart LR
    - 指摘があれば ERROR として失敗する（`-Werror` によらず失敗する）。
 4. testFixtures と test をコンパイルする。Error Prone の標準チェックは動くが、NullAway は動かない。
 
-**Java 25 で動かない場合**（BR3.3）：手順 2 で Error Prone か NullAway が起動できない場合（例：JDK の内部 API にアクセスできない、対応していない Java のバージョン）は、Code Generation をそこで止め、事象と選択肢を本人に示します。
+**JDK の内部 API へのアクセス**：Error Prone は JDK のコンパイラの内部パッケージを使います。そのため、コンパイラの JVM に `--add-exports` / `--add-opens`（`jdk.compiler/com.sun.tools.javac.*`）を渡す設定が要ることがあります。これは通常の設定作業であり、停止の対象ではありません（R-02）。
+
+**Java 25 で動かない場合**（BR3.3）：上の JVM 引数を渡しても、手順 2 で Error Prone か NullAway が起動できない場合（例：対応していない Java のバージョン、内部 API の変更による例外）は、Code Generation をそこで止め、事象と選択肢を本人に示します。
 
 ### WF2 NullAway の効き目の確認（BR2.4、BR2.5）
 
 確かめるテスト（以下「効き目の確認」）は、`./gradlew test` の中で毎回動きます。
 
-1. テストは、システムプロパティから次を受け取る。
-   - NullAwaySettings の値（本体のコンパイルと同じもの）
-   - Error Prone と NullAway の実行に要るクラスパス
-   - JSpecify のクラスパス
-2. JDK のコンパイラ（`javax.tools`）を取得する。取得できない場合は、テストを失敗させる（飛ばさない）。
-3. **比較用ソース**をコンパイルする。比較用ソースは `@NullMarked` のパッケージにあり、null 違反を含まない。
+**設定の共有（BR2.5、R-03）**：`build.gradle.kts` に、NullAway の設定を Error Prone の引数の列として 1 か所で定義します（例：`-Xep:NullAway:ERROR`、`-XepOpt:NullAway:OnlyNullMarked=true`、`-XepOpt:NullAway:JSpecifyMode=true`）。この同じ列を次の 2 か所で使います。
+- 本体のコンパイル：Error Prone の Gradle プラグインの設定に渡す。
+- 効き目の確認：空白区切りの 1 つの文字列にして、システムプロパティ `filespace.nullaway.args` でテストのタスクに渡す。
+
+テストのタスクには、ほかに次のシステムプロパティを渡します。
+- `filespace.errorprone.path`：Error Prone と NullAway の実行に要るクラスパス（専用の Gradle の構成から作る）
+- `filespace.probe.classpath`：JSpecify のクラスパス
+
+**手順**
+
+1. テストは、上の 3 つのシステムプロパティを読む。どれかがなければ、テストを失敗させる（飛ばさない）。
+2. JDK のコンパイラ（`javax.tools.ToolProvider.getSystemJavaCompiler()`）を取得する。取得できない場合は、テストを失敗させる（飛ばさない）。
+3. コンパイラに渡す引数を組み立てる。最小の一式は次のとおり。
+   - `-XDcompilePolicy=simple`
+   - `--should-stop=ifError=FLOW`
+   - `-processorpath <filespace.errorprone.path>`
+   - `-classpath <filespace.probe.classpath>`
+   - `-d <一時ディレクトリ>`
+   - `-Xplugin:ErrorProne <filespace.nullaway.args>`（Error Prone の引数は、この 1 つの引数の中に空白区切りで並べる）
+4. **比較用ソース**をコンパイルする。
    - エラーなくコンパイルできることを確かめる。できなければ、仕組みが壊れているとして失敗させる。
-4. **違反用ソース**をコンパイルする。違反用ソースは `@NullMarked` のパッケージにあり、非 null の戻り値に `null` を返すメソッドを 1 つ持つ。
+5. **違反用ソース**をコンパイルする。
    - コンパイルが失敗し、エラーの診断に NullAway の印（`[NullAway]`）が含まれることを確かめる。
    - 失敗しない、または NullAway 以外の理由で失敗した場合は、テストを失敗させる。
-5. 出力は一時ディレクトリに書き、テストの後に消す。
+6. 出力は一時ディレクトリに書き、テストの後に消す。
+
+**2 つのソースの構成（R-04）**：比較用と違反用は同じ構成にします。違いは、null を返すメソッド 1 つだけです。
+- どちらも、`package-info.java`（`@NullMarked`）と、同じ名前のクラス 1 つで構成する。
+- 比較用は、そのメソッドが非 null の値を返す。違反用は、同じメソッドが `null` を返す。
+- テストのリソースの、別々のディレクトリ（例：`nullaway-probe/clean/`、`nullaway-probe/violation/`）に置く。
 
 2 つのソースは、テストのリソースとして置きます。テストのソースとしてはコンパイルしないので、NullAway の無効・有効に関係なくテストのビルドは通ります。
 
-テストの JVM で Error Prone を動かすには、JDK のコンパイラの内部パッケージを開く JVM 引数が要ります。この引数は、`build.gradle.kts` でテストのタスクに渡します。
+**JVM 引数**：テストの JVM で Error Prone を動かすには、JDK のコンパイラの内部パッケージを開く JVM 引数（`--add-exports` / `--add-opens`、`jdk.compiler/com.sun.tools.javac.*` を `ALL-UNNAMED` へ）が要ります。この引数は、`build.gradle.kts` でテストのタスクに渡します。WF1 と同じく、通常の設定作業です。
 
 **受け入れとの対応**：NullAwaySettings から NullAway を外す（または OFF にする）と、手順 4 でエラーが出なくなり、テストが失敗します（FR2.4 の受け入れ条件）。
 
@@ -105,8 +126,17 @@ flowchart LR
 
 `src/test/java` に次のテストを置きます。
 
+**取り込み方（R-01）**：パッケージ名では取り込みません。main と test、testFixtures と test は同じパッケージ名を共有するため、パッケージ名で取り込むと、テストのクラスや違反用サンプルまで入ってしまうからです。代わりに、次のとおりクラスの場所（出力ディレクトリ）か、クラスそのもので絞ります。
+
+| テスト | 取り込むもの | 絞り方 |
+|---|---|---|
+| 回帰の見張り | main のクラスだけ | main の出力ディレクトリ（`FileSpaceManager` のクラスの場所）から取り込む |
+| ルールのクラス自身 | testFixtures のクラスだけ | testFixtures の出力ディレクトリ（`FileSpaceArchRules` のクラスの場所）から取り込む |
+| 検出の確認 | サンプル 1 つ | サンプルのクラスを指定して取り込む |
+
 1. **回帰の見張り**：本体（main）のクラスだけを取り込み、`NO_DIRECT_FILE_ACCESS` を当てる。違反 0 件で合格する。
    - テストのコメントに、「本体のクラスはすべて許可するパッケージにあるので、現時点では検査対象が 0 件である。基盤の外のパッケージが本体に加わったときの見張りである」と書く。
+   - 取り込んだクラスが 1 件以上あることも確かめる（取り込み方を誤って空になっていないことの確認）。
 2. **検出の確認**：`cherry.filespace.archunit.samples` の違反用サンプルを 1 つずつ取り込み、ルールを当てる。
 
 | サンプル | 中身 | 期待 |
@@ -120,7 +150,7 @@ flowchart LR
 | allowed-path-only | `Path.of`、`Path#resolve` だけを使い、`Path` 型の引数を持つ | 違反なし |
 
 3. **メッセージの確認**：files のサンプルに対する違反メッセージに、ルールの説明文、サンプルのクラス名、`java.nio.file.Files` が含まれることを確かめる（BR4.5）。
-4. **ルールのクラス自身**：testFixtures の `cherry.filespace.archunit` のクラスを取り込み、違反 0 件であることを確かめる（BR4.8）。
+4. **ルールのクラス自身**：testFixtures の出力ディレクトリのクラスだけを取り込み（test のクラスと `samples` は含めない）、違反 0 件であることを確かめる（BR4.8）。取り込んだクラスが 1 件以上あることも確かめる。
 
 サンプルはテストの中だけで使い、実行はしません（ファイルには触れません）。Error Prone の標準チェック（戻り値を使わない、など）に掛からないように書きます。
 
@@ -158,7 +188,9 @@ class FileAccessArchTest {
 |---|---|---|
 | 本体に NullAway の指摘がある | コンパイルが失敗する | 致命（直すまで先に進まない） |
 | Error Prone の標準チェックの指摘 | コンパイルが失敗する（`-Werror`） | 致命（直すか、BR3.2 で無効にする） |
-| Error Prone か NullAway が Java 25 で起動しない | 実装を止めて本人に相談する | 致命（BR3.3） |
+| Error Prone が JDK の内部 API にアクセスできない | `--add-exports` / `--add-opens` を渡す | 通常の設定作業 |
+| 上の JVM 引数を渡しても、Error Prone か NullAway が Java 25 で起動しない | 実装を止めて本人に相談する | 致命（BR3.3） |
+| 効き目の確認で、システムプロパティがない | テストを失敗させる | 致命（飛ばさない） |
 | 効き目の確認で、JDK のコンパイラを取得できない | テストを失敗させる | 致命（飛ばさない） |
 | 効き目の確認で、比較用ソースがコンパイルできない | テストを失敗させる | 致命（仕組みの故障） |
 | ルールの違反 | `AssertionError`（説明文・クラス名・API 名を含む） | テストの失敗 |
@@ -175,7 +207,7 @@ erDiagram
   FileAccessRule ||--|| SourceSet : "testFixtures に置く"
   FileAccessRule ||--|{ AllowedPackage : "許可する"
   FileAccessRule ||--|{ ForbiddenApi : "禁止する"
-  ViolationSample }o--|| ForbiddenApi : "分類を確かめる"
+  ViolationSample }o--o| ForbiddenApi : "分類を確かめる（allowed-path-only は対応なし）"
   NullAwayProbe }o--|| SourceSet : "test に置く"
 ```
 
@@ -196,3 +228,4 @@ erDiagram
 - **FR2.4 の「Gradle のタスク」**：本人の Q2 の回答（A）により、JUnit のテストで満たします。違反用ソースは「本体にもテストにも入れない」という要件の趣旨（ビルドを壊さない）を守るため、テストのソースではなくテストのリソースに置きます。`./gradlew check` で毎回動くという受け入れ条件は、そのまま満たします。
 - **FR4.2 の「ローカル変数の型」**：上の「検出の限界」のとおり、ArchUnit では検出できません。値の出どころで検出されるので、実害はないと判断します。Code Generation に進む前に、本人の承認でこの判断を確定します。
 - **R-08、R-09**：WF5 と WF2 のとおり設計で決めました。
+- **機能設計のレビュー指摘 R-01〜R-05**：本人の Request Changes で、次のとおり反映しました。取り込み方（WF4）、JVM 引数の扱い（WF1、BR3.3）、コンパイラ引数と設定の渡し方（WF2）、2 つのソースの構成（WF2）、サンプルと禁止 API の関係（entities.md）。
