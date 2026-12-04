@@ -82,7 +82,7 @@
   - `./gradlew clean build` が警告なしで成功し、全テストが合格することを確かめる。
   - `./gradlew benchmark` が新しいパッケージ名で動くことを確かめる。
   - `git grep -n 'com\.example'` の結果が、要件 FR3.3 で許したパスの中にしかないことを確かめる。
-- [ ] **Step 9：コードレビュー指摘の反映（本人の Request Changes による）**（FR2.1, FR2.7, FR2.8, FR4.1, NFR1）
+- [x] **Step 9：コードレビュー指摘の反映（本人の Request Changes による）**（FR2.1, FR2.7, FR2.8, FR4.1, NFR1）
   - **R-01（copy のオーバーヘッド）**：
     - `copy` と `move` のフォールバックで、ツリーを 2 回歩かないようにする。予約名とシンボリックリンクの検査（`ensureTransferable`）を `copyTree` の走査に統合する。
     - 検査で拒否したときの後始末は、これまでどおり自分が作った一時名のものだけにする。

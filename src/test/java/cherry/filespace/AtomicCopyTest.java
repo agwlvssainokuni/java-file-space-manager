@@ -313,4 +313,85 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals("old", Files.readString(ingestDir().resolve("tree/.filespace-tmp-old")), "送信元は変えない");
         assertTrue(Files.exists(ingestDir().resolve("tree2/sub/.filespace-tmp-dir/x.txt")));
     }
+
+    /**
+     * レビュー指摘 R-01：配下の検査はコピーの走査の中で行う。ルートのディレクトリを一時名に作った後で拒否しても、
+     * 自分の一時名のものだけを消し、送信先には何も残らない（copy と move のフォールバックの両方）。
+     */
+    @Test
+    void rejectionDuringCopyWalkRemovesOnlyOwnTemp() throws IOException {
+        // 配下が予約名のディレクトリだけなので、ルートの一時名のディレクトリを作った後に必ず拒否される
+        writeRaw(ingestDir().resolve("only/.filespace-tmp-old/x.txt"), "x");
+        writeRaw(sftpADir().resolve("keep.txt"), "keep");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.copy(ingest.path("only"), sftpA.path("c"))));
+        }
+        // move のフォールバック：移動前の検査をすり抜けた想定で、フォールバックのコピーの走査でも拒否する
+        AtomicMover addReservedThenCrossFs = (source, target) -> {
+            writeRaw(source.resolve("late/.Filespace-Tmp-late"), "late");
+            CROSS_FS.move(source, target);
+        };
+        writeRaw(ingestDir().resolve("tree/a.txt"), "a");
+        try (FileSpaceManager manager = spaces.openManager(addReservedThenCrossFs)) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.move(ingest.path("tree"), sftpA.path("m"))));
+        }
+        assertFalse(Files.exists(sftpADir().resolve("c")));
+        assertFalse(Files.exists(sftpADir().resolve("m")));
+        assertEquals(List.of(), reservedEntries(sftpADir()));
+        assertEquals("keep", Files.readString(sftpADir().resolve("keep.txt")), "送信先の他のものには触れない");
+        assertEquals("x", Files.readString(ingestDir().resolve("only/.filespace-tmp-old/x.txt")), "送信元は変えない");
+        assertEquals("a", Files.readString(ingestDir().resolve("tree/a.txt")), "拒否された move の送信元は残る");
+    }
+
+    /** レビュー指摘 R-01：配下の深い位置のシンボリックリンクも、コピーの走査の中で拒否し、送信先に何も残さない。 */
+    @Test
+    void symlinkDeepInTreeIsDeniedDuringCopyWalk() throws IOException {
+        writeRaw(ingestDir().resolve("tree/a.txt"), "a");
+        writeRaw(ingestDir().resolve("tree/sub/b.txt"), "b");
+        try {
+            Files.createSymbolicLink(ingestDir().resolve("tree/sub/deeper-link"), ingestDir().resolve("tree/a.txt"));
+        } catch (UnsupportedOperationException | IOException e) {
+            assumeTrue(false, "シンボリックリンクを作れない環境: " + e);
+        }
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.copy(ingest.path("tree"), sftpA.path("c"))));
+        }
+        assertFalse(Files.exists(sftpADir().resolve("c")));
+        assertEquals(List.of(), reservedEntries(sftpADir()));
+    }
+
+    /**
+     * レビュー指摘 R-03：大文字小文字の違う予約名も、listFiles の一覧から除き、copy / move の送信元の配下にあれば
+     * 拒否する（判定はどちらも {@code SpacePathSupport.isReservedName}）。
+     */
+    @Test
+    void reservedNamesInOtherCaseAreHiddenAndDenied() throws IOException {
+        writeRaw(ingestDir().resolve("a.txt"), "a");
+        writeRaw(ingestDir().resolve(".FILESPACE-TMP-upper"), "u");
+        writeRaw(ingestDir().resolve(".Filespace-Tmp-mixed/inner.txt"), "m");
+        writeRaw(ingestDir().resolve("tree/b.txt"), "b");
+        writeRaw(ingestDir().resolve("tree/.FILESPACE-TMP-old"), "old");
+        List<SpaceEntry> entries;
+        try (FileSpaceManager manager = spaces.openManager();
+                FileSpaceManager crossFs = spaces.openManager(CROSS_FS)) {
+            entries = callAs(FUNC_INGEST, () -> manager.listFiles(ingest.rootPath()));
+            runAs(FUNC_INGEST, () -> {
+                assertThrows(SpaceAccessDeniedException.class, () -> manager.copy(ingest.path("tree"), sftpA.path("c")));
+                assertThrows(SpaceAccessDeniedException.class, () -> manager.move(ingest.path("tree"), sftpA.path("m")));
+                assertThrows(SpaceAccessDeniedException.class,
+                        () -> crossFs.move(ingest.path("tree"), sftpA.path("f")));
+            });
+        }
+        assertEquals(List.of(
+                new SpaceEntry(ingest.path("a.txt"), EntryType.FILE, 1),
+                new SpaceEntry(ingest.path("tree"), EntryType.DIRECTORY, 0)), entries);
+        for (String name : List.of("c", "m", "f")) {
+            assertFalse(Files.exists(sftpADir().resolve(name)), name);
+        }
+        assertEquals(List.of(), reservedEntries(sftpADir()));
+        assertEquals("old", Files.readString(ingestDir().resolve("tree/.FILESPACE-TMP-old")), "送信元は変えない");
+    }
 }

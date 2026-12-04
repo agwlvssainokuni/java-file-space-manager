@@ -225,8 +225,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         Path src = resolveSource(source);
         Path dst = resolveTarget(source, src, target);
         try {
-            // 配下にシンボリックリンク・予約接頭辞の名前があれば、コピーの前に拒否する（FR5.5, FR2.8）
-            ensureTransferable(src);
+            // 配下のシンボリックリンク・予約接頭辞の名前は、コピーの走査の中で見つけ次第拒否する（FR5.5, FR2.8）。
+            // ツリーを 2 回歩かないため（レビュー指摘 R-01）。拒否したときは自分の一時名のものだけを消す
             copyAtomically(src, dst);
         } catch (IOException e) {
             throw new SpaceIoException("コピーに失敗しました: " + source + " -> " + target, e);
@@ -245,7 +245,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
         Path dst = resolveTarget(source, src, target);
         try {
-            // アトミックな移動ではリンクや作業中の一時名がそのまま運ばれるため、先に配下を調べる（FR5.5, FR2.8）
+            // アトミックな移動にはコピーの走査がなく、リンクや作業中の一時名がそのまま運ばれるため、
+            // 移動の前に配下を調べる（FR5.5, FR2.8）。フォールバックのコピーでも、走査の中で同じ検査をする
             ensureTransferable(src);
             mover.move(src, dst);
             return;
@@ -454,10 +455,14 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
      * アトミックな移動（FR2.3）で行う。失敗した場合は、自分が作った一時名のものだけを削除してから例外を投げる。
      * dst にあるもの（別の主体が作ったものを含む）には触れない（FR2.4）。後始末の失敗は suppressed に加える。
      *
-     * @param src 送信元（{@link #ensureTransferable} で検査済み）
+     * <p>送信元の配下の検査（シンボリックリンク・予約接頭辞の名前）は、{@link #copyTree} の走査の中で行う。
+     * 拒否した場合も、途中までコピーした一時名のものだけを削除する。
+     *
+     * @param src 送信元
      * @param dst 送信先の最終名（親ディレクトリは作成済み）
      * @throws IOException コピーまたは付け替えに失敗した場合（dst が既にある場合は
      *     {@link FileAlreadyExistsException}）
+     * @throws SpaceAccessDeniedException 配下にシンボリックリンク・予約接頭辞の名前がある場合
      */
     private void copyAtomically(Path src, Path dst) throws IOException {
         Path temp = dst.resolveSibling(SpacePathSupport.RESERVED_PREFIX + UUID.randomUUID());
@@ -515,13 +520,18 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * src（ファイルまたはディレクトリ）を dst へコピーする。シンボリックリンク・通常でないファイルを見つけたら
-     * 拒否する。途中で失敗したときの後始末は呼び出し側（{@link #copyAtomically}）が行う。
+     * src（ファイルまたはディレクトリ）を dst へコピーする。走査の中で、配下（src 自体を除く）の予約接頭辞の名前と
+     * シンボリックリンクを見つけたら {@link SpaceAccessDeniedException} で拒否し（FR5.5, FR2.8）、通常でない
+     * ファイルを見つけたら失敗する。検査を別の走査にしないのは、ツリーを 2 回歩かないためである（レビュー指摘 R-01）。
+     * 途中で失敗・拒否したときの後始末は呼び出し側（{@link #copyAtomically}）が行う。
      */
     private static void copyTree(Path src, Path dst) throws IOException {
         Files.walkFileTree(src, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                if (!dir.equals(src)) {
+                    rejectReserved(dir);
+                }
                 Files.createDirectory(dst.resolve(src.relativize(dir).toString()));
                 return FileVisitResult.CONTINUE;
             }
@@ -530,6 +540,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                 if (attrs.isSymbolicLink()) {
                     throw new SpaceAccessDeniedException("配下にシンボリックリンクがあるため拒否しました: " + file);
+                }
+                if (!file.equals(src)) {
+                    rejectReserved(file);
                 }
                 if (!attrs.isRegularFile()) {
                     throw new FileSystemException(file.toString(), null, "通常のファイルではありません");
@@ -543,7 +556,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     /**
      * 配下（root 自体を除く）にシンボリックリンク、または予約接頭辞で始まる名前があれば拒否する（FR5.5, FR2.8）。
-     * 異常終了で残った作業中のものを運ばないためである。
+     * 異常終了で残った作業中のものを運ばないためである。move のアトミックな移動の前だけに使う。
+     * copy（と move のフォールバック）は、{@link #copyTree} の走査の中で同じ検査をする。
      */
     private static void ensureTransferable(Path root) throws IOException {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {

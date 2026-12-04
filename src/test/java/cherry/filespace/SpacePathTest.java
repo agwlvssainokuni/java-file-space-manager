@@ -1,6 +1,7 @@
 package cherry.filespace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,6 +78,26 @@ class SpacePathTest {
     @Test
     void allowsDotsInsideNames() {
         assertEquals("a..b/.hidden/c...", SPACE.path("a..b/.hidden/c...").relativePath());
+    }
+
+    /** レビュー指摘 R-03：予約接頭辞の判定は大文字小文字を区別しない。 */
+    @ParameterizedTest
+    @ValueSource(strings = {".FILESPACE-TMP-x", ".Filespace-Tmp-x", "a/.FileSpace-tmp-x", ".fILESPACE-tMP-x/a"})
+    void rejectsReservedPrefixIgnoringCase(String relativePath) {
+        assertThrows(InvalidSpacePathException.class, () -> SPACE.path(relativePath));
+        assertThrows(InvalidSpacePathException.class, () -> SPACE.rootPath().resolve(relativePath));
+    }
+
+    /** レビュー指摘 R-03：listFiles の除外と copy / move の送信元の検査が使う判定も、大文字小文字を区別しない。 */
+    @Test
+    void isReservedNameIgnoresCase() {
+        assertTrue(SpacePathSupport.isReservedName(".filespace-tmp-x"));
+        assertTrue(SpacePathSupport.isReservedName(".FILESPACE-TMP-x"));
+        assertTrue(SpacePathSupport.isReservedName(".Filespace-Tmp-x"));
+        assertFalse(SpacePathSupport.isReservedName(".FILESPACE-TMPx"));
+        assertFalse(SpacePathSupport.isReservedName("x.FILESPACE-TMP-a"));
+        assertFalse(SpacePathSupport.isReservedName(".filespace-tm"));
+        assertFalse(SpacePathSupport.isReservedName(""));
     }
 
     /** FR2.7：予約接頭辞で「始まる」要素だけを拒否する。似た名前は受理する。 */

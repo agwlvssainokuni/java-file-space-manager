@@ -39,7 +39,7 @@ public final class SpacePathSupport {
      *
      * <p>次のいずれかに当たると拒否する：null、{@code ..} の要素、先頭 {@code /}、{@code .} だけの要素、
      * 空要素（{@code a//b}、末尾 {@code /}）、バックスラッシュ、NUL 文字、予約接頭辞 {@code .filespace-tmp-}
-     * で始まる要素（FR2.7）。
+     * で始まる要素（FR2.7。大文字小文字は区別しない）。
      *
      * @param relativePath 相対パス
      * @throws InvalidSpacePathException 規則に違反する場合
@@ -77,9 +77,15 @@ public final class SpacePathSupport {
         }
     }
 
-    /** 名前（1 要素）が予約接頭辞で始まるか。 */
+    /**
+     * 名前（1 要素）が予約接頭辞で始まるか。大文字小文字は区別しない（レビュー指摘 R-03）。
+     *
+     * <p>macOS の APFS や Windows の NTFS のように大文字小文字を区別しないファイルシステムでは、
+     * {@code .FILESPACE-TMP-x} は作業中の一時名と同じ名前空間に入るため、同じく予約名として扱う。
+     * 相対パスの検証、{@code listFiles} の除外、copy / move の送信元の検査は、すべてこの判定を使う。
+     */
     static boolean isReservedName(String name) {
-        return name.startsWith(RESERVED_PREFIX);
+        return name.regionMatches(true, 0, RESERVED_PREFIX, 0, RESERVED_PREFIX.length());
     }
 
     private static String printable(String value) {
