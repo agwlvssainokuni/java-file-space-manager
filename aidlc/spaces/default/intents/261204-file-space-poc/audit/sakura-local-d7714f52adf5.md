@@ -733,3 +733,121 @@
 **Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-capture-questions.md","entries":{"Sources":"2b2b05d968ec9a66","Q1":"be2e4ef5d98e1d36","Q2":"ef69d7a1f99233b9","Q3":"f50430a1ad684420","Q4":"eeb1272a511ae210","Q5":"ab4f607dd17bb52b","Q6":"d73a8e4df7cef9de","Consolidated Summary Confirmation":"b66b2e6903191530","Requested Changes Feedback":"8bc52a4e7d582dd4"}}
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: d956ace1
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_FAILED
+**Fire id**: d956ace1
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+**Detail path**: aidlc/spaces/default/intents/261204-file-space-poc/.aidlc-engine/sensors/intent-capture/claim-sources-d956ace1.md
+**Findings count**: 1
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 560f37b2
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 560f37b2
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5a22d761
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/stakeholder-map.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5a22d761
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/stakeholder-map.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T17:30:30Z
+**Event**: SENSOR_FIRED
+**Fire id**: 935ec1b3
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-capture-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T17:30:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 935ec1b3
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-capture-questions.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T17:30:31Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6241db33
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-04T17:30:31Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: typed
+**Message Id**: bc122a2e
+**Open Questions**: 32015dcd, 23d8743b, 34d9bbfd, e18db06c, 7d99bb6f
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-capture-questions.md","entries":{"Sources":"2b2b05d968ec9a66","Q1":"be2e4ef5d98e1d36","Q2":"ef69d7a1f99233b9","Q3":"f50430a1ad684420","Q4":"eeb1272a511ae210","Q5":"ab4f607dd17bb52b","Q6":"d73a8e4df7cef9de","Consolidated Summary Confirmation":"b66b2e6903191530","Requested Changes Feedback":"8bc52a4e7d582dd4"}}
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T17:30:31Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6241db33
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261204-file-space-poc/ideation/intent-capture/intent-statement.md
+**Duration ms**: 83
+
+---
