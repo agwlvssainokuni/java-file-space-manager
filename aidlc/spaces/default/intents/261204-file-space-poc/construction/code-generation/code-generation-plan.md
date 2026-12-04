@@ -115,6 +115,17 @@
   - 主要な公開型に Javadoc を書く。
 - [x] **Step 14：全体のビルドとテスト**
   - `./gradlew build` が警告なしで成功し、全テストが合格することを確かめる。
+- [ ] **Step 15：コードレビュー指摘の反映（本人の Request Changes による）**（FR1.2, FR4.2, FR4.3, FR4.5, FR5.6, NFR1, FR10.2）
+  - **R-01**：利用側が `SpacePath` を独自に実装して渡すと、領域ルートを削除・移動できてしまう穴を塞ぐ。
+    - `SpacePath` を `sealed` にし、許可する実装を `SpacePathSupport` の中の 1 つに限る。仕様書 3 のシグネチャに `sealed ... permits` を足すだけで、メソッドは変えない。
+    - 多重の防御として、`DefaultFileSpaceManager` は受け取ったすべての `SpacePath` について、`relativePath()` を `SpacePathSupport` の検証（FR1.2）にかけ直す。
+    - 同じく多重の防御として、`PathGuard.resolveEntry` では末尾の要素が `.` または `..` なら `InvalidSpacePathException` で拒否する。
+    - 回帰テスト：sealed のため独自実装はコンパイルできない。そこで、検証を経ずに作った不正な `SpacePath`（テスト用にパッケージ内から作る）で `delete` / `move` / `copy` / `newOutputStream` が拒否され、領域ルートが残ることを確かめる。あわせて、`SpacePath` が sealed であることをリフレクションで確かめる。
+  - **R-02**：`newInputStream` は対象が通常ファイルでなければ拒否する（`NOFOLLOW_LINKS` で属性を読み、`isRegularFile()` で判定）。`newOutputStream` は、既存の対象が通常ファイルでなければ拒否する。拒否は `SpaceAccessDeniedException` とする。
+    - テスト：領域内に FIFO（`mkfifo` が使える POSIX 環境のみ。使えなければ `assumeTrue` でスキップ）とディレクトリを置き、`newInputStream` / `newOutputStream` が拒否されること（ブロックしないこと）を確かめる。
+  - **R-03**：コードは変えない。`docs/design-notes.md` の判断材料と限界の節に、`close()` で削除に失敗した一時領域が `@temp` 配下に残ることと、本番化するときの掃除方法（起動時に `@temp` 配下を掃除する、など）を追記する。
+  - `docs/design-notes.md` に、R-01 / R-02 の対処と理由を追記する。
+  - `./gradlew build` が警告なしで成功し、全テストが合格することを確かめる。
 
 ## 要件と手順の対応
 
@@ -129,8 +140,8 @@
 | FR7.1〜FR7.5 | Step 3, 5 |
 | FR8.1〜FR8.3 | Step 7, 9 |
 | FR9.1〜FR9.3 | Step 10, 11 |
-| FR10.1〜FR10.2 | Step 13 |
-| NFR1 | Step 9 |
+| FR10.1〜FR10.2 | Step 13, 15 |
+| NFR1 | Step 9, 15 |
 | NFR2 | Step 12 |
 | NFR3 | Step 1, 14 |
 | NFR4 | Step 1 |

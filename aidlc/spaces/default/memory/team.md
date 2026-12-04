@@ -13,6 +13,10 @@
 
 - コミットは初稿作成時・レビュー反映時・ステージ完了時にこまめに行い、コミットメッセージは日本語で書く。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:b9398152ad5da90f0973c93c119f8475638b84e4859b49ad8f3b6b9be91b3170 -->
 
+- コード作成では、計画のステップごとにコミットする。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:code-generation:af24a978ca90da93259660393748c36bc3ebe79b6beb342e5b0e45d344ba5695 -->
+
+- コミットには AI-DLC の文書（aidlc/）と .idea/ も含め、変更をすべて一緒にコミットする（.gitignore で除外したものは除く）。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:code-generation:2eeba7b4ced428ec6a3af923afec518161d821ceafadae437922438a96284930 -->
+
 ## Walking Skeleton
 
 <!-- Affirmed during practices-discovery. Example: -->
