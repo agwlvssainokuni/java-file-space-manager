@@ -1,0 +1,32 @@
+package cherry.filespace;
+
+import java.io.IOException;
+import java.util.Objects;
+
+/**
+ * ファイル操作中の I/O エラーを表す例外（FR7.4）。原因の {@link IOException} を必ず保持する。
+ */
+public class SpaceIoException extends SpaceException {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * メッセージと原因の {@link IOException} を指定して例外を作る。
+     *
+     * @param message 詳細メッセージ
+     * @param cause 原因の I/O 例外（null 不可）
+     */
+    public SpaceIoException(String message, IOException cause) {
+        super(message, Objects.requireNonNull(cause, "cause"));
+    }
+
+    /**
+     * 原因の I/O 例外を返す。
+     *
+     * @return 原因の {@link IOException}
+     */
+    @Override
+    public synchronized IOException getCause() {
+        return (IOException) super.getCause();
+    }
+}

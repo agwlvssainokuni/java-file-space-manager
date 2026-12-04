@@ -1,0 +1,132 @@
+package cherry.filespace;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.List;
+
+/**
+ * 領域ベースのファイル操作の入口（FR2〜FR5）。
+ *
+ * <p>処理単位（1 リクエスト、1 バッチ処理）ごとに {@link FileSpaces#openManager()} で作り、
+ * 処理の終わりに {@link #close()} する。1 つのインスタンスは 1 スレッドから使う前提で、スレッドセーフではない。
+ *
+ * <p>「自領域」とは、現在の機能ID（{@link ExecutionContext#FUNCTION_ID}）の機能ID領域と、
+ * このインスタンスが払い出した一時領域である。直接操作は自領域に対してのみ許可する（FR3）。
+ * すべての操作で、対象の実パスが領域ルートの実パス配下にあることを検証する（FR8）。
+ */
+public interface FileSpaceManager extends AutoCloseable {
+
+    /**
+     * 自分専用の一時領域を新たに払い出す（複数回呼び出し可）。
+     *
+     * @return 新しい一時領域
+     * @throws SpaceAccessDeniedException 一時領域が設定されていない場合、または閉じた後の場合
+     * @throws SpaceIoException ディレクトリを作れなかった場合
+     */
+    TempSpace createTempSpace();
+
+    /**
+     * 現在の実行コンテキスト（ScopedValue）に紐づく自分の機能ID領域を取得する。
+     *
+     * @return 自分の機能ID領域
+     * @throws SpaceAccessDeniedException 機能IDが束縛されていない、または設定にない場合
+     */
+    FunctionSpace currentSpace();
+
+    /**
+     * 指定した機能IDの領域ハンドルを取得する。ハンドルの取得自体は権限を与えない。
+     *
+     * @param functionId 機能ID
+     * @return 機能ID領域のハンドル
+     * @throws SpaceAccessDeniedException 設定にない機能IDの場合
+     */
+    FunctionSpace space(String functionId);
+
+    /**
+     * ディレクトリ直下の一覧を名前の昇順で取得する。シンボリックリンクは含めない。
+     *
+     * <p>自領域に加え、自領域との間に copy / move の許可ルールがある他の機能ID領域も一覧できる。
+     * {@link SpacePath} で表せない名前（バックスラッシュを含む名前など）の要素は一覧に含めない。
+     *
+     * @param directory 対象ディレクトリ
+     * @return 直下の要素
+     * @throws SpaceAccessDeniedException 権限がない、または領域外に到達する場合
+     * @throws SpaceIoException ディレクトリが存在しない・ディレクトリでない・読めない場合
+     */
+    List<SpaceEntry> listFiles(SpacePath directory);
+
+    /**
+     * 領域内ファイルの読み込み（自機能ID領域 / 自一時領域のみ）。
+     *
+     * @param file 対象ファイル
+     * @return 読み込みストリーム（呼び出し側が閉じる）
+     * @throws SpaceAccessDeniedException 権限がない、または領域外に到達する場合
+     * @throws SpaceIoException 開けなかった場合
+     */
+    InputStream newInputStream(SpacePath file);
+
+    /**
+     * 領域内ファイルの書き込み・作成（自機能ID領域 / 自一時領域のみ）。親ディレクトリがなければ作る。
+     *
+     * @param file 対象ファイル
+     * @param overwrite true なら既存ファイルを上書きする。false で既にファイルがあれば失敗する
+     * @return 書き込みストリーム（呼び出し側が閉じる）
+     * @throws SpaceAccessDeniedException 権限がない、または領域外に到達する場合
+     * @throws SpaceIoException 既にファイルがある（overwrite が false）、または開けなかった場合
+     */
+    OutputStream newOutputStream(SpacePath file, boolean overwrite);
+
+    /**
+     * ディレクトリ作成（自機能ID領域 / 自一時領域のみ）。途中のディレクトリも作る。
+     *
+     * @param directory 対象ディレクトリ
+     * @throws SpaceAccessDeniedException 権限がない、または領域外に到達する場合
+     * @throws SpaceIoException 作れなかった場合
+     */
+    void createDirectories(SpacePath directory);
+
+    /**
+     * ファイルまたはディレクトリの削除（自機能ID領域 / 自一時領域のみ）。ディレクトリは配下ごと削除する。
+     *
+     * <p>対象がシンボリックリンクの場合はリンク自体だけを削除し、リンク先はたどらない。
+     * 領域ルート自体は削除できない。
+     *
+     * @param target 対象
+     * @throws SpaceAccessDeniedException 権限がない、領域ルートを指す、または領域外に到達する場合
+     * @throws SpaceIoException 存在しない、または削除できなかった場合
+     */
+    void delete(SpacePath target);
+
+    /**
+     * 領域間コピー（自機能ID / 自@temp の暗黙許可 + 設定された許可ルールに基づく）。
+     *
+     * @param source コピー元（ファイル、またはディレクトリなら配下ごと）
+     * @param target コピー先（存在してはならない。親ディレクトリがなければ作る）
+     * @throws SpaceAccessDeniedException 許可されない、シンボリックリンクを含む、または領域外に到達する場合
+     * @throws InvalidSpacePathException 自分自身の配下へコピーしようとした場合
+     * @throws SpaceIoException コピー先が既にある、またはコピーに失敗した場合（途中の宛先は削除する）
+     */
+    void copy(SpacePath source, SpacePath target);
+
+    /**
+     * 領域間移動（自機能ID / 自@temp の暗黙許可 + 設定された許可ルールに基づく）。
+     *
+     * <p>まずアトミックな移動を試し、別ファイルシステムのためにできなければ「コピー → 元を削除」に切り替える。
+     *
+     * @param source 移動元（領域ルートは不可）
+     * @param target 移動先（存在してはならない。親ディレクトリがなければ作る）
+     * @throws SpaceAccessDeniedException 許可されない、領域ルートを移動しようとした、シンボリックリンクを含む、
+     *     または領域外に到達する場合
+     * @throws InvalidSpacePathException 自分自身の配下へ移動しようとした場合
+     * @throws SpaceIoException 移動先が既にある、または移動に失敗した場合
+     */
+    void move(SpacePath source, SpacePath target);
+
+    /**
+     * このインスタンスで払い出した一時領域をすべて削除する。2 回目以降は何もしない。
+     *
+     * @throws SpaceIoException 一部の一時領域を削除できなかった場合（残りの削除は試みたうえで投げる）
+     */
+    @Override
+    void close();
+}

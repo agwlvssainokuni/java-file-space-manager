@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "com.example"
+group = "cherry.filespace"
 version = "0.0.0"
 
 java {
@@ -32,7 +32,7 @@ tasks.register<JavaExec>("benchmark") {
     description = "基盤経由と素の Files の処理時間を比べる"
     group = "verification"
     classpath = sourceSets["test"].runtimeClasspath
-    mainClass = "com.example.filespace.OverheadBenchmark"
+    mainClass = "cherry.filespace.OverheadBenchmark"
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(25)
     }
