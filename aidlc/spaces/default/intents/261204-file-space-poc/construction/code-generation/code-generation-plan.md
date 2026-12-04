@@ -60,7 +60,7 @@
 - [x] **Step 6：Step 5 のテストを書いて実行する**（FR6.1〜FR6.5, FR3.5, FR7.5）
   - `FileSpacesConfigTest`：仕様書 4.2 と同じ構成が組み立てられる。`app` なし、`@temp` の重複、未定義の基底ディレクトリ、ID の重複、未定義IDのルール、`..` を含むサブパスは、それぞれ `IllegalArgumentException` になる。
   - `TransferPolicyTest`：自動ルールが生成される。明示ルールが優先される。自動の `@temp`⇔機能ID領域 は、現在の機能IDのときだけ有効になる。
-- [ ] **Step 7：境界検証と `FileSpaces` を実装する**（FR8, FR6.6, FR2.4）
+- [x] **Step 7：境界検証と `FileSpaces` を実装する**（FR8, FR6.6, FR2.4）
   - `PathGuard`：領域ルートの実パスを基準に、対象を解決する。未存在のパスは、存在する最も近い親まで `toRealPath()` で解決し、残りを結合する。そのうえで `startsWith` で検証する。
     - シンボリックリンクの判定：自分自身がリンクかを `NOFOLLOW_LINKS` で調べる。
     - delete 用の解決：リンク自体を対象にし、親ディレクトリの実パスで検証する。R-07 の方針による。
