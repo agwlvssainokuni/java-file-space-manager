@@ -6,5 +6,13 @@
     "scope": "poc",
     "status": "complete",
     "request": "5e2dad18"
+  },
+  {
+    "uuid": "01a24265-6710-70e8-8fa9-22e8f6876a77",
+    "slug": "temp-atomic-pkg",
+    "dirName": "261204-temp-atomic-pkg",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "98953c17"
   }
 ]
