@@ -126,6 +126,10 @@
   - **R-03**：コードは変えない。`docs/design-notes.md` の判断材料と限界の節に、`close()` で削除に失敗した一時領域が `@temp` 配下に残ることと、本番化するときの掃除方法（起動時に `@temp` 配下を掃除する、など）を追記する。
   - `docs/design-notes.md` に、R-01 / R-02 の対処と理由を追記する。
   - `./gradlew build` が警告なしで成功し、全テストが合格することを確かめる。
+- [ ] **Step 16：2 回目のコードレビュー指摘の反映（本人の Request Changes による）**（FR10.2）
+  - **R-04**：`PathGuard.resolveEntry` の Javadoc で、`@param` と `@return` の間に挟まっている「多重の防御」の段落を、説明文の部分（`@param` より前）へ移す。動作は変えない。
+  - **R-05**：`docs/design-notes.md` の限界の節に 1 行追記する。内容は、`newInputStream` / `newOutputStream` で通常ファイルかを確認してから開くまでの間に、同じ領域を同時に書き換える別プロセスが対象を FIFO などに差し替える競合（TOCTOU）は残ること。PoC の想定する脅威の外であることも書く。コードは変えない。
+  - `./gradlew build` と `./gradlew javadoc` が警告なしで成功し、全テストが合格することを確かめる。
 
 ## 要件と手順の対応
 
