@@ -14,5 +14,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "98953c17"
+  },
+  {
+    "uuid": "01a24355-7ac7-7c91-8395-e690eb04437e",
+    "slug": "nullaway-archunit",
+    "dirName": "261204-nullaway-archunit",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "0a032123"
   }
 ]
