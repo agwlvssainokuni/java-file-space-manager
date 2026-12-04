@@ -1,0 +1,116 @@
+{
+  "stage": "functional-design",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR2.4",
+    "FR3.1",
+    "FR3.2",
+    "FR4.1",
+    "FR4.2",
+    "FR4.3",
+    "FR4.4",
+    "FR4.5",
+    "FR5.1",
+    "FR5.2"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "BR1.2"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "BR1.4"
+    },
+    {
+      "id": "FR2.1",
+      "status": "OK",
+      "target": "BR2.1"
+    },
+    {
+      "id": "FR2.2",
+      "status": "OK",
+      "target": "BR2.2"
+    },
+    {
+      "id": "FR2.3",
+      "status": "OK",
+      "target": "BR2.3"
+    },
+    {
+      "id": "FR2.4",
+      "status": "OK",
+      "target": "BR2.4, BR2.5"
+    },
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "BR3.1"
+    },
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "BR3.2"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "BR4.1"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "BR4.2, BR4.3, BR4.4, BR4.8"
+    },
+    {
+      "id": "FR4.3",
+      "status": "OK",
+      "target": "BR4.5"
+    },
+    {
+      "id": "FR4.4",
+      "status": "OK",
+      "target": "BR4.6, BR4.7"
+    },
+    {
+      "id": "FR4.5",
+      "status": "OK",
+      "target": "BR4.5"
+    },
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "BR5.1"
+    },
+    {
+      "id": "FR5.2",
+      "status": "OK",
+      "target": "BR5.2"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR3.3",
+      "status": "N/A",
+      "target": "NFR3（Java 25 で動かない場合の方針）から導いた運用のルール"
+    }
+  ]
+}

@@ -1708,3 +1708,33 @@
 **Git Name**: agwlvssainokuni
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:40:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:41:21Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:42:08Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
+
+---
