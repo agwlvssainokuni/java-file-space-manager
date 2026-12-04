@@ -9,6 +9,7 @@
   - コード構成（code-structure）
   - コード品質（code-quality-assessment）の「このワークフローに関わる所見」A〜C
 - 本ステージの確認事項：`requirements-analysis-questions.md`（以下 Q1〜Q5）
+- 要件定義のレビュー指摘 R-01〜R-07：本人の Request Changes で、私の案どおり反映した。
 - これまでの要件：
   - PoC：`aidlc/spaces/default/intents/261204-file-space-poc/inception/requirements-analysis/requirements.md`
   - 前回の変更：`aidlc/spaces/default/intents/261204-temp-atomic-pkg/inception/requirements-analysis/requirements.md`
@@ -23,7 +24,7 @@
 
 ### FR1 JSpecify による null 注釈（本人の依頼、Q3）
 
-- **FR1.1** JSpecify（`org.jspecify:jspecify`）を、本体の `api` 依存として加える（Q3）。
+- **FR1.1** JSpecify（`org.jspecify:jspecify`）を、本体の `api` 依存として加える（Q3）。`api` 依存を使うために、Gradle のプラグインを `java` から `java-library` に替える（R-02）。
 - **FR1.2** 本体の 2 つのパッケージ（`cherry.filespace`、`cherry.filespace.config`）に `package-info.java` を置き、`@NullMarked` を付ける。注釈のない型は非 null の扱いになる。
 - **FR1.3** 値として `null` を取りうる箇所に `@Nullable` を付ける。少なくとも次の箇所である（code-quality-assessment B）。
   - `DefaultFileSpaceManager#ownFunctionId` の戻り値
@@ -35,54 +36,71 @@
 
 ### FR2 NullAway によるコンパイル時の検査（本人の依頼、Q4）
 
-- **FR2.1** Error Prone と NullAway をビルドに組み込み、本体（main）のコンパイルで NullAway を有効にする（Q4）。テスト（test、testFixtures）のコンパイルでは NullAway を無効にする。
+- **FR2.1** Error Prone と NullAway をビルドに組み込み、本体（main）のコンパイルで NullAway を有効にする（Q4）。テストと testFixtures のコンパイルでは、NullAway を無効にする（Error Prone の標準チェックは有効のまま。FR3.1）。
 - **FR2.2** NullAway は JSpecify の `@NullMarked` を対象範囲として使い、指摘の重大度は ERROR とする。
 - **FR2.3** 本体は、NullAway の指摘 0 件でコンパイルできる。抑止（`@SuppressWarnings("NullAway")` や `castToNonNull` の類）は、null にならないことをコードで説明できる箇所に限り、理由をコメントに書く。
-  - **受け入れ条件**：`./gradlew compileJava` が成功する。そのうえで、`@NullMarked` のパッケージ内のメソッドに、非 null の戻り値として `null` を返すコードを一時的に置くと、`compileJava` が NullAway のエラーで失敗する（導入の効き目の確認。確認後に元に戻す）。
+  - **受け入れ条件**：`./gradlew compileJava` が成功する。
+- **FR2.4** NullAway が実際に効いていることを、自動で確かめる（R-06）。
+  - null 違反を含む小さなソース（`@NullMarked` のパッケージで、非 null の戻り値に `null` を返すメソッド）を、本体と同じ Error Prone / NullAway の設定でコンパイルする Gradle のタスクを作る。
+  - そのコンパイルが NullAway のエラーで失敗することを確かめ、失敗しなければタスクを失敗させる。
+  - このタスクは `./gradlew check` から実行する。違反用のソースは本体にもテストにも入れない。
+  - **受け入れ条件**：`./gradlew check` の中でこのタスクが実行され、成功する（つまり NullAway が違反を検出した）。NullAway を無効にすると、このタスクは失敗する。
 
 ### FR3 Error Prone の標準チェック（Q5）
 
-- **FR3.1** Error Prone の、NullAway 以外の標準チェックも有効のままにする。既存のコードで出た指摘は、この作業で直す（Q5）。
+- **FR3.1** Error Prone の、NullAway 以外の標準チェックは、本体・テスト・testFixtures のすべてのコンパイルで有効のままにする（Q5、R-05）。`-Xlint:all -Werror` のもとでは、Error Prone の警告もビルドの失敗になる。そのため、既存のコードで出た指摘は、この作業で直すか、FR3.2 のとおり個別に無効にする。
 - **FR3.2** 直すのが妥当でない指摘は、チェックを個別に無効にする。無効にしたチェックの名前と理由は、`build.gradle.kts` のコメントと設計メモに記録する。
 
 ### FR4 ファイル操作を基盤に限る ArchUnit ルール（本人の依頼、Q1、Q2）
 
 - **FR4.1** 利用側のアプリに配る、再利用できる ArchUnit ルールを作る（Q1）。
-  - Gradle の `java-test-fixtures` プラグインで `testFixtures` ソースセットを作り、そこに置く。
-  - ArchUnit は `testFixtures` の依存とし、本体（main）は ArchUnit に依存しない。
-- **FR4.2** ルールの中身：基盤の本体のパッケージ（`cherry.filespace` と `cherry.filespace.config`）以外のクラスは、次のファイル API を直接使ってはならない（Q2）。
+  - Gradle の `java-test-fixtures` プラグインで `testFixtures` ソースセットを作り、そこに置く（R-02）。
+  - ArchUnit（`archunit-junit5`）は `testFixtures` の `api` 依存とし、本体（main）は ArchUnit に依存しない。
+- **FR4.2** ルールの中身：基盤の本体のパッケージ（`cherry.filespace` と `cherry.filespace.config`）以外のクラスは、次のファイル API に依存してはならない（Q2）。
   - `java.nio.file.Files`
   - `java.io.File` と `FileInputStream` / `FileOutputStream` / `FileReader` / `FileWriter` / `RandomAccessFile`
   - `java.nio.channels.FileChannel` / `AsynchronousFileChannel`
   - `java.nio.file.Path#toFile`、`Path#toRealPath`
   - `java.nio.file.FileSystems`、`java.nio.file.spi.FileSystemProvider`
 
-  `Path` 型を引数・フィールド・戻り値に持つことと、`Path.of`、`Path#resolve` などファイルシステムに触れない操作は許可する（Q2）。
-- **FR4.3** 利用側が使いやすいよう、ルールを `public static final` の `ArchRule` 定数として公開する。違反したときのメッセージには、ルールの名前、違反したクラス、使った API が分かる説明を付ける。
-- **FR4.4** このリポジトリにもルールを適用する（Q1）。
-  - 本体（main）のクラスを取り込み（テストのクラスは含めない）、FR4.1 のルールが違反 0 件で通ることをテストで確かめる。
-  - ルールが実際に違反を検出することを、基盤のパッケージの外に置いた違反用のサンプルクラス（テスト専用）で確かめる。FR4.2 の各分類について 1 件以上確かめる。
+  ここでいう「依存」は次のとおりとする（R-03）。
+  - 上の型・メソッドの呼び出し、インスタンスの生成、フィールドの参照
+  - 上の型（`java.io.File` を含む）を、引数・戻り値・フィールド・ローカル変数の型として持つこと
+
+  `Path` 型を引数・フィールド・戻り値に持つことと、`Path.of`、`Path#resolve` などファイルシステムに触れない `Path` の操作は許可する（Q2）。
+- **FR4.3** ルールは、`public static final` の `ArchRule` 定数 1 つとして公開する（R-04）。違反したときのメッセージには、ルールの名前（説明文）、違反したクラスの名前、使った API の名前が含まれる。
+- **FR4.4** このリポジトリにもルールを適用する（Q1、R-01）。テストは次の 2 つである。
+  1. **回帰の見張り**：本体（main）のクラスを取り込み（テストのクラスは含めない）、ルールが違反 0 件で通ることを確かめる。本体のクラスはすべて基盤のパッケージの中にあるため、現時点では検査の対象は 0 件である。将来、基盤の外のパッケージが本体に加わったときに、違反を検出するための見張りとして置く。このことはテストのコメントにも書く。
+  2. **検出の確認（中心のテスト）**：基盤のパッケージの外に置いた、違反用のサンプルクラス（テスト専用）を取り込み、ルールが違反を報告することを確かめる。FR4.2 の各分類について 1 件以上確かめる。
   - **受け入れ条件**：
-    - 本体を対象にしたルールのテストは合格する。
-    - サンプルの各分類（`Files`、`java.io.File` 系、チャネル、`Path#toFile` / `toRealPath`、`FileSystems` / `FileSystemProvider`）を対象にしたテストでは、ルールが違反を報告する。
-    - `Path.of` と `Path#resolve` だけを使うサンプルでは、違反を報告しない。
+    - 1 のテストは合格する。
+    - 2 のテストでは、`Files`、`java.io.File` 系（`File` 型の引数を持つだけのサンプルを含む）、チャネル、`Path#toFile` / `toRealPath`、`FileSystems` / `FileSystemProvider` の各サンプルについて、ルールが違反を報告する。
+    - `Path.of` と `Path#resolve` だけを使い、`Path` 型の引数を持つサンプルでは、違反を報告しない。
+- **FR4.5** 違反メッセージの内容をテストで確かめる（R-04）。
+  - **受け入れ条件**：`Files` を使うサンプルに対する違反メッセージに、ルールの説明文、サンプルのクラス名、`java.nio.file.Files` の名前が含まれる。
 
 ### FR5 文書（本人の依頼）
 
-- **FR5.1** `README.md` に、次の 2 点を書く。
+- **FR5.1** `README.md` に、次の 2 点を書く（R-02）。
   - null 注釈：公開 API は `@NullMarked`。`null` を取りうる箇所は `@Nullable`。
-  - 利用側のアプリでの ArchUnit ルールの使い方：`testFixtures` の取り込み方と、テストに書く例。
-- **FR5.2** `docs/design-notes.md` に、次の 3 点を記録する。
+  - 利用側のアプリでの ArchUnit ルールの使い方：
+    - Gradle の複合ビルド（`includeBuild`）またはプロジェクト依存で、`testImplementation(testFixtures(...))` として取り込む例。
+    - ルールの定数を使うテストの例。
+    - 成果物の公開（パッケージリポジトリへの配布）は別の作業であること。
+- **FR5.2** `docs/design-notes.md` に、次のことを記録する。
   - 本体の依存の方針の変更：JSpecify だけを例外とする。
   - Error Prone で無効にしたチェックとその理由（あれば）。
   - ArchUnit のルールの考え方と、禁止範囲を Q2 のとおりにした理由。
+  - ルールは網羅を目指さないこと。対象外にした経路の例（`java.util.zip.ZipFile`、`Scanner(File)` / `Scanner(Path)`、`Class#getResourceAsStream`、`Path#getFileSystem`、`ProcessBuilder` など）も書く（R-07）。
 
 ## 3. 非機能要件
 
 - **NFR1 ビルドとテスト**：`./gradlew clean build` が警告なし（`-Xlint:all -Werror` は残す）で成功する。既存のテスト（190 件）はすべて合格のままである。
 - **NFR2 依存**：本体（main）の実行時の依存は JSpecify だけである。ArchUnit・Error Prone・NullAway は本体の実行時の依存に入らない。
   - **受け入れ条件**：`./gradlew dependencies --configuration runtimeClasspath` の結果が JSpecify だけである。
-- **NFR3 環境**：Java 25 のみ、Gradle Wrapper、プロジェクトのバージョン 0.0.0（プロジェクトのルール）は変えない。追加するプラグインとライブラリは、実装の時点で安定版の固定のバージョンを指定する。Error Prone が Java 25 のツールチェーンで動くことを確かめる。
+- **NFR3 環境**：Java 25 のみ、Gradle Wrapper、プロジェクトのバージョン 0.0.0（プロジェクトのルール）は変えない。
+  - 追加するプラグイン（`java-library`、`java-test-fixtures`、Error Prone の Gradle プラグイン）とライブラリは、実装の時点で安定版の固定のバージョンを指定する。
+  - Error Prone と NullAway が Java 25 のツールチェーンで動くことを確かめる。動かない場合は、実装をそこで止め、本人に相談する（R-05）。回避策（Java のバージョンを下げる、NullAway を外す、など）を勝手に採らない。
 
 ## 4. 制約
 
@@ -91,15 +109,15 @@
 
 ## 5. 前提
 
-- Error Prone の標準チェックは、本体とテストの両方のコンパイルで有効にする。NullAway だけをテストで無効にする（Q4・Q5 の組み合わせとして解釈）。
-- `testFixtures` の ArchUnit ルールは、JUnit 5 から使う前提とする（`archunit-junit5`）。利用側は `testImplementation(testFixtures(...))` で取り込む。
-- ルールで許可する基盤のパッケージは、本体の 2 パッケージに限る。`testFixtures` のルールのクラス自身はファイル API を使わないので、対象から外す必要はない。
+- `testFixtures` の ArchUnit ルールは、JUnit 5 から使う前提とする（`archunit-junit5`）。
+- ルールで許可する基盤のパッケージは、本体の 2 パッケージに限る。`testFixtures` のルールのクラス自身は、ファイル API を使わない。
 
 ## 6. 対象外
 
 - テスト（test、testFixtures）への NullAway の適用（Q4）。
 - 基盤の中で、ファイル API を使ってよいクラスを特定の 5 クラス（`DefaultFileSpaceManager`、`PathGuard`、`FileSpaces`、`AtomicMover`、`LinkCreator`）に限るルール（Q1 で A を選ばなかったため）。
 - 成果物をパッケージリポジトリ（Maven Central など）へ公開すること。
+- FR4.2 に挙げていないファイルへの経路の網羅（FR5.2 に記録する）。
 - CI の設定。
 
 ## 7. 未解決事項
