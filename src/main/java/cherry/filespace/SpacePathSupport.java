@@ -11,6 +11,12 @@ import java.util.Optional;
  */
 public final class SpacePathSupport {
 
+    /**
+     * 基盤が copy の作業中に使う名前の予約接頭辞（FR2.1, FR2.7）。
+     * この接頭辞で始まる要素を含む相対パスは拒否し、{@code listFiles} の一覧にも含めない。
+     */
+    static final String RESERVED_PREFIX = ".filespace-tmp-";
+
     private SpacePathSupport() {
     }
 
@@ -32,7 +38,8 @@ public final class SpacePathSupport {
      * 相対パスを FR1.2 の規則で検証する。空文字（領域ルート）は受理する。
      *
      * <p>次のいずれかに当たると拒否する：null、{@code ..} の要素、先頭 {@code /}、{@code .} だけの要素、
-     * 空要素（{@code a//b}、末尾 {@code /}）、バックスラッシュ、NUL 文字。
+     * 空要素（{@code a//b}、末尾 {@code /}）、バックスラッシュ、NUL 文字、予約接頭辞 {@code .filespace-tmp-}
+     * で始まる要素（FR2.7）。
      *
      * @param relativePath 相対パス
      * @throws InvalidSpacePathException 規則に違反する場合
@@ -63,7 +70,16 @@ public final class SpacePathSupport {
             if (segment.equals("..")) {
                 throw new InvalidSpacePathException(".. の要素を含む相対パスは使えません: " + relativePath);
             }
+            if (isReservedName(segment)) {
+                throw new InvalidSpacePathException(
+                        "予約接頭辞 " + RESERVED_PREFIX + " で始まる要素を含む相対パスは使えません: " + relativePath);
+            }
         }
+    }
+
+    /** 名前（1 要素）が予約接頭辞で始まるか。 */
+    static boolean isReservedName(String name) {
+        return name.startsWith(RESERVED_PREFIX);
     }
 
     private static String printable(String value) {

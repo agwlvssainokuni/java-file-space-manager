@@ -101,12 +101,17 @@ public final class FileSpaces {
      * @return 新しいマネージャ
      */
     public FileSpaceManager openManager() {
-        return openManager(AtomicMover.DEFAULT);
+        return openManager(AtomicMover.DEFAULT, LinkCreator.DEFAULT);
     }
 
     /** テスト用：アトミックな移動を差し替えたマネージャを作る。 */
     FileSpaceManager openManager(AtomicMover mover) {
-        return new DefaultFileSpaceManager(this, mover);
+        return openManager(mover, LinkCreator.DEFAULT);
+    }
+
+    /** テスト用：アトミックな移動とハードリンクの作成を差し替えたマネージャを作る。 */
+    FileSpaceManager openManager(AtomicMover mover, LinkCreator linkCreator) {
+        return new DefaultFileSpaceManager(this, mover, linkCreator);
     }
 
     /**

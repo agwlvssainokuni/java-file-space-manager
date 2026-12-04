@@ -31,6 +31,9 @@ import java.util.UUID;
  *
  * <p>自領域は「現在の機能IDの機能ID領域」と「このインスタンスが払い出した一時領域」。
  * 一時領域は ID からルートの実パスへの対応表で管理し、表にない {@code TempSpace} は自領域とみなさない。
+ *
+ * <p>copy（と move の別ファイルシステム用フォールバック）は、送信先と同じディレクトリに予約接頭辞
+ * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える（FR2.1〜FR2.5）。
  */
 final class DefaultFileSpaceManager implements FileSpaceManager {
 
@@ -38,12 +41,14 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     private final FileSpaces spaces;
     private final AtomicMover mover;
+    private final LinkCreator linkCreator;
     private final Map<String, Path> issuedTemps = new LinkedHashMap<>();
     private boolean closed;
 
-    DefaultFileSpaceManager(FileSpaces spaces, AtomicMover mover) {
+    DefaultFileSpaceManager(FileSpaces spaces, AtomicMover mover, LinkCreator linkCreator) {
         this.spaces = Objects.requireNonNull(spaces, "spaces");
         this.mover = Objects.requireNonNull(mover, "mover");
+        this.linkCreator = Objects.requireNonNull(linkCreator, "linkCreator");
     }
 
     // ---- 領域 ----
@@ -106,6 +111,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         List<SpaceEntry> entries = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
             for (Path child : stream) {
+                if (SpacePathSupport.isReservedName(child.getFileName().toString())) {
+                    continue; // copy の作業中の一時名は一覧に含めない（FR2.6）
+                }
                 BasicFileAttributes attrs = Files.readAttributes(child, BasicFileAttributes.class, NOFOLLOW);
                 if (!attrs.isRegularFile() && !attrs.isDirectory()) {
                     continue; // シンボリックリンクと特殊ファイルは一覧に含めない（FR4.1）
@@ -217,7 +225,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         Path src = resolveSource(source);
         Path dst = resolveTarget(source, src, target);
         try {
-            copyTree(src, dst);
+            // 配下にシンボリックリンク・予約接頭辞の名前があれば、コピーの前に拒否する（FR5.5, FR2.8）
+            ensureTransferable(src);
+            copyAtomically(src, dst);
         } catch (IOException e) {
             throw new SpaceIoException("コピーに失敗しました: " + source + " -> " + target, e);
         }
@@ -235,19 +245,19 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
         Path dst = resolveTarget(source, src, target);
         try {
-            // アトミックな移動ではリンクがそのまま運ばれるため、先に配下を調べる（FR5.5）
-            ensureNoSymbolicLinks(src);
+            // アトミックな移動ではリンクや作業中の一時名がそのまま運ばれるため、先に配下を調べる（FR5.5, FR2.8）
+            ensureTransferable(src);
             mover.move(src, dst);
             return;
         } catch (AtomicMoveNotSupportedException e) {
-            // 別ファイルシステム：コピー → 元を削除 に切り替える（FR5.2）
+            // 別ファイルシステム：アトミックなコピー → 元を削除 に切り替える（FR5.2, FR2.5）
         } catch (IOException e) {
             throw new SpaceIoException("移動に失敗しました: " + source + " -> " + target, e);
         }
         try {
-            copyTree(src, dst);
+            copyAtomically(src, dst);
         } catch (IOException e) {
-            throw new SpaceIoException("移動（コピー段階）に失敗しました。宛先の途中のファイルは削除しました: "
+            throw new SpaceIoException("移動（コピー段階）に失敗しました。宛先には何も作っていません: "
                     + source + " -> " + target, e);
         }
         try {
@@ -437,35 +447,31 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     // ---- ファイルツリー操作 ----
 
     /**
-     * src（ファイルまたはディレクトリ）を dst へコピーする。シンボリックリンクを見つけたら拒否する。
-     * 失敗した場合は、宛先に作った途中のファイル・ディレクトリを削除してから例外を投げる（FR5.3, FR5.5）。
+     * src（ファイルまたはディレクトリ）を、dst と同じディレクトリの一時名 {@code .filespace-tmp-<UUID>} へ
+     * コピーし、完成してから dst に付け替える（FR2.1）。コピー中、dst には何も現れない。
+     *
+     * <p>付け替えは、ファイルなら「無ければ作る」ハードリンク（FR2.2）、ディレクトリなら直前の存在確認と
+     * アトミックな移動（FR2.3）で行う。失敗した場合は、自分が作った一時名のものだけを削除してから例外を投げる。
+     * dst にあるもの（別の主体が作ったものを含む）には触れない（FR2.4）。後始末の失敗は suppressed に加える。
+     *
+     * @param src 送信元（{@link #ensureTransferable} で検査済み）
+     * @param dst 送信先の最終名（親ディレクトリは作成済み）
+     * @throws IOException コピーまたは付け替えに失敗した場合（dst が既にある場合は
+     *     {@link FileAlreadyExistsException}）
      */
-    private static void copyTree(Path src, Path dst) throws IOException {
+    private void copyAtomically(Path src, Path dst) throws IOException {
+        Path temp = dst.resolveSibling(SpacePathSupport.RESERVED_PREFIX + UUID.randomUUID());
         try {
-            Files.walkFileTree(src, new SimpleFileVisitor<>() {
-                @Override
-                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                    Files.createDirectory(dst.resolve(src.relativize(dir).toString()));
-                    return FileVisitResult.CONTINUE;
-                }
-
-                @Override
-                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    if (attrs.isSymbolicLink()) {
-                        throw new SpaceAccessDeniedException("配下にシンボリックリンクがあるため拒否しました: " + file);
-                    }
-                    if (!attrs.isRegularFile()) {
-                        throw new FileSystemException(file.toString(), null, "通常のファイルではありません");
-                    }
-                    Path to = file.equals(src) ? dst : dst.resolve(src.relativize(file).toString());
-                    Files.copy(file, to, NOFOLLOW);
-                    return FileVisitResult.CONTINUE;
-                }
-            });
+            copyTree(src, temp);
+            if (Files.isDirectory(temp, NOFOLLOW)) {
+                installByMove(temp, dst);
+            } else {
+                installFile(temp, dst);
+            }
         } catch (IOException | RuntimeException e) {
             try {
-                if (Files.exists(dst, NOFOLLOW)) {
-                    deleteTree(dst);
+                if (Files.exists(temp, NOFOLLOW)) {
+                    deleteTree(temp);
                 }
             } catch (IOException cleanupFailure) {
                 e.addSuppressed(cleanupFailure);
@@ -474,17 +480,100 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
     }
 
-    /** 配下にシンボリックリンクがあれば拒否する。 */
-    private static void ensureNoSymbolicLinks(Path root) throws IOException {
+    /**
+     * 一時名のファイルを、最終名のハードリンクとして「無ければ作る」形で付け替え、一時名を削除する（FR2.2）。
+     *
+     * <p>最終名が既にあれば（{@link FileAlreadyExistsException}）方法を切り替えずに失敗する。ハードリンクに
+     * 対応していない（{@link UnsupportedOperationException}）、またはファイルシステムが拒否した
+     * （それ以外の {@link FileSystemException}）場合だけ、ディレクトリと同じ方法（{@link #installByMove}）に切り替える。
+     */
+    private void installFile(Path temp, Path dst) throws IOException {
+        try {
+            linkCreator.createLink(dst, temp);
+        } catch (FileAlreadyExistsException e) {
+            throw e;
+        } catch (UnsupportedOperationException | FileSystemException e) {
+            installByMove(temp, dst);
+            return;
+        }
+        try {
+            Files.delete(temp);
+        } catch (IOException e) {
+            throw new SpaceIoException("コピー先は完成しましたが、作業中の一時名のファイルを削除できませんでした: " + temp, e);
+        }
+    }
+
+    /**
+     * 最終名が存在しないことを確かめてから、一時名をアトミックに付け替える（FR2.3）。
+     * 確認と付け替えの間に別の主体が同じ名前を作った場合に上書きしうる、極めて短い競合が残る（既知の限界）。
+     */
+    private void installByMove(Path temp, Path dst) throws IOException {
+        if (Files.exists(dst, NOFOLLOW)) {
+            throw new FileAlreadyExistsException(dst.toString());
+        }
+        mover.move(temp, dst);
+    }
+
+    /**
+     * src（ファイルまたはディレクトリ）を dst へコピーする。シンボリックリンク・通常でないファイルを見つけたら
+     * 拒否する。途中で失敗したときの後始末は呼び出し側（{@link #copyAtomically}）が行う。
+     */
+    private static void copyTree(Path src, Path dst) throws IOException {
+        Files.walkFileTree(src, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                Files.createDirectory(dst.resolve(src.relativize(dir).toString()));
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                if (attrs.isSymbolicLink()) {
+                    throw new SpaceAccessDeniedException("配下にシンボリックリンクがあるため拒否しました: " + file);
+                }
+                if (!attrs.isRegularFile()) {
+                    throw new FileSystemException(file.toString(), null, "通常のファイルではありません");
+                }
+                Path to = file.equals(src) ? dst : dst.resolve(src.relativize(file).toString());
+                Files.copy(file, to, NOFOLLOW);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    /**
+     * 配下（root 自体を除く）にシンボリックリンク、または予約接頭辞で始まる名前があれば拒否する（FR5.5, FR2.8）。
+     * 異常終了で残った作業中のものを運ばないためである。
+     */
+    private static void ensureTransferable(Path root) throws IOException {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                if (!dir.equals(root)) {
+                    rejectReserved(dir);
+                }
+                return FileVisitResult.CONTINUE;
+            }
+
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                 if (attrs.isSymbolicLink()) {
                     throw new SpaceAccessDeniedException("配下にシンボリックリンクがあるため拒否しました: " + file);
                 }
+                if (!file.equals(root)) {
+                    rejectReserved(file);
+                }
                 return FileVisitResult.CONTINUE;
             }
         });
+    }
+
+    private static void rejectReserved(Path path) {
+        Path name = path.getFileName();
+        if (name != null && SpacePathSupport.isReservedName(name.toString())) {
+            throw new SpaceAccessDeniedException(
+                    "配下に予約接頭辞 " + SpacePathSupport.RESERVED_PREFIX + " で始まる名前があるため拒否しました: " + path);
+        }
     }
 
     /** path を配下ごと削除する。シンボリックリンクはたどらず、リンク自体を削除する。 */

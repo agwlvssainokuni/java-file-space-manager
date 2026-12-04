@@ -47,7 +47,7 @@
     - FR1.5 の受け入れ条件 3 つ（一時領域を払い出した後も結果が変わらないことを含む）
     - FR1.8（他インスタンスの一時領域）
   - `FileSpacesConfigTest` に、FR1.7 の受け入れ条件を 2 件（送信元に `@temp`、送信先に `@temp`）足す。
-- [ ] **Step 5：アトミックなコピーを実装する**（FR2.1〜FR2.8）
+- [x] **Step 5：アトミックなコピーを実装する**（FR2.1〜FR2.8）
   - `SpacePathSupport`：予約接頭辞の定数 `RESERVED_PREFIX = ".filespace-tmp-"` を置く。相対パスのいずれかの要素がこの接頭辞で始まれば、`InvalidSpacePathException` にする（FR2.7）。設定のサブパスにも同じ検証がかかる。
   - パッケージ内の差し替え口 `LinkCreator`（`Files.createLink` を呼ぶ標準実装を持つ）を設ける。`FileSpaces#openManager(AtomicMover)` と同じように、テスト用の `openManager(...)` で差し替えられるようにする。公開 API には出さない。
   - 付け替えの直前に割り込みを模擬する差し替え口も設ける。既存の `AtomicMover` を最終段の付け替えに使い、テストではその直前に別の主体が最終名を作る形で模擬する。

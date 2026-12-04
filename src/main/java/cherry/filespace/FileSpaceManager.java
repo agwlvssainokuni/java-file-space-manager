@@ -48,7 +48,8 @@ public interface FileSpaceManager extends AutoCloseable {
      * <p>自領域に加え、現在の機能IDとの間に（向きを問わず）copy / move の許可ルールがある他の機能ID領域も
      * 一覧できる。一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ、他の機能ID領域は
      * 一覧できない。
-     * {@link SpacePath} で表せない名前（バックスラッシュを含む名前など）の要素は一覧に含めない。
+     * {@link SpacePath} で表せない名前（バックスラッシュを含む名前、copy の作業中の一時名に使う予約接頭辞
+     * {@code .filespace-tmp-} で始まる名前など）の要素は一覧に含めない。
      *
      * @param directory 対象ディレクトリ
      * @return 直下の要素
@@ -105,11 +106,16 @@ public interface FileSpaceManager extends AutoCloseable {
      * <p>自分の一時領域は、許可判定では現在の機能IDの領域として扱う。一時領域どうし、一時領域と自機能ID領域の
      * 間はルールなしで許可し、一時領域と他の機能ID領域の間は現在の機能IDのルールで判定する。
      *
+     * <p>コピー先と同じディレクトリに予約接頭辞 {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから
+     * コピー先の名前に付け替える。コピー中、コピー先の名前には何も現れない。失敗した場合は自分が作った一時名の
+     * ものだけを削除し、コピー先の名前にあるものには触れない。
+     *
      * @param source コピー元（ファイル、またはディレクトリなら配下ごと）
      * @param target コピー先（存在してはならない。親ディレクトリがなければ作る）
-     * @throws SpaceAccessDeniedException 許可されない、シンボリックリンクを含む、または領域外に到達する場合
+     * @throws SpaceAccessDeniedException 許可されない、シンボリックリンクまたは予約接頭辞で始まる名前を含む、
+     *     または領域外に到達する場合
      * @throws InvalidSpacePathException 自分自身の配下へコピーしようとした場合
-     * @throws SpaceIoException コピー先が既にある、またはコピーに失敗した場合（途中の宛先は削除する）
+     * @throws SpaceIoException コピー先が既にある（付け替えの直前に作られた場合を含む）、またはコピーに失敗した場合
      */
     void copy(SpacePath source, SpacePath target);
 
@@ -117,11 +123,12 @@ public interface FileSpaceManager extends AutoCloseable {
      * 領域間移動（自機能ID / 自一時領域の暗黙許可 + 設定された許可ルールに基づく。判定は {@link #copy} と同じ）。
      *
      * <p>まずアトミックな移動を試し、別ファイルシステムのためにできなければ「コピー → 元を削除」に切り替える。
+     * このコピーは {@link #copy} と同じく一時名を経由し、完成してから元を削除する。
      *
      * @param source 移動元（領域ルートは不可）
      * @param target 移動先（存在してはならない。親ディレクトリがなければ作る）
-     * @throws SpaceAccessDeniedException 許可されない、領域ルートを移動しようとした、シンボリックリンクを含む、
-     *     または領域外に到達する場合
+     * @throws SpaceAccessDeniedException 許可されない、領域ルートを移動しようとした、シンボリックリンクまたは
+     *     予約接頭辞で始まる名前を含む、または領域外に到達する場合
      * @throws InvalidSpacePathException 自分自身の配下へ移動しようとした場合
      * @throws SpaceIoException 移動先が既にある、または移動に失敗した場合
      */
