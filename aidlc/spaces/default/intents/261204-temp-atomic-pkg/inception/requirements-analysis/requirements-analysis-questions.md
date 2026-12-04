@@ -12,7 +12,7 @@ C. 別の値にする（値を指定してください）
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: X. cherry.filespace
 
 ## Q2. [開発者] 最終名への付け替えと、同名のものが先にできていた場合
 
@@ -24,7 +24,7 @@ C. 付け替えで既存のものを上書きしてよい（「送信先が既�
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] 作業中の一時的な名前の扱い
 
@@ -36,4 +36,4 @@ C. 隠さない（一覧に出てもよい）
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
