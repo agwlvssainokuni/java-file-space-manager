@@ -1,7 +1,6 @@
 package cherry.filespace;
 
 import cherry.filespace.config.FileSpacesConfig;
-import cherry.filespace.config.SpaceDefinition;
 import cherry.filespace.config.TransferAction;
 import cherry.filespace.config.TransferRule;
 import java.util.EnumSet;
@@ -11,35 +10,24 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 明示の許可ルールと自動生成した標準ルールをまとめた、1 つの許可テーブル（FR6.5, FR3.4, FR3.5）。
+ * 明示の許可ルール（機能ID領域どうし）をまとめた、1 つの許可テーブル（FR6.5, FR1.6）。
  *
- * <p>構築時に次の標準ルールを自動生成し、明示ルールとまとめる。同じ {@code (送信元, 送信先)} に明示ルールが
- * あれば、明示ルールを優先する（自動ルールは追加しない）。
- * <ul>
- *   <li>{@code @temp} ⇔ {@code @temp} の copy / move（無条件）</li>
- *   <li>{@code @temp} ⇔ 各機能ID領域 の copy / move。その機能ID領域が現在の機能IDと一致するときだけ有効</li>
- * </ul>
+ * <p>許可テーブルは設定に書いた明示ルールだけを持つ。同じ {@code (送信元, 送信先)} のルールが複数あれば、
+ * 操作の和集合にまとめる。一時領域（{@code @temp}）を含む自動生成ルールはない。一時領域どうし、
+ * 一時領域と自機能ID領域の間の転送は、{@link FileSpaceManager} の実装がこの表を見ずに許可する（FR1.2）。
+ * 一時領域と他の機能ID領域の間の転送は、一時領域を「現在の機能ID」に置き換えてこの表で判定する（FR1.3）。
  *
  * <p>このクラスは許可テーブルの判定だけを行う。「どちらかが自領域であること」などの前提条件は
  * {@link FileSpaceManager} の実装が判定する（FR3.3）。不変であり、スレッド間で共有できる。
  */
 public final class TransferPolicy {
 
-    /**
-     * テーブルの 1 行。
-     *
-     * @param actions 許可する操作
-     * @param requiredFunctionId この機能IDが現在の機能IDのときだけ有効（null なら常に有効）
-     */
-    private record Entry(Set<TransferAction> actions, String requiredFunctionId) {
-    }
-
     private record Key(String from, String to) {
     }
 
-    private final Map<Key, Entry> table;
+    private final Map<Key, Set<TransferAction>> table;
 
-    private TransferPolicy(Map<Key, Entry> table) {
+    private TransferPolicy(Map<Key, Set<TransferAction>> table) {
         this.table = Map.copyOf(table);
     }
 
@@ -51,66 +39,48 @@ public final class TransferPolicy {
      */
     public static TransferPolicy from(FileSpacesConfig config) {
         Objects.requireNonNull(config, "config");
-        Map<Key, Entry> table = new HashMap<>();
+        Map<Key, Set<TransferAction>> table = new HashMap<>();
         for (TransferRule rule : config.transfers()) {
-            table.merge(new Key(rule.from(), rule.to()), new Entry(rule.actions(), null), TransferPolicy::union);
-        }
-        Set<TransferAction> all = Set.copyOf(EnumSet.allOf(TransferAction.class));
-        String temp = SpaceDefinition.TEMP_ID;
-        if (config.tempSpace().isPresent()) {
-            table.putIfAbsent(new Key(temp, temp), new Entry(all, null));
-            for (SpaceDefinition space : config.spaces()) {
-                if (space.ephemeral()) {
-                    continue;
-                }
-                table.putIfAbsent(new Key(temp, space.id()), new Entry(all, space.id()));
-                table.putIfAbsent(new Key(space.id(), temp), new Entry(all, space.id()));
-            }
+            table.merge(new Key(rule.from(), rule.to()), rule.actions(), TransferPolicy::union);
         }
         return new TransferPolicy(table);
     }
 
-    private static Entry union(Entry a, Entry b) {
-        EnumSet<TransferAction> merged = EnumSet.copyOf(a.actions());
-        merged.addAll(b.actions());
-        return new Entry(Set.copyOf(merged), null);
+    private static Set<TransferAction> union(Set<TransferAction> a, Set<TransferAction> b) {
+        EnumSet<TransferAction> merged = EnumSet.copyOf(a);
+        merged.addAll(b);
+        return Set.copyOf(merged);
     }
 
     /**
-     * {@code (送信元, 送信先, 操作)} が許可されているかを返す。
+     * {@code (送信元, 送信先, 操作)} の明示ルールがあるかを返す。
      *
-     * @param fromId 送信元の領域ID（一時領域は {@code @temp}）
-     * @param toId 送信先の領域ID（一時領域は {@code @temp}）
+     * <p>許可テーブルは明示ルールだけを持つため、{@code currentFunctionId} は判定に使わない。
+     * 公開 API のシグネチャを変えないために引数として残している。
+     *
+     * @param fromId 送信元の機能ID
+     * @param toId 送信先の機能ID
      * @param action 操作
-     * @param currentFunctionId 現在の機能ID（束縛されていなければ null）
+     * @param currentFunctionId 現在の機能ID（判定には使わない）
      * @return 許可されていれば true
      */
     public boolean allows(String fromId, String toId, TransferAction action, String currentFunctionId) {
         Objects.requireNonNull(action, "action");
-        Entry entry = activeEntry(fromId, toId, currentFunctionId);
-        return entry != null && entry.actions().contains(action);
+        Set<TransferAction> actions = table.get(new Key(fromId, toId));
+        return actions != null && actions.contains(action);
     }
 
     /**
-     * 2 つの領域の間に、向きを問わず有効な copy または move のルールがあるかを返す（FR3.2 の listFiles 用）。
+     * 2 つの領域の間に、向きを問わず copy または move の明示ルールがあるかを返す（FR1.5 の listFiles 用）。
      *
-     * @param a 領域ID
-     * @param b 領域ID
-     * @param currentFunctionId 現在の機能ID（束縛されていなければ null）
-     * @return どちらかの向きに有効なルールがあれば true
+     * <p>{@code currentFunctionId} は判定に使わない（{@link #allows} と同じ理由で残している）。
+     *
+     * @param a 機能ID
+     * @param b 機能ID
+     * @param currentFunctionId 現在の機能ID（判定には使わない）
+     * @return どちらかの向きにルールがあれば true
      */
     public boolean hasAnyRule(String a, String b, String currentFunctionId) {
-        return activeEntry(a, b, currentFunctionId) != null || activeEntry(b, a, currentFunctionId) != null;
-    }
-
-    private Entry activeEntry(String fromId, String toId, String currentFunctionId) {
-        Entry entry = table.get(new Key(fromId, toId));
-        if (entry == null) {
-            return null;
-        }
-        if (entry.requiredFunctionId() != null && !entry.requiredFunctionId().equals(currentFunctionId)) {
-            return null;
-        }
-        return entry;
+        return table.containsKey(new Key(a, b)) || table.containsKey(new Key(b, a));
     }
 }

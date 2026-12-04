@@ -45,7 +45,9 @@ public interface FileSpaceManager extends AutoCloseable {
     /**
      * ディレクトリ直下の一覧を名前の昇順で取得する。シンボリックリンクは含めない。
      *
-     * <p>自領域に加え、自領域との間に copy / move の許可ルールがある他の機能ID領域も一覧できる。
+     * <p>自領域に加え、現在の機能IDとの間に（向きを問わず）copy / move の許可ルールがある他の機能ID領域も
+     * 一覧できる。一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ、他の機能ID領域は
+     * 一覧できない。
      * {@link SpacePath} で表せない名前（バックスラッシュを含む名前など）の要素は一覧に含めない。
      *
      * @param directory 対象ディレクトリ
@@ -98,7 +100,10 @@ public interface FileSpaceManager extends AutoCloseable {
     void delete(SpacePath target);
 
     /**
-     * 領域間コピー（自機能ID / 自@temp の暗黙許可 + 設定された許可ルールに基づく）。
+     * 領域間コピー（自機能ID / 自一時領域の暗黙許可 + 設定された許可ルールに基づく）。
+     *
+     * <p>自分の一時領域は、許可判定では現在の機能IDの領域として扱う。一時領域どうし、一時領域と自機能ID領域の
+     * 間はルールなしで許可し、一時領域と他の機能ID領域の間は現在の機能IDのルールで判定する。
      *
      * @param source コピー元（ファイル、またはディレクトリなら配下ごと）
      * @param target コピー先（存在してはならない。親ディレクトリがなければ作る）
@@ -109,7 +114,7 @@ public interface FileSpaceManager extends AutoCloseable {
     void copy(SpacePath source, SpacePath target);
 
     /**
-     * 領域間移動（自機能ID / 自@temp の暗黙許可 + 設定された許可ルールに基づく）。
+     * 領域間移動（自機能ID / 自一時領域の暗黙許可 + 設定された許可ルールに基づく。判定は {@link #copy} と同じ）。
      *
      * <p>まずアトミックな移動を試し、別ファイルシステムのためにできなければ「コピー → 元を削除」に切り替える。
      *

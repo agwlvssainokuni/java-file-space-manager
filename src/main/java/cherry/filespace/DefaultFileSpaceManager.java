@@ -1,6 +1,5 @@
 package cherry.filespace;
 
-import cherry.filespace.config.SpaceDefinition;
 import cherry.filespace.config.TransferAction;
 import java.io.IOException;
 import java.io.InputStream;
@@ -320,17 +319,16 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         };
     }
 
-    /** FR3.2：自領域との間に copy / move の有効なルールがある他の機能ID領域か。 */
+    /**
+     * FR1.5：現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か。
+     * 一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ false。
+     */
     private boolean isListableOther(Space space) {
         if (!(space instanceof FunctionSpace function) || spaces.functionRoot(function.functionId()).isEmpty()) {
             return false;
         }
         String current = ownFunctionId();
-        TransferPolicy policy = spaces.policy();
-        if (current != null && policy.hasAnyRule(current, function.functionId(), current)) {
-            return true;
-        }
-        return !issuedTemps.isEmpty() && policy.hasAnyRule(SpaceDefinition.TEMP_ID, function.functionId(), current);
+        return current != null && spaces.policy().hasAnyRule(current, function.functionId(), current);
     }
 
     /** 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID は拒否する。 */
@@ -358,7 +356,14 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         return rootOf(path.space());
     }
 
-    /** FR3.3, FR3.4：copy / move の権限判定。 */
+    /**
+     * copy / move の権限判定（PoC 要件 FR3.3、FR1.1〜FR1.4、FR1.8）。
+     *
+     * <p>自分の一時領域は「現在の機能ID」の領域として判定する（FR1.1）。一時領域どうし、一時領域と自機能ID領域の
+     * 間は許可テーブルを見ずに許可し（FR1.2）、一時領域と他の機能ID領域 X の間は {@code (現在の機能ID, X)}
+     * または {@code (X, 現在の機能ID)} のルールで判定する（FR1.3）。機能IDが束縛されていなければ、一時領域と
+     * 機能ID領域の間は拒否する（FR1.4）。
+     */
     private void checkTransfer(SpacePath source, SpacePath target, TransferAction action) {
         ensureOpen();
         revalidate(source, "source");
@@ -375,19 +380,29 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         }
         rootOf(from);
         rootOf(to);
-        // ③ 同じ自領域の中なら許可する
-        if (from.equals(to)) {
+        boolean fromTemp = from instanceof TempSpace;
+        boolean toTemp = to instanceof TempSpace;
+        // ③ 自分の一時領域どうしは、機能IDの束縛を問わず許可する（FR1.2, FR1.4）
+        if (fromTemp && toTemp) {
             return;
         }
-        // ④ 許可テーブルで判定する
-        if (!spaces.policy().allows(policyId(from), policyId(to), action, ownFunctionId())) {
+        // ④ 自分の一時領域を、判定用の機能IDに置き換える（FR1.1）
+        String current = ownFunctionId();
+        if ((fromTemp || toTemp) && current == null) {
             throw new SpaceAccessDeniedException(
-                    action + " の許可ルールがありません: " + policyId(from) + " -> " + policyId(to));
+                    "機能ID が束縛されていないため、一時領域と機能ID領域の間では転送できません: " + source + " -> " + target);
         }
-    }
-
-    private static String policyId(Space space) {
-        return space instanceof TempSpace ? SpaceDefinition.TEMP_ID : space.id();
+        String fromId = fromTemp ? current : from.id();
+        String toId = toTemp ? current : to.id();
+        // ⑤ 同じ領域の中、一時領域 ⇔ 自機能ID領域 は許可する（FR1.2）
+        if (fromId.equals(toId)) {
+            return;
+        }
+        // ⑥ 許可テーブルで判定する（FR1.3）
+        if (!spaces.policy().allows(fromId, toId, action, current)) {
+            throw new SpaceAccessDeniedException(
+                    action + " の許可ルールがありません: " + fromId + " -> " + toId + "（" + source + " -> " + target + "）");
+        }
     }
 
     /** 送信元を、リンク自体を指すパスに解決する。存在しない・リンクなら拒否する。 */

@@ -19,13 +19,15 @@ import java.util.Set;
  *   <li>基底ディレクトリ {@code app} が必須（FR6.2）。基底ディレクトリ名の重複は不可</li>
  *   <li>一時領域 {@code @temp} は 1 つまで、領域ID の重複は不可（FR6.4）</li>
  *   <li>未定義の基底ディレクトリを参照する領域、未定義の領域IDを参照する許可ルールは不可（FR6.4）</li>
+ *   <li>送信元または送信先に一時領域 {@code @temp} を書いた許可ルールは不可。一時領域は、許可判定では
+ *       現在の機能IDの領域として扱うため、{@code @temp} のルールは意味を持たない</li>
  *   <li>同じ基底ディレクトリの中で、ある領域のルートが別の領域のルートの配下（または同じ）になる定義は不可。
  *       領域どうしが重なると、一方の領域の操作で他方の領域に到達できてしまうため</li>
  * </ul>
  *
  * @param baseDirectories 基底ディレクトリ
  * @param spaces 領域の定義
- * @param transfers 明示の許可ルール
+ * @param transfers 明示の許可ルール（機能ID領域どうし）
  */
 public record FileSpacesConfig(
         List<BaseDirectory> baseDirectories,
@@ -79,6 +81,10 @@ public record FileSpacesConfig(
         }
 
         for (TransferRule rule : transfers) {
+            if (SpaceDefinition.TEMP_ID.equals(rule.from()) || SpaceDefinition.TEMP_ID.equals(rule.to())) {
+                throw new IllegalArgumentException("許可ルールに一時領域 " + SpaceDefinition.TEMP_ID
+                        + " は書けません（一時領域は現在の機能IDとして判定します）: " + rule.from() + " -> " + rule.to());
+            }
             if (!spaceIds.contains(rule.from())) {
                 throw new IllegalArgumentException("許可ルールが未定義の領域ID を参照しています: " + rule.from());
             }
