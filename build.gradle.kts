@@ -1,5 +1,9 @@
+import net.ltgt.gradle.errorprone.errorprone
+
 plugins {
-    java
+    `java-library`
+    `java-test-fixtures`
+    id("net.ltgt.errorprone") version "5.2.0"
 }
 
 group = "cherry.filespace"
@@ -15,13 +19,31 @@ repositories {
     mavenCentral()
 }
 
-// 本体（main）は JDK 以外のライブラリに依存しない（NFR4）。
+// 本体（main）は JDK 以外のライブラリに依存しない（NFR4）。ただし、null 注釈の JSpecify だけを例外とする。
+// JSpecify は注釈だけのライブラリで、利用者にも注釈を見せるため api で依存する。
+// ArchUnit は testFixtures（利用側に配るルール）でのみ使い、本体の実行時の依存には入れない。
+// Error Prone と NullAway はコンパイル時にだけ使う。
 // JUnit はテストでのみ使う。
 dependencies {
+    api("org.jspecify:jspecify:1.0.0")
+
+    errorprone("com.google.errorprone:error_prone_core:2.53.0")
+    errorprone("com.uber.nullaway:nullaway:0.14.4")
+
+    testFixturesApi("com.tngtech.archunit:archunit-junit5:1.5.1")
+
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+// NullAway の設定（Error Prone の引数の列）。ここだけで定義し、本体のコンパイルと、
+// NullAway の効き目を確かめるテスト（NullAwayProbeTest）の両方に同じ値を渡す。
+val nullAwayArgs = listOf(
+    "-Xep:NullAway:ERROR",
+    "-XepOpt:NullAway:OnlyNullMarked=true",
+    "-XepOpt:NullAway:JSpecifyMode=true",
+)
 
 tasks.test {
     useJUnitPlatform()
@@ -39,7 +61,21 @@ tasks.register<JavaExec>("benchmark") {
     args(layout.buildDirectory.dir("benchmark").get().asFile.absolutePath)
 }
 
+// Error Prone の標準チェックは、すべてのソースセットで有効にする。
+// -Xlint:all -Werror により、Error Prone の警告もビルドの失敗になる。
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+}
+
+// NullAway は本体（main）だけで有効にする。
+tasks.named<JavaCompile>("compileJava") {
+    options.errorprone.errorproneArgs.addAll(nullAwayArgs)
+}
+
+// testFixtures と test では、NullAway だけを無効にする（Error Prone のほかのチェックは残す）。
+listOf("compileTestFixturesJava", "compileTestJava").forEach { name ->
+    tasks.named<JavaCompile>(name) {
+        options.errorprone.errorproneArgs.add("-Xep:NullAway:OFF")
+    }
 }

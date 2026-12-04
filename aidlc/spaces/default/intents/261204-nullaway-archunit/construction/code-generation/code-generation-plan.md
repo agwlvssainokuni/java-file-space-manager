@@ -25,25 +25,25 @@
 
 ### Step 1: ビルドの構成を整え、Error Prone と NullAway が Java 25 で動くことを確かめる（FR1.1、FR2.1、FR2.2、FR3.1、FR4.1、NFR2、NFR3／BR1.1、BR2.1、BR2.2、BR2.5、BR3.1、BR3.3、BR4.1）
 
-- [ ] `build.gradle.kts` の `plugins` を次のとおりにする。
+- [x] `build.gradle.kts` の `plugins` を次のとおりにする。
   - `java` を `java-library` に替える。
   - `java-test-fixtures` と `net.ltgt.errorprone`（5.2.0）を加える。
-- [ ] 依存を加える。
+- [x] 依存を加える。
   - `api("org.jspecify:jspecify:1.0.0")`
   - `errorprone("com.google.errorprone:error_prone_core:2.53.0")`
   - `errorprone("com.uber.nullaway:nullaway:0.14.4")`
   - `testFixturesApi("com.tngtech.archunit:archunit-junit5:1.5.1")`
-- [ ] NullAway の設定を、Error Prone の引数の列として 1 か所で定義する（BR2.5）。中身は `-Xep:NullAway:ERROR`、`-XepOpt:NullAway:OnlyNullMarked=true`、`-XepOpt:NullAway:JSpecifyMode=true`。
-- [ ] コンパイルの設定を、ソースセットごとに分ける。
+- [x] NullAway の設定を、Error Prone の引数の列として 1 か所で定義する（BR2.5）。中身は `-Xep:NullAway:ERROR`、`-XepOpt:NullAway:OnlyNullMarked=true`、`-XepOpt:NullAway:JSpecifyMode=true`。
+- [x] コンパイルの設定を、ソースセットごとに分ける。
   - `compileJava`：上の列を Error Prone の引数に渡す。
   - `compileTestFixturesJava`、`compileTestJava`：NullAway だけを無効にする（`-Xep:NullAway:OFF`）。Error Prone のほかのチェックは残す（BR2.1、BR3.1）。
   - すべてのソースセットで、`-Xlint:all -Werror` を残す。
-- [ ] 依存の方針のコメント（「本体は JDK 以外に依存しない」）を、「JSpecify だけを例外とする」に書き換える。
-- [ ] `./gradlew compileJava` を動かし、Error Prone と NullAway が起動することを確かめる。
+- [x] 依存の方針のコメント（「本体は JDK 以外に依存しない」）を、「JSpecify だけを例外とする」に書き換える。
+- [x] `./gradlew compileJava` を動かし、Error Prone と NullAway が起動することを確かめる。
   - JDK の内部 API へのアクセスで失敗する場合は、`--add-exports` / `--add-opens` を渡す（通常の設定作業）。
   - それでも起動しない場合は、ここで作業を止めて本人に相談する（BR3.3）。
   - この時点では、NullAway の指摘で失敗してよい（Step 2 で直す）。
-- [ ] コミットする。
+- [x] コミットする。
 
 ### Step 2: 本体に null 注釈を付け、NullAway と Error Prone の指摘を直す（FR1.2、FR1.3、FR1.4、FR2.3、FR3.1、FR3.2／BR1.2、BR1.3、BR1.4、BR2.3、BR3.1、BR3.2）
 
@@ -167,3 +167,66 @@
 | FR5.1、FR5.2 | Step 7 |
 | NFR1、NFR2 | Step 3、Step 8 |
 | NFR3 | Step 1 |
+
+## Testing Contract
+
+```json
+{
+  "version": 1,
+  "methodology": "test-after",
+  "source": "org",
+  "ordering": "implement each applicable testable layer, then write and run that layer's tests.",
+  "scope": "refactor",
+  "test_strategy": "minimal",
+  "project_type": "brownfield",
+  "applicable_notes": [
+    {
+      "layer": "org",
+      "text": "We treat tests as a first-class deliverable in every Bolt. The specific\nmethodology (TDD, BDD, ATDD, or classic test-after) is affirmed at\npractices-discovery and recorded in `team.md` under this heading with explicit\n`Methodology` and `Ordering` fields; Code Generation resolves those fields\nindependently from coverage, tooling, and scope notes.\n\nWhen no posture has been affirmed, our default per scope is:\n- **Methodology**: test-after\n- **Ordering**: implement each applicable testable layer, then write and run\n  that layer's tests.\n- `mvp`, `enterprise`, `feature`, `infra` add an 80% line-coverage\n  floor and CI execution before merge.\n- `bugfix`, `security-patch` add a targeted regression for the specific\n  bug/vulnerability and require the existing suite to remain green.\n- `express` uses the Minimal strategy: requirement-driven unit tests (one per\n  requirement, with a happy-path floor per component); existing tests remain\n  green.\n- `poc`, `refactor`, `workshop`, `classic` add no extra new-test floor and require the\n  existing suite to remain green.\n\nThe active `Test Strategy` still applies in every scope and determines test\nvolume/types. Scope floors are additive; they never reduce or replace the\nselected strategy.\n\nBuild and Test verifies defined coverage floors and affirmed quality targets;\nthey may not be weakened to make a step pass.\n\nAffirm a stricter posture in `team.md` if the team commits to one."
+    }
+  ],
+  "obligations": {
+    "strategy": "minimal",
+    "strategy_volume": [
+      "One verifiable test per requirement at the narrowest effective level.",
+      "At least one happy-path unit test per component.",
+      "Unit tests are the default; a bugfix/security scope floor may require an integration or E2E regression when that is the narrowest level that reproduces the defect."
+    ],
+    "scope_floor": [
+      "Keep the existing test suite green.",
+      "This scope adds no extra new-test floor beyond the selected test strategy."
+    ],
+    "combination_rule": "Apply every selected-strategy obligation and every scope-floor obligation; neither replaces the other, and a targeted scope regression may add the narrowest necessary test type beyond the strategy default."
+  },
+  "plan_profile": {
+    "methodology": "test-after",
+    "runner_step": "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+    "runner_ready_before_first_test": true,
+    "testable_layers": [
+      "Data model / database behavior",
+      "Repository / data access",
+      "Business logic",
+      "API / endpoint",
+      "Frontend behavior"
+    ],
+    "steps": [
+      "Project structure and production configuration skeleton.",
+      "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+      "Data model / database behavior - implement.",
+      "Data model / database behavior - write and run its tests after implementation.",
+      "Repository / data access - implement.",
+      "Repository / data access - write and run its tests after implementation.",
+      "Business logic - implement.",
+      "Business logic - write and run its tests after implementation.",
+      "API / endpoint - implement.",
+      "API / endpoint - write and run its tests after implementation.",
+      "Frontend behavior - implement.",
+      "Frontend behavior - write and run its tests after implementation.",
+      "Environment/build configuration.",
+      "Documentation and traceability."
+    ]
+  },
+  "input_sha256": "sha256:0d8b164a5bff2fb518cf2ac27a960cbd6832c6fafd6d7d614ae84333bd43b828",
+  "contract_sha256": "sha256:0dee2cfbc94226c7ee8301c26c6f7af074674b22285ec8dbda397dbb28e59908"
+}
+```

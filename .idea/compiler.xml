@@ -4,6 +4,10 @@
     <bytecodeTargetLevel target="25" />
   </component>
   <component name="JavacSettings">
-    <option name="ADDITIONAL_OPTIONS_STRING" value="-Xlint:all -Werror" />
+    <option name="ADDITIONAL_OPTIONS_STRING" value="-Xlint:all -Werror &quot;-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="java-file-space-manager.test" options="-Xlint:all -Werror &quot;-Xplugin:ErrorProne -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+      <module name="java-file-space-manager.testFixtures" options="-Xlint:all -Werror &quot;-Xplugin:ErrorProne -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+    </option>
   </component>
 </project>
