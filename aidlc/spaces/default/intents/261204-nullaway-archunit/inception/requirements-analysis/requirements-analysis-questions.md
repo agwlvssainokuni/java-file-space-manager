@@ -16,7 +16,7 @@ C. 利用側のアプリに配るルールだけを提供し、このリポジ�
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q2. [アーキテクト] 禁止するファイル API の範囲
 
@@ -35,7 +35,7 @@ C. A に加えて、`Path` 型を引数・フィールドに持つことも禁�
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] JSpecify の依存の種類
 
@@ -46,7 +46,7 @@ B. `compileOnly` で依存する。本体の実行時の依存はゼロのまま
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [開発者] NullAway を掛ける範囲
 
@@ -57,7 +57,7 @@ B. 本体とテストの両方に掛ける
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [開発者] Error Prone の、NullAway 以外の標準チェック
 
@@ -68,4 +68,24 @@ B. 標準チェックはすべて無効にし、NullAway だけを有効にす�
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- ArchUnit ルール（Q1）：利用側のアプリに配る、再利用できるルールを作る。内容は「`cherry.filespace` 以外のクラスはファイル API を直接使ってはならない」。配り方は Gradle の `testFixtures` で、本体（main）は ArchUnit に依存しない。このリポジトリでも同じルールを自分に適用する。
+- 禁止する範囲（Q2）：次を禁止する。`Path` 型を持つことと、`Path.of` などの文字列操作は許可する。
+  - `java.nio.file.Files`
+  - `java.io.File` とそのストリーム（`FileInputStream` / `FileOutputStream` / `FileReader` / `FileWriter` / `RandomAccessFile`）
+  - `FileChannel` / `AsynchronousFileChannel`
+  - `Path#toFile`、`Path#toRealPath`
+  - `FileSystems` / `FileSystemProvider`
+- JSpecify（Q3）：`api` で依存する。本体は JDK 以外に依存しないという方針に、JSpecify だけを例外として加える。
+- NullAway の範囲（Q4）：本体（main）だけに掛け、テストには掛けない。
+- Error Prone（Q5）：NullAway 以外の標準チェックも有効のままにし、出た指摘はこの作業で直す。指摘が多すぎる場合は、個別に無効にしてその理由を記録する。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
