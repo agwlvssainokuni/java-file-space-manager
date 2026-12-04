@@ -2283,3 +2283,249 @@
 **Summary Authorization Id**: f687a1c925ac4bc7bcfd9e2992bf20c06383c25dbb4c8e66f95fd3f264d0e5c7
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: a11d00fe
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: a11d00fe
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:07Z
+**Event**: SENSOR_FIRED
+**Fire id**: cbb16cdf
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:07Z
+**Event**: SENSOR_PASSED
+**Fire id**: cbb16cdf
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/rules.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: 165b694a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: 165b694a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/functional-spec.md
+**Duration ms**: 97
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: da582f37
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: da582f37
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: b78523e5
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: b78523e5
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/entities.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_FIRED
+**Fire id**: a79d7c45
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: SENSOR_PASSED
+**Fire id**: a79d7c45
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/functional-design/traceability.json
+**Duration ms**: 82
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-04T23:47:08Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:c5126626990371fbc06ed64793954e5747bf7d3f4f0d10c5fc8e1004e47bdfb5
+**Request Id**: review:cc3b4b87e28fb5801805553bd5a1b8e6
+**Review File**: .aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-04T23:47:22Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:47:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/.aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > 856e104152f46d19 > 1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-04T23:47:51Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a0f9b42daec8d1746
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md=779f1e39847db1f09417b282ae834583ee7c2da2aaf733e0d503c8a2ec7e3778
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-04T23:47:52Z
+**Event**: HOST_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-04T23:47:56Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --iteration 1 --verdict READY --project-dir <project-dir>
+**Error**: Refusing REVIEW_COMPLETED for "functional-design": the findings report could not be read: the findings report could not be read: Prior findings row 5 has 5 cells for 4 columns; escape | inside a cell as \| (also inside a code span). Write the whole review again with the required Prior findings and New findings tables. Write the whole review again with the required Prior findings and New findings tables. Rerun this review request with --retry-pending and dispatch the reviewer once more.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-04T23:48:00Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Retry**: pending-request
+**Artifact Fingerprint**: sha256:c5126626990371fbc06ed64793954e5747bf7d3f4f0d10c5fc8e1004e47bdfb5
+**Request Id**: review:cc3b4b87e28fb5801805553bd5a1b8e6
+**Review File**: .aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-04T23:48:13Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-04T23:48:31Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261204-nullaway-archunit/.aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > 856e104152f46d19 > 1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-04T23:48:37Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: a15025db88b4debf6
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.cc3b4b87e28fb5801805553bd5a1b8e6.review.md=d81e6f6bfdbd3cf711a678ddf9941ea379db202188911ca8e5bc0c2c27cc7f2c
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-04T23:48:39Z
+**Event**: HOST_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-04T23:48:43Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:c5126626990371fbc06ed64793954e5747bf7d3f4f0d10c5fc8e1004e47bdfb5
+**Artifact Fingerprint**: sha256:c5126626990371fbc06ed64793954e5747bf7d3f4f0d10c5fc8e1004e47bdfb5
+**Request Id**: review:cc3b4b87e28fb5801805553bd5a1b8e6
+**Review Record**: .aidlc-engine/reviews/functional-design/stage/856e104152f46d19/1.json
+**Review Record Digest**: sha256:14eeeb40a64d33d01e788a66a2fd07c6693b986512b5b42e20346736e47426a2
+
+---
