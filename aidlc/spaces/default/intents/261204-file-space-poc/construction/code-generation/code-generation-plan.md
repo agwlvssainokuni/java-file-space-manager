@@ -96,7 +96,7 @@
     - 権限：他の機能ID領域への書き込み・削除、第3領域間の転送、他インスタンスの一時領域。
     - 領域ルート：直下 ID の領域ルートの削除・move。
     - R-07 の方針：領域内に置かれた「領域外を指すリンク」を `delete` すると、リンクだけが消えてリンク先は残る。
-- [ ] **Step 10：Web / バッチ検証を実装する**（FR9）
+- [x] **Step 10：Web / バッチ検証を実装する**（FR9）
   - テストソースに `WebPropagationTest` を置く。
     - JDK 標準の `com.sun.net.httpserver.HttpServer` を、`Executors.newVirtualThreadPerTaskExecutor()` で動かす。
     - リクエストのパスから機能IDを取り出して `ScopedValue.where(...).call(...)` で束縛し、基盤でファイルを書いて、自分の機能IDを返す。
