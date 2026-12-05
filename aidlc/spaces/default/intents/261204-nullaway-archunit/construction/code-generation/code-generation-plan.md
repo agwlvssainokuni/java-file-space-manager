@@ -132,19 +132,19 @@
 
 ### Step 7: 文書を書く（FR5.1、FR5.2／BR5.1、BR5.2）
 
-- [ ] `README.md` に、次の 2 節を加える。
+- [x] `README.md` に、次の 2 節を加える。
   - null 注釈：公開 API は `@NullMarked`。`null` を取りうる箇所は `@Nullable`。
   - ArchUnit ルールの使い方：
     - `includeBuild` またはプロジェクト依存で、`testImplementation(testFixtures(...))` を加える例
     - `ImportOption.DoNotIncludeTests` を使うテストの例（WF5 の例）
     - 成果物の公開は別の作業であること
-- [ ] `docs/design-notes.md` に、次を加える。
+- [x] `docs/design-notes.md` に、次を加える。
   - 本体の依存の方針の変更（JSpecify だけを例外とする）
   - 無効にした Error Prone のチェックと理由（あれば。なければ「なし」と書く）
   - ArchUnit のルールの考え方と、禁止範囲の理由
   - 網羅を目指さないこと、対象外の経路の例、検出の限界（ローカル変数の型、リフレクション）
   - NullAway の効き目の確認の仕組み
-- [ ] コミットする。
+- [x] コミットする。
 
 ### Step 8: 全体のビルドと依存を確かめる（NFR1、NFR2）
 

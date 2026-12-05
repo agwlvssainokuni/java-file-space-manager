@@ -121,6 +121,76 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 - `.filespace-tmp-` は基盤が copy の作業中に使う予約接頭辞です。この名前のものは `listFiles` に現れず、配下にこの名前を含むディレクトリは copy / move できません。プロセスが copy の途中で異常終了すると、この名前のものが送信先のディレクトリに残ることがあります。
 - 領域外を指すシンボリックリンクをたどる操作は拒否されます。`delete` の対象がリンクなら、リンク自体だけを消します。
 
+## null 注釈（JSpecify）
+
+公開 API（`cherry.filespace` と `cherry.filespace.config`）は、パッケージ単位で `@NullMarked`（`org.jspecify.annotations.NullMarked`）です。注釈のない引数・戻り値・フィールドは `null` を取りません。`null` を取りうる箇所には `@Nullable`（`org.jspecify.annotations.Nullable`）を付けています。たとえば `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId` は `@Nullable` です。
+
+- 本体は、NullAway（Error Prone のプラグイン）でコンパイル時に null の扱いを検査しています。
+- NullAway を使わない利用者のために、引数の `null` を実行時に拒否する検査（`NullPointerException`、`IllegalArgumentException`、`InvalidSpacePathException` など）も、これまでどおり残しています。
+- JSpecify は `api` 依存なので、利用側のコンパイルクラスパスにも載ります。利用側で NullAway などを使えば、この注釈がそのまま効きます。
+
+## ファイル操作を基盤に限る ArchUnit ルール（利用側のアプリでの使い方）
+
+利用側のアプリが基盤を迂回してファイルを直接操作していないかを、ArchUnit のルールで検査できます。ルールは `testFixtures` で配っています。
+
+- ルール：`cherry.filespace.archunit.FileSpaceArchRules.NO_DIRECT_FILE_ACCESS`
+- 内容：基盤のパッケージ（`cherry.filespace`、`cherry.filespace.config`）の外のクラスは、次のファイル API に依存してはならない。
+  - `java.nio.file.Files`、`java.nio.file.FileSystems`、`java.nio.file.spi.FileSystemProvider`
+  - `java.io.File`、`FileInputStream`、`FileOutputStream`、`FileReader`、`FileWriter`、`RandomAccessFile`
+  - `java.nio.channels.FileChannel`、`AsynchronousFileChannel`
+  - `Path#toFile`、`Path#toRealPath` の呼び出し
+- `Path` 型を引数・フィールド・戻り値に持つことと、`Path.of`、`Path#resolve` などファイルシステムに触れない `Path` の操作は許可します。
+- 違反したときのメッセージには、ルールの説明文、違反したクラスの名前、使った API の名前が出ます。
+
+### 取り込み方
+
+Gradle の複合ビルド（`includeBuild`）で取り込む例です。
+
+```kotlin
+// settings.gradle.kts（利用側）
+includeBuild("../java-file-space-manager")
+```
+
+```kotlin
+// build.gradle.kts（利用側）
+dependencies {
+    implementation("cherry.filespace:java-file-space-manager:0.0.0")
+    // ArchUnit（archunit-junit5）も一緒に入る
+    testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.0.0"))
+}
+```
+
+同じビルドの中のサブプロジェクトとして置く場合は、プロジェクト依存で取り込みます。
+
+```kotlin
+dependencies {
+    implementation(project(":java-file-space-manager"))
+    testImplementation(testFixtures(project(":java-file-space-manager")))
+}
+```
+
+### テストの例
+
+自分のクラスを取り込み、ルールを当てます。`ImportOption.DoNotIncludeTests` で自分のテストのクラスを除外してください。テストでは `Files` を使うことが多く、除外しないとテストのクラスが違反になります。
+
+```java
+import cherry.filespace.archunit.FileSpaceArchRules;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "com.example.app",
+                importOptions = ImportOption.DoNotIncludeTests.class)
+class FileAccessArchTest {
+    @ArchTest
+    static final ArchRule noDirectFileAccess = FileSpaceArchRules.NO_DIRECT_FILE_ACCESS;
+}
+```
+
+- ルールは網羅を目指していません。対象外の経路（`java.util.zip.ZipFile`、`Scanner(File)` など）と、検出の限界は [docs/design-notes.md](docs/design-notes.md) の 12 章にまとめています。
+- 成果物をパッケージリポジトリ（Maven Central など）へ公開することは、別の作業です。今は上の `includeBuild` かプロジェクト依存で取り込んでください。
+
 ## ビルド・テスト・計測
 
 必要なもの：Java 25（Gradle のツールチェーンで指定しています）。Gradle は Wrapper を使うので、別に入れる必要はありません。
@@ -139,7 +209,8 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 ./gradlew benchmark
 ```
 
-- 本体（`src/main`）は JDK 以外のライブラリに依存しません。テストだけ JUnit 5 を使います。
-- コンパイルは `-Xlint:all -Werror` で行います（警告があるとビルドが失敗します）。
+- 本体（`src/main`）は JDK 以外のライブラリに依存しません。ただし、null 注釈の JSpecify だけを例外とします。ArchUnit は `testFixtures` だけで使い、テストは JUnit 5 を使います。
+- コンパイルは `-Xlint:all -Werror` で行います（警告があるとビルドが失敗します）。Error Prone の標準チェックは、本体・`testFixtures`・テストのすべてで動きます。NullAway は本体だけで動きます。
+- `NullAwayProbeTest` は、本体と同じ NullAway の設定で小さなソースをコンパイルし、NullAway が効いていることを確かめます。`./gradlew test` から動かしてください（必要なシステムプロパティと JVM 引数は `build.gradle.kts` が渡します）。
 - テストは `@TempDir` の一時ディレクトリと実際のシンボリックリンクを使います。権限で失敗を模擬するテストは、POSIX のファイルシステムで、root 以外のユーザーで実行したときだけ動きます（それ以外では自動的にスキップされます）。
 - プロジェクトのバージョンは `0.0.0` です。

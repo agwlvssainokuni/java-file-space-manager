@@ -270,3 +270,93 @@ copy の途中でプロセスが異常終了すると、送信先のディレク
 ## 11. パッケージ名（PoC 後の変更）
 
 パッケージを、PoC で仮に使っていた名前から `cherry.filespace`（設定は `cherry.filespace.config`）に変えた。Gradle の `group` も `cherry.filespace` にした。振る舞いは変えていない。
+
+## 12. null 注釈・NullAway・ArchUnit ルール（PoC 後の変更）
+
+外から見た振る舞いは変えていない（refactor）。公開 API のシグネチャも、注釈を足しただけで変えていない。
+
+### 12.1 本体の依存の方針
+
+**結論**：本体（main）は JDK 以外のライブラリに依存しない、という方針（NFR4）に、JSpecify（`org.jspecify:jspecify`）だけを例外として加えた。JSpecify は `api` 依存にし、そのために Gradle のプラグインを `java` から `java-library` に替えた。
+
+- `./gradlew dependencies --configuration runtimeClasspath` の結果は JSpecify だけである。
+- ArchUnit は `testFixtures` の `api` 依存、Error Prone と NullAway はコンパイル時だけの依存（`errorprone` の構成）であり、本体の実行時の依存には入らない。
+
+**理由**：JSpecify は注釈だけの小さなライブラリで、実行時の振る舞いを持たない。null の契約を型に書くと、利用者がそれを読めるうえ、利用側で NullAway などを使えば注釈がそのまま効く。注釈を利用者にも見せるため、`implementation` ではなく `api` にした。
+
+### 12.2 null 注釈と NullAway
+
+- `cherry.filespace` と `cherry.filespace.config` の `package-info.java` に `@NullMarked` を付けた。注釈のない型は非 null として扱う。
+- `@Nullable` を付けたのは次の箇所である。
+  - `DefaultFileSpaceManager#ownFunctionId` の戻り値
+  - `FileSpaces` のフィールド `tempRoot`、コンストラクタの引数、`initialize` の中のローカル変数（`@temp` を定義しないと null）。取り出すメソッド `tempRoot()` は、もともと `Optional` を返すので注釈は要らない。
+  - `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId`
+  - `deleteTree` の `SimpleFileVisitor#postVisitDirectory` の引数 `exc`
+- null にならないのに NullAway が指摘した箇所は、抑止（`@SuppressWarnings("NullAway")` など）を使わず、コードで非 null を示した。
+  - `FileSpaces#initialize` の `baseReals.get(...)`：`FileSpacesConfig` が、領域の参照する基底ディレクトリが定義済みであることを構築時に確かめているので、null にならない。`Objects.requireNonNull` で受ける。
+  - `SpaceIoException#getCause`：コンストラクタで null でない原因を渡しており、`Throwable` の原因は後から変えられないので、null にならない。`Objects.requireNonNull` で受ける。
+  - `DefaultFileSpaceManager#checkTransfer`：一時領域が絡むときだけ現在の機能IDを使う、という分岐を、`if` の中で null を確かめる形に書き換えた。判定の順序（9.1）と例外は変えていない。
+- 引数の null を実行時に拒否する既存の検査は残した。NullAway を使わない利用者への防御のためである。
+- NullAway は本体のコンパイルだけで有効にした（重大度 ERROR、`OnlyNullMarked`、JSpecify モード）。テストと `testFixtures` では、null を渡して拒否を確かめるテストがあるため無効にした。
+
+### 12.3 Error Prone の標準チェック
+
+Error Prone（NullAway 以外の標準チェック）は、本体・`testFixtures`・テストのすべてのコンパイルで有効にした。`-Xlint:all -Werror` は残しているので、Error Prone の警告もビルドの失敗になる。
+
+- **無効にしたチェック**：なし。
+- 既存のコードで出た指摘は、テストの `StringSplitter` の 1 件だけだった（`WebPropagationTest` のテスト用の HTTP ハンドラが、URL のパスを `String#split("/")` で分けていた）。Error Prone の推奨どおり `split("/", -1)` に直した。テストが送るパスはどれも `/fn/<機能ID>/<リクエストID>` の形なので、結果は変わらない。
+- Java 25 では、Error Prone の Gradle プラグインが、コンパイラの JVM に `--add-exports` / `--add-opens`（`jdk.compiler/com.sun.tools.javac.*`）を自動で渡す。追加の設定なしで動いた。
+
+### 12.4 NullAway の効き目の確認
+
+**仕組み**：`NullAwayProbeTest`（`./gradlew test` で毎回動く）が、NullAway が実際に効いていることを確かめる。
+
+- NullAway の設定（Error Prone の引数の列 `nullAwayArgs`）は `build.gradle.kts` の 1 か所で定義し、本体のコンパイルと、このテストの両方に同じ値を渡す。テストには、空白区切りの 1 つの文字列にしてシステムプロパティ `filespace.nullaway.args` で渡す。本体とテストで設定がずれ、本体で NullAway が無効なのにテストだけが成功する、ということが起きないようにするためである。
+- ほかに、Error Prone と NullAway のクラスパス（`errorprone` の構成を引き継ぐ専用の構成 `nullawayProbe` から作る）を `filespace.errorprone.path` で、JSpecify のクラスパス（本体のコンパイルのクラスパス）を `filespace.probe.classpath` で渡す。テストの JVM には、JDK のコンパイラの内部パッケージを開く `--add-exports` / `--add-opens` を渡す。
+- テストは、JDK のコンパイラ（`ToolProvider.getSystemJavaCompiler()`）で、テストのリソースに置いた 2 つのソースをコンパイルする。どちらも `@NullMarked` のパッケージの同じ構成のクラスで、違いは `Probe#value()` が `"ok"` を返すか `null` を返すかだけである。
+  - 比較用（`nullaway-probe/clean`）はエラーなくコンパイルできること。できなければ、確認の仕組みが壊れているとして失敗させる。
+  - 違反用（`nullaway-probe/violation`）は、`[NullAway]` の印のあるエラーだけで失敗すること。
+  - システムプロパティがない、またはコンパイラを取得できない場合も、飛ばさずに失敗させる。
+- 違反用のソースはテストのリソースに置き、テストのソースとしてはコンパイルしない。そのため、ビルドは壊れない。
+- **確認した結果**：`nullAwayArgs` の `-Xep:NullAway:ERROR` を一時的に `-Xep:NullAway:OFF` に替えると、このテストは「違反用のソースがコンパイルできてしまいました（NullAway が効いていません）」で失敗した。元に戻すと合格した。
+
+要件（FR2.4）は「Gradle のタスク」としていたが、機能設計で本人が選んだとおり、JUnit のテストで満たした。`./gradlew check` で毎回動く点は同じである。
+
+### 12.5 ファイル操作を基盤に限る ArchUnit ルール
+
+**考え方**：この基盤の目的は、アプリに生のパスを扱わせず、領域を通してだけファイルを操作させることである。利用側のアプリが基盤を迂回してファイルを直接操作すると、トラバーサル対策が意味を失う。そこで、迂回を機械的に検出するルール `FileSpaceArchRules.NO_DIRECT_FILE_ACCESS` を `testFixtures` で配る（使い方は README）。
+
+- **対象**：パッケージが `cherry.filespace`・`cherry.filespace.config` のどちらとも完全に一致しないクラス。サブパッケージ（`cherry.filespace.archunit` など）や利用側のパッケージは対象に入る。
+- **禁止**：`java.nio.file.Files`、`java.io.File`・`FileInputStream`・`FileOutputStream`・`FileReader`・`FileWriter`・`RandomAccessFile`、`java.nio.channels.FileChannel`・`AsynchronousFileChannel`、`java.nio.file.FileSystems`、`java.nio.file.spi.FileSystemProvider` への依存（呼び出し、生成、フィールドの参照、引数・戻り値・フィールドの型、継承）と、`Path#toFile`・`Path#toRealPath` の呼び出し。
+- **許可**：`Path` 型を引数・フィールド・戻り値に持つこと、`Path.of`・`Path#resolve` などファイルシステムに触れない `Path` の操作。
+- 検査対象が 0 件でも失敗しない（`allowEmptyShould(true)`）。このリポジトリの本体は、すべて許可するパッケージにあるためである。
+- ルールのクラス自身もファイル API を使わない。禁止する型は、クラスリテラルではなく完全修飾名で指定している。クラスリテラルも ArchUnit では依存として数えるためである。
+
+**禁止範囲をこのようにした理由**：
+
+- `Files`、`java.io` のファイル系、ファイルのチャネルは、ファイルを読み書きする主な入口である。基盤を通さずにこれらを使えば、領域の境界検証を経ずにファイルに触れられる。
+- `java.io.File` は、引数の型として持つだけでも禁止した。`File` を受け渡す設計そのものが、基盤を迂回する入口になるためである。
+- `Path#toFile` と `Path#toRealPath` は、`Path` から `java.io` の世界に出る、または実際のファイルシステムに問い合わせる操作である。
+- `FileSystems` と `FileSystemProvider` は、`Files` を使わずにファイルシステムに触れる別の入口である。
+- 一方、`Path` そのものは、基盤の外で値として持ち回ることが多い（設定の基底ディレクトリなど）。`Path.of` や `Path#resolve` はファイルシステムに触れないので許可した。
+
+**網羅を目指さないこと**：ルールは、よく使われる入口を塞ぐためのものであり、ファイルに届くすべての経路を網羅するものではない。たとえば次の経路は対象外である。
+
+- `java.util.zip.ZipFile`、`java.util.jar.JarFile`
+- `Scanner(File)` / `Scanner(Path)`
+- `Class#getResourceAsStream`、`ClassLoader#getResource`
+- `Path#getFileSystem`（そこから得た `FileSystem` の操作）
+- `ProcessBuilder`（外部のコマンドでのファイル操作）
+
+**検出の限界**：
+
+- **ローカル変数の型**：ローカル変数の宣言の型は、コンパイル後のクラスファイルに残らない（デバッグ情報を除く）ため、ArchUnit では検出できない。ただし、ローカル変数の値は、禁止 API の呼び出し・生成、または禁止型を返すメソッドから得るので、そちらの依存として検出される。
+- **リフレクション**：リフレクションでの呼び出しは検出できない。
+
+**このリポジトリでの確認**（`FileSpaceArchRulesTest`、12 件）：
+
+- 検出の確認：違反用のサンプル 8 つ（`src/test/java/cherry/filespace/archunit/samples/`）を 1 つずつ取り込み、違反が報告され、その詳細にサンプルのクラス名と使った API の名前が出ることを確かめる。違反しないサンプル（`Path.of` と `Path#resolve` だけを使う）では違反が出ないことも確かめる。
+- メッセージ：`Files` を使うサンプルの違反メッセージに、説明文、サンプルのクラス名、`java.nio.file.Files` が含まれることを確かめる。
+- 回帰の見張り：本体のクラスだけを取り込み、違反 0 件で合格することを確かめる。現時点では検査対象が 0 件で、基盤の外のパッケージが本体に加わったときの見張りである。
+- ルールのクラス自身：`testFixtures` のクラスだけを取り込み、違反 0 件であることを確かめる。
+- main・`testFixtures`・テストは同じパッケージ名を共有するので、パッケージ名では取り込まない。クラスの場所（`FileSpaceManager` や `FileSpaceArchRules` のクラスがある出力ディレクトリまたは JAR）か、クラスそのものを指定して取り込む。Gradle のテストでは、main と `testFixtures` は JAR としてクラスパスに載るので、両方の形を扱う。
