@@ -26,7 +26,7 @@ plugins {
 }
 
 group = "cherry.filespace"
-version = "0.0.2"
+version = "0.0.3"
 
 // 配布物には、本体と testFixtures の jar に加えて、ソースと Javadoc の jar も含める（IDE で参照するため）。
 java {
