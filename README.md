@@ -113,6 +113,26 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 });
 ```
 
+### 全部読む・全部書く・拡張子の取り出し
+
+小さなファイルなら、ストリームを開かずに 1 行で読み書きできます。権限と検査は `newInputStream` / `newOutputStream` と同じです。
+
+```java
+FunctionSpace own = manager.currentSpace();
+SpacePath report = own.path("out/report.csv");
+
+manager.write(report, bytes, false);           // 一時名に書き終えてから report.csv に確定する（既にあれば SpaceIoException）
+manager.write(report, newBytes, true);         // 一時名に書き終えてから、既存の report.csv を一度の操作で置き換える
+byte[] content = manager.readAllBytes(report); // 内容をすべて読む
+
+String extension = report.extension();         // "csv"（ドットを含まない。拡張子がなければ空文字）
+String baseName = report.baseName();           // "report"
+```
+
+- `readAllBytes` で読めるのは `Integer.MAX_VALUE - 8` バイトまでです。超えるファイルは読まずに `SpaceIoException` になります。大きなファイルは `newInputStream` で読んでください。
+- `write` は、copy と同じく `.filespace-tmp-` で始まる一時名に書いてから付け替えるので、書きかけの内容が最終名で見えることはありません。`overwrite=true` の置き換えではファイルの実体が新しくなり、既存のファイルの権限・所有者・ほかのハードリンクは引き継ぎません。
+- 拡張子は最後のドットより後ろです。`archive.tar.gz` は `gz`、`.hidden` と `a.` は拡張子なし（`baseName()` は名前そのもの）です。大文字小文字は変えません。
+
 ### 注意
 
 - `FileSpaceManager` はスレッドセーフではありません。1 つの処理（1 スレッド）の中で使い、必ず閉じてください。
