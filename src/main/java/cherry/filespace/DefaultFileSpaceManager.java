@@ -51,6 +51,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>copy（と move の別ファイルシステム用フォールバック）は、送信先と同じディレクトリに予約接頭辞
  * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える（FR2.1〜FR2.5）。
+ * {@link #write} も同じ一時名に書き終えてから、最終名に付け替える（bytes-extension-api FR4.3）。
  */
 final class DefaultFileSpaceManager implements FileSpaceManager {
 
@@ -263,6 +264,34 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
                 Files.createDirectories(parent);
             }
             return Files.newOutputStream(real, options);
+        } catch (IOException e) {
+            throw new SpaceIoException("ファイルに書き込めません: " + file, e);
+        }
+    }
+
+    @Override
+    public void write(SpacePath file, byte[] data, boolean overwrite) {
+        // 計画で決めたこと 3（R-03）：data の検査を権限の検査より先に行う
+        Objects.requireNonNull(data, "data");
+        Path root = requireDirect(file);
+        Path real = PathGuard.resolveFollowing(root, file.relativePath());
+        // newOutputStream と同じく、既にある対象が通常のファイルでなければ書き込まない
+        if (Files.exists(real, NOFOLLOW) && !Files.isRegularFile(real, NOFOLLOW)) {
+            throw new SpaceAccessDeniedException("通常のファイルではないため書き込めません: " + file);
+        }
+        Path parent = real.getParent();
+        if (parent == null || !real.startsWith(root) || real.equals(root)) {
+            throw new SpaceAccessDeniedException("領域ルートには書き込めません: " + file);
+        }
+        try {
+            Files.createDirectories(parent);
+        } catch (IOException e) {
+            throw new SpaceIoException("ファイルに書き込めません: " + file, e);
+        }
+        try {
+            writeAtomically(real, data, overwrite);
+        } catch (FileAlreadyExistsException e) {
+            throw new SpaceIoException("既にファイルがあります: " + file, e);
         } catch (IOException e) {
             throw new SpaceIoException("ファイルに書き込めません: " + file, e);
         }
@@ -572,6 +601,43 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
                 if (Files.exists(temp, NOFOLLOW)) {
                     deleteTree(temp);
                 }
+            } catch (IOException cleanupFailure) {
+                e.addSuppressed(cleanupFailure);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * data を、dst と同じディレクトリの一時名 {@code .filespace-tmp-<UUID>} に書き、書き終えてから dst に確定する
+     * （{@link #write} の本体。bytes-extension-api FR4.3〜FR4.6）。書いている間、dst には何も現れない。
+     *
+     * <p>確定は、overwrite が false なら {@link #installFile}（copy と同じ「無ければ作る」付け替え）、true なら
+     * {@link AtomicMover} による置き換えで行う。標準の実装（{@code Files.move} に {@code ATOMIC_MOVE}）は、POSIX でも
+     * Windows でも既存のファイルを置き換える。アトミックに移動できない（{@link AtomicMoveNotSupportedException}）場合も
+     * そのまま失敗し、アトミックでない書き方には切り替えない（計画で決めたこと 1）。{@code fsync} はしない。
+     *
+     * <p>失敗した場合は一時名のファイルを削除してから例外を投げる。dst にあるものには触れない。後始末の失敗は
+     * suppressed に加える（{@link #copyAtomically} と同じ形）。
+     *
+     * @param dst 書き込み先の最終名（親ディレクトリは作成済み）
+     * @param data 書き込む内容
+     * @param overwrite true なら dst を置き換える
+     * @throws IOException 書き込みまたは確定に失敗した場合（overwrite が false で dst が既にある場合は
+     *     {@link FileAlreadyExistsException}）
+     */
+    private void writeAtomically(Path dst, byte[] data, boolean overwrite) throws IOException {
+        Path temp = dst.resolveSibling(SpacePathSupport.RESERVED_PREFIX + UUID.randomUUID());
+        try {
+            Files.write(temp, data, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, NOFOLLOW);
+            if (overwrite) {
+                mover.move(temp, dst);
+            } else {
+                installFile(temp, dst);
+            }
+        } catch (IOException | RuntimeException e) {
+            try {
+                Files.deleteIfExists(temp);
             } catch (IOException cleanupFailure) {
                 e.addSuppressed(cleanupFailure);
             }

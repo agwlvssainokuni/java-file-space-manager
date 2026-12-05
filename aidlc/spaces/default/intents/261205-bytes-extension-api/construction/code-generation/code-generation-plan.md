@@ -64,13 +64,13 @@
 
 ### Step 5: `write` を足す（FR4）
 
-- [ ] `FileSpaceManager` に、抽象メソッド `void write(SpacePath file, byte[] data, boolean overwrite)` を足す。日本語の Javadoc に、次のことを書く（FR4.1、FR5.1）。
+- [x] `FileSpaceManager` に、抽象メソッド `void write(SpacePath file, byte[] data, boolean overwrite)` を足す。日本語の Javadoc に、次のことを書く（FR4.1、FR5.1）。
   - 権限
   - アトミックな確定
   - 上書きの扱い（実体が変わり、権限などを引き継がないこと）
   - 同時書き込み（最後に確定したものが残ること）
   - 例外
-- [ ] `DefaultFileSpaceManager` に実装する。
+- [x] `DefaultFileSpaceManager` に実装する。
   1. `Objects.requireNonNull(data)` を最初に行う（計画で決めること 3）。
   2. `newOutputStream` と同じ検査を行う。閉じていないか、自領域か、実パスで領域内か、既存の対象が通常のファイルか（違えば `SpaceAccessDeniedException`）。
   3. 親ディレクトリを作る。
@@ -80,8 +80,8 @@
      - `overwrite=true`：`AtomicMover` で、一時名を最終名へ移動して置き換える。標準の実装（`Files.move` に `ATOMIC_MOVE`）は、POSIX でも Windows でも既存のファイルを置き換える。失敗したら `SpaceIoException`（計画で決めること 1）。
   6. 失敗したら一時名を消す。消すのに失敗した例外は、元の例外に付け足す（FR4.5。コピーの後始末と同じ形）。
   7. `fsync` はしない（FR4.6）。
-- [ ] `./gradlew compileJava --offline` が警告なしで通ることを確かめる。
-- [ ] コミットする。
+- [x] `./gradlew compileJava --offline` が警告なしで通ることを確かめる。
+- [x] コミットする。
 
 ### Step 6: 全部読む・全部書くのテストを書いて動かす（FR3、FR4）
 

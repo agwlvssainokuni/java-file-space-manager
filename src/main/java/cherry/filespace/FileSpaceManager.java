@@ -113,6 +113,37 @@ public interface FileSpaceManager extends AutoCloseable {
     OutputStream newOutputStream(SpacePath file, boolean overwrite);
 
     /**
+     * 領域内ファイルに、バイト列をすべて書き込む（自機能ID領域 / 自一時領域のみ）。親ディレクトリがなければ作る。
+     *
+     * <p>権限と検査は {@link #newOutputStream(SpacePath, boolean)} と同じ。ただし、{@code data} が null かどうかを
+     * 権限の検査より先に確かめる。長さ 0 の配列を書くと空のファイルになる。
+     *
+     * <p>書き込みはアトミックに確定する。対象と同じディレクトリに予約接頭辞 {@code .filespace-tmp-} で始まる一時名で
+     * 書き終えてから、対象の名前に付け替える。読む側は、対象の名前で書きかけの内容を見ない。失敗した場合は一時名の
+     * ファイルを削除する。ディスクへの書き出し（{@code fsync}）は保証しない。
+     *
+     * <ul>
+     *   <li>{@code overwrite} が false：{@link #copy} と同じ付け替えで確定する。対象が既にあれば失敗し、既存の内容は
+     *       変えない。
+     *   <li>{@code overwrite} が true：対象を一度の操作（アトミックな移動）で置き換える。対象がなければ作る。
+     *       アトミックに置き換えられない場合は失敗し、既存の内容は変えない（アトミックでない書き方には切り替えない）。
+     *       置き換えではファイルの実体が新しくなるため、既存のファイルの権限・所有者・ほかのハードリンクは引き継がない
+     *       （{@link #newOutputStream(SpacePath, boolean)} の上書きは、その場で切り詰めるため引き継ぐ）。
+     * </ul>
+     *
+     * <p>同じ対象に同時に書き込んだ場合は、最後に確定したものが残る。途中の内容は見えない。
+     *
+     * @param file 対象ファイル
+     * @param data 書き込む内容（null 不可）
+     * @param overwrite true なら既存ファイルを置き換える。false で既にファイルがあれば失敗する
+     * @throws NullPointerException {@code data} が null の場合
+     * @throws SpaceAccessDeniedException 権限がない、領域外に到達する、または既にある対象が通常のファイルでない場合
+     * @throws SpaceIoException 既にファイルがある（overwrite が false）、書き込めなかった、または確定（付け替え）に
+     *     失敗した場合
+     */
+    void write(SpacePath file, byte[] data, boolean overwrite);
+
+    /**
      * ディレクトリ作成（自機能ID領域 / 自一時領域のみ）。途中のディレクトリも作る。
      *
      * @param directory 対象ディレクトリ
