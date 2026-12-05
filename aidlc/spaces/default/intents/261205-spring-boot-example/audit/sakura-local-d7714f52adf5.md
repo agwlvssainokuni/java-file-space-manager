@@ -1105,3 +1105,233 @@
 **Context**: inception > requirements-analysis > requirements-analysis-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T02:01:43Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Q1-Q7
+**Options**: Q1: A. ヘッダ X-Function-Id (Recommended),Q2: A. 4 エンドポイント (Recommended),Q3: A. Spring Boot 4.2.0 (Recommended),Q4: A. 自前 settings・includeBuild・ルートの Wrapper (Recommended),Q5: A. Spotless と -Werror と ArchUnit (Recommended),Q6: A. 設定に書き起動時に作る (Recommended),Q7: A. ProblemDetail で 400/403/404/409/500 (Recommended)
+**Recommended**: Q1: A. ヘッダ X-Function-Id,Q2: A. 4 エンドポイント,Q3: A. Spring Boot 4.2.0,Q4: A. 自前 settings・includeBuild・ルートの Wrapper,Q5: A. Spotless と -Werror と ArchUnit,Q6: A. 設定に書き起動時に作る,Q7: A. ProblemDetail で 400/403/404/409/500
+**Question Id**: ad2e95b6
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:c6e2e664cc5310009d207376eebb20ffca40f06ba59d713591a0ec1b9754f1dc
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:03:09Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["C","A (Recommended)","A (Recommended)","B"]
+**Message Id**: 99064dad
+**Open Questions**: ad2e95b6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"aef4d70d2d13165f","Q2":"c9c243bfe6a281cb","Q3":"e74a74a04c66e7e2","Q4":"0ee88ed0819a3d02","Q5":"d721f2d8bdbdf044","Q6":"11d1402d8866692a","Q7":"c1b8c309058a8fce"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:10Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. 機能ID の受け取り方は？
+**Reply**: C
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:10Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q2. 事例のエンドポイントは？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:10Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q3. Spring Boot の版は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:10Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q4. 事例のビルドの置き方は？
+**Reply**: B
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:03:55Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["B","A (Recommended)","A (Recommended)"]
+**Message Id**: 7262b248
+**Open Questions**: ad2e95b6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"aef4d70d2d13165f","Q2":"c9c243bfe6a281cb","Q3":"e74a74a04c66e7e2","Q4":"0ee88ed0819a3d02","Q5":"d721f2d8bdbdf044","Q6":"11d1402d8866692a","Q7":"c1b8c309058a8fce"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:56Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q5. 事例のコードに掛ける検査は？
+**Reply**: B
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:56Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q6. 基底ディレクトリの置き場所は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:03:56Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q7. 例外の HTTP への変換は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T02:04:10Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q1: C, Q2: A, Q3: A, Q4: B, Q5: B, Q6: A, Q7: A
+**Message Id**: 7262b248
+**Person Reply**: B\nA (Recommended)\nA (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T02:04:10Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Q8
+**Options**: Q8: A. 先頭要素を接頭辞とし設定で対応、Filter が束縛 (Recommended) / B. コントローラごとに固定
+**Question Id**: 2b855e43
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:2948977202a4ee4d9ca9fda1a6281130d82570c7f3c7ec092c12318f4dc27644
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:04:47Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)"]
+**Message Id**: 086a3d9f
+**Open Questions**: ad2e95b6, 2b855e43
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"aef4d70d2d13165f","Q2":"c9c243bfe6a281cb","Q3":"e74a74a04c66e7e2","Q4":"0ee88ed0819a3d02","Q5":"d721f2d8bdbdf044","Q6":"11d1402d8866692a","Q7":"c1b8c309058a8fce","Q8":"33a929696c08a777"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:04:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q8. 機能ID を URL の接頭辞で決めるとき、URL の形をどうしますか？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T02:04:57Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q8: A
+**Message Id**: 086a3d9f
+**Person Reply**: A (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T02:04:58Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md
+**Question Id**: 0147b19b
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:41ae614807c1c34689a3253dece13707bf6baccb5ae1f69cb4025929a96d5259
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:05:25Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: e6850017
+**Open Questions**: ad2e95b6, 2b855e43, 0147b19b
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"aef4d70d2d13165f","Q2":"c9c243bfe6a281cb","Q3":"e74a74a04c66e7e2","Q4":"0ee88ed0819a3d02","Q5":"d721f2d8bdbdf044","Q6":"11d1402d8866692a","Q7":"c1b8c309058a8fce","Q8":"33a929696c08a777","Consolidated Summary Confirmation":"391b8c028fdcf876"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:05:25Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 0147b19b
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T02:05:30Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: requirements-analysis
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/inception/requirements-analysis/requirements-analysis-questions.md
+**Questions SHA-256**: 39beb906f16721eeeb86a0e14dfdf458e088d26b85568ce76b84b484cbe09305
+**Hash Scope**: confirmed-content-v2
+**Message Id**: e6850017
+**Message Ids**: 99064dad,e6850017
+**Person Reply**: C\nA (Recommended)\nA (Recommended)\nB\nLooks correct
+**Summary Authorization Id**: 793270d1ca8ac80e7a098a488f96f3d1bf628797a780715a97e3042bc9430858
+**Git Name**: agwlvssainokuni
+
+---

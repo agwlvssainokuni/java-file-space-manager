@@ -15,7 +15,7 @@ B. URL のパスで受け取る（例：`/functions/{functionId}/files/...`）�
 C. エンドポイントごとに固定する（URL の接頭辞と機能ID の対応を設定に書く）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: C
 
 ## Q2. [プロダクト] 事例のエンドポイント
 
@@ -28,7 +28,7 @@ B. アップロードとダウンロードの 2 つだけにする。
 C. A に加えて、削除（`DELETE /files/{path}`）も入れる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] Spring Boot の版
 
@@ -36,7 +36,7 @@ A. Spring Boot 4.2.0 を使う（このマシンの Gradle のキャッシュに
 B. 3 系（3.5 など）を使う。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [開発者] 事例のビルドの置き方
 
@@ -44,7 +44,7 @@ A. `examples/spring-boot-sample/` に、自前の `settings.gradle.kts` と `bui
 B. A と同じだが、`examples/spring-boot-sample/` にも Wrapper を置く（単独で動かせる）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q5. [開発者] 事例のコードに掛ける検査
 
@@ -53,7 +53,7 @@ B. 本体と同じ検査（Error Prone・NullAway・JaCoCo を含む）をすべ
 C. 検査は掛けない。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q6. [開発者] 基底ディレクトリの置き場所
 
@@ -61,7 +61,7 @@ A. `application.yml` に基底ディレクトリのパスを書く（既定は�
 B. 起動する前に、手でディレクトリを作る前提にする。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [開発者] 例外の HTTP への変換
 
@@ -74,4 +74,31 @@ A. `@ControllerAdvice` で、Spring の `ProblemDetail`（RFC 9457 の形式）�
 B. 状態コードだけを返し、本文は空にする。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Q8. [アーキテクト] 機能ID を URL の接頭辞で決めるときの URL の形（Q1 の回答 C の続き）
+
+Q1 で、機能ID はエンドポイントごとに固定する（URL の接頭辞と機能ID の対応を設定に書く）と決まりました。Q2 のエンドポイント（`/files/{path}` など）と組み合わせるため、URL の形を決めます。
+
+A. URL の先頭の 1 要素を接頭辞とし、`application.yml` に接頭辞と機能ID の対応を書く（例：`/ingest/...` → `ingest`、`/sftp-a/...` → `sftp-a`）。Filter が接頭辞から機能ID を決めて束縛する。エンドポイントは `/{接頭辞}/files/{path}`、`/{接頭辞}/files?dir=...`、`/{接頭辞}/imports/{name}` の形にする。設定にない接頭辞は 404 にする。 — (Recommended) Q1 の「接頭辞と機能ID の対応を設定に書く」をそのまま形にでき、コントローラは 1 つで済むため。機能ID の決め方が Filter と設定の 2 か所にまとまり、実際のアプリへの置き換え方も示しやすいため。
+B. コントローラごとに機能ID を固定する（例：`IngestController` は `ingest` 専用で、`/ingest/...` を受け持つ）。対応は設定ではなくコードに書く。
+X. Other (please specify)
+
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 機能ID の受け取り方（Q1・Q8）：URL の先頭の 1 要素を接頭辞とし、`application.yml` に接頭辞と機能ID の対応を書く（例：`/ingest/...` → `ingest`）。Filter が接頭辞から機能ID を決めて束縛する。設定にない接頭辞は 404。コントローラは 1 つ。
+- エンドポイント（Q2）：`PUT /{接頭辞}/files/{path}`（`write`、`overwrite` はクエリ）、`GET /{接頭辞}/files/{path}`（`readAllBytes`）、`GET /{接頭辞}/files?dir=...`（`listFiles`）、`POST /{接頭辞}/imports/{name}`（一時領域に書き、拡張子を確かめてから機能ID の領域へ移す。1 リクエストで完結）。
+- Spring Boot の版（Q3）：4.2.0。Java 25 で動くことはコード作成で確かめ、動かなければ止めて相談する。
+- ビルドの置き方（Q4）：`examples/spring-boot-sample/` に自前の `settings.gradle.kts`・`build.gradle.kts` と Wrapper を置き、単独で動かせるようにする。本体は `includeBuild("../..")` で取り込む。
+- 検査（Q5）：本体と同じ検査をすべて掛ける（Error Prone、NullAway、`-Xlint:all -Werror`、Spotless のライセンスヘッダ、JaCoCo）。テストで ArchUnit の `NO_DIRECT_FILE_ACCESS` を適用する。
+- 基底ディレクトリ（Q6）：`application.yml` に書き（既定は事例の `build/` の中）、起動時になければ作る。テストは JUnit の一時ディレクトリを使う。
+- 例外（Q7）：`@ControllerAdvice` で `ProblemDetail`。パスの規則違反 400、権限なし 403、ファイルがない 404、既にある 409、それ以外 500。本文に実際のパスを出さない。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
