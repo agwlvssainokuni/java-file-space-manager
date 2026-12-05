@@ -492,7 +492,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             return false;
         }
         String current = ownFunctionId();
-        return current != null && spaces.policy().hasAnyRule(current, function.functionId(), current);
+        return current != null && spaces.policy().hasAnyRule(current, function.functionId());
     }
 
     /** 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID・設定にない共用領域は拒否する。 */
@@ -601,7 +601,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             return;
         }
         // ⑥ 許可テーブルで判定する（FR1.3、BR5.4）
-        if (!spaces.policy().allows(fromId, toId, action, current)) {
+        if (!spaces.policy().allows(fromId, toId, action)) {
             throw new SpaceAccessDeniedException(
                     action + " の許可ルールがありません: " + fromId + " -> " + toId + "（" + source + " -> " + target + "）");
         }

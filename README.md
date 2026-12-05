@@ -214,7 +214,7 @@ String baseName = report.baseName();           // "report"
 
 ## null 注釈（JSpecify）
 
-公開 API（`cherry.filespace` と `cherry.filespace.config`）は、パッケージ単位で `@NullMarked`（`org.jspecify.annotations.NullMarked`）です。注釈のない引数・戻り値・フィールドは `null` を取りません。`null` を取りうる箇所には `@Nullable`（`org.jspecify.annotations.Nullable`）を付けています。たとえば `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId` は `@Nullable` です。
+公開 API（`cherry.filespace` と `cherry.filespace.config`）は、パッケージ単位で `@NullMarked`（`org.jspecify.annotations.NullMarked`）です。注釈のない引数・戻り値・フィールドは `null` を取りません。公開 API には `null` を取りうる引数・戻り値はなく、値がないことは `Optional` で表します（たとえば `FileSpacesConfig#tempSpace()`）。内部で `null` を取りうる箇所には `@Nullable`（`org.jspecify.annotations.Nullable`）を付けています。
 
 - 本体は、NullAway（Error Prone のプラグイン）でコンパイル時に null の扱いを検査しています。
 - NullAway を使わない利用者のために、引数の `null` を実行時に拒否する検査（`NullPointerException`、`IllegalArgumentException`、`InvalidSpacePathException` など）も行います。

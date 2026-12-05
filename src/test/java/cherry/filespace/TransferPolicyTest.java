@@ -42,30 +42,22 @@ class TransferPolicyTest {
 
     @Test
     void explicitRulesAreApplied() {
-        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY, FUNC_INGEST));
-        assertTrue(policy.allows(FUNC_SFTP_A_ROOT, FUNC_INGEST, MOVE, FUNC_INGEST));
-        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, COPY, FUNC_INGEST));
-        assertFalse(policy.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, MOVE, FUNC_INGEST));
-        assertFalse(policy.allows(FUNC_SFTP_B_OUT, FUNC_INGEST, COPY, FUNC_INGEST));
-        assertFalse(policy.allows(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT, COPY, FUNC_SFTP_A_ROOT));
+        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY));
+        assertTrue(policy.allows(FUNC_SFTP_A_ROOT, FUNC_INGEST, MOVE));
+        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, COPY));
+        assertFalse(policy.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, MOVE));
+        assertFalse(policy.allows(FUNC_SFTP_B_OUT, FUNC_INGEST, COPY));
+        assertFalse(policy.allows(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT, COPY));
     }
 
     /** FR1.6：@temp を含む自動ルールは生成しない。 */
     @Test
     void noTempRulesAreGenerated() {
-        assertFalse(policy.allows(TEMP_ID, TEMP_ID, COPY, null));
-        assertFalse(policy.allows(TEMP_ID, TEMP_ID, MOVE, FUNC_INGEST));
-        assertFalse(policy.allows(TEMP_ID, FUNC_INGEST, COPY, FUNC_INGEST));
-        assertFalse(policy.allows(FUNC_INGEST, TEMP_ID, MOVE, FUNC_INGEST));
-        assertFalse(policy.hasAnyRule(TEMP_ID, FUNC_INGEST, FUNC_INGEST));
-    }
-
-    /** 明示ルールの判定は、現在の機能IDに左右されない。 */
-    @Test
-    void currentFunctionIdDoesNotAffectExplicitRules() {
-        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY, null));
-        assertTrue(policy.allows(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY, FUNC_SFTP_B_OUT));
-        assertFalse(policy.allows(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT, COPY, null));
+        assertFalse(policy.allows(TEMP_ID, TEMP_ID, COPY));
+        assertFalse(policy.allows(TEMP_ID, TEMP_ID, MOVE));
+        assertFalse(policy.allows(TEMP_ID, FUNC_INGEST, COPY));
+        assertFalse(policy.allows(FUNC_INGEST, TEMP_ID, MOVE));
+        assertFalse(policy.hasAnyRule(TEMP_ID, FUNC_INGEST));
     }
 
     @Test
@@ -76,17 +68,17 @@ class TransferPolicyTest {
         TransferPolicy merged = TransferPolicy.from(
                 new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
 
-        assertTrue(merged.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, COPY, FUNC_INGEST));
-        assertTrue(merged.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, MOVE, FUNC_INGEST));
-        assertFalse(merged.allows(FUNC_SFTP_B_OUT, FUNC_INGEST, MOVE, FUNC_INGEST));
+        assertTrue(merged.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, COPY));
+        assertTrue(merged.allows(FUNC_INGEST, FUNC_SFTP_B_OUT, MOVE));
+        assertFalse(merged.allows(FUNC_SFTP_B_OUT, FUNC_INGEST, MOVE));
     }
 
     @Test
     void hasAnyRuleIgnoresDirection() {
-        assertTrue(policy.hasAnyRule(FUNC_SFTP_B_OUT, FUNC_INGEST, FUNC_SFTP_B_OUT));
-        assertTrue(policy.hasAnyRule(FUNC_INGEST, FUNC_SFTP_B_OUT, FUNC_INGEST));
-        assertFalse(policy.hasAnyRule(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT, FUNC_SFTP_A_ROOT));
-        assertFalse(policy.hasAnyRule(TEMP_ID, FUNC_SFTP_A_ROOT, FUNC_INGEST));
+        assertTrue(policy.hasAnyRule(FUNC_SFTP_B_OUT, FUNC_INGEST));
+        assertTrue(policy.hasAnyRule(FUNC_INGEST, FUNC_SFTP_B_OUT));
+        assertFalse(policy.hasAnyRule(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT));
+        assertFalse(policy.hasAnyRule(TEMP_ID, FUNC_SFTP_A_ROOT));
     }
 
     @Test
@@ -97,7 +89,7 @@ class TransferPolicyTest {
                 List.of());
         TransferPolicy noTemp = TransferPolicy.from(config);
 
-        assertFalse(noTemp.allows(TEMP_ID, TEMP_ID, COPY, FUNC_INGEST));
-        assertFalse(noTemp.allows(TEMP_ID, FUNC_INGEST, COPY, FUNC_INGEST));
+        assertFalse(noTemp.allows(TEMP_ID, TEMP_ID, COPY));
+        assertFalse(noTemp.allows(TEMP_ID, FUNC_INGEST, COPY));
     }
 }

@@ -44,7 +44,7 @@
 - 機能IDが束縛されていなければ、自分の一時領域どうしの転送だけを許可する。一時領域と機能ID領域の間は拒否する。
 - 他インスタンスの一時領域、自領域でない共用領域が絡む転送は、許可テーブルを見る前に拒否する。
 
-許可テーブル（`TransferPolicy`）は、設定に書いた機能ID領域どうしの明示ルールだけを持つ。自動で加わるルールはない。同じ `(送信元, 送信先)` のルールが複数あれば、操作の和集合にまとめる。許可ルールの送信元・送信先に `@temp` や共用領域の ID を書いた設定は、構築時に `IllegalArgumentException` になる（第 7 章）。`TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId` は判定に使わない。
+許可テーブル（`TransferPolicy`）は、設定に書いた機能ID領域どうしの明示ルールだけを持つ。自動で加わるルールはない。同じ `(送信元, 送信先)` のルールが複数あれば、操作の和集合にまとめる。許可ルールの送信元・送信先に `@temp` や共用領域の ID を書いた設定は、構築時に `IllegalArgumentException` になる（第 7 章）。許可テーブルは送信元・送信先・操作だけで引き、現在の機能IDを引数に取らない。現在の機能IDへの置き換えは `DefaultFileSpaceManager#checkTransfer` が表を引く前に済ませる（2.4）。
 
 **理由**：一時領域を許可テーブルの上で独立した主体 `@temp` として扱う方法では、自分の機能IDに許可ルールがあっても、一時領域で作ったものを他の機能ID領域へ直接送れない。一方で `@temp → X` を明示すると、どの機能IDの処理からでも X に書けてしまい、権限が広がりすぎる。一時領域は処理ごとに払い出す自分の作業場なので、その処理の機能IDの権限を引き継ぐのが自然であり、権限も機能IDの単位で閉じる。共用領域も「自分の機能ID領域と同じに扱う」ので、同じく現在の機能IDに置き換えて判定する。これで、権限は機能IDの単位で閉じたままになる。
 
@@ -420,7 +420,6 @@ copy や `write` の途中でプロセスが異常終了すると、送信先（
 - `@Nullable` を付けているのは次の箇所である。
   - `DefaultFileSpaceManager#ownFunctionId` の戻り値
   - `FileSpaces` のフィールド `tempRoot`、コンストラクタの引数、`initialize` の中のローカル変数（`@temp` を定義しないと null）。取り出すメソッド `tempRoot()` は `Optional` を返すので注釈は要らない。
-  - `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId`
   - `deleteTree` の `SimpleFileVisitor#postVisitDirectory` の引数 `exc`
 - null にならないことを NullAway が型から読み取れない箇所は、抑止（`@SuppressWarnings("NullAway")` など）を使わず、コードで非 null を示す。
   - `FileSpaces#initialize` の `baseReals.get(...)`：`FileSpacesConfig` が、領域の参照する基底ディレクトリが定義済みであることを構築時に確かめているので、null にならない。`Objects.requireNonNull` で受ける。

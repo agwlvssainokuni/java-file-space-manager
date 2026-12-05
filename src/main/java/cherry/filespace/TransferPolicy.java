@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 明示の許可ルール（機能ID領域どうし）をまとめた、1 つの許可テーブル（FR6.5, FR1.6）。
@@ -72,16 +71,12 @@ public final class TransferPolicy {
     /**
      * {@code (送信元, 送信先, 操作)} の明示ルールがあるかを返す。
      *
-     * <p>許可テーブルは明示ルールだけを持つため、{@code currentFunctionId} は判定に使わない。
-     * 公開 API のシグネチャを変えないために引数として残している。
-     *
      * @param fromId 送信元の機能ID
      * @param toId 送信先の機能ID
      * @param action 操作
-     * @param currentFunctionId 現在の機能ID（判定には使わない）
      * @return 許可されていれば true
      */
-    public boolean allows(String fromId, String toId, TransferAction action, @Nullable String currentFunctionId) {
+    public boolean allows(String fromId, String toId, TransferAction action) {
         Objects.requireNonNull(action, "action");
         Set<TransferAction> actions = table.get(new Key(fromId, toId));
         return actions != null && actions.contains(action);
@@ -90,14 +85,11 @@ public final class TransferPolicy {
     /**
      * 2 つの領域の間に、向きを問わず copy または move の明示ルールがあるかを返す（FR1.5 の listFiles 用）。
      *
-     * <p>{@code currentFunctionId} は判定に使わない（{@link #allows} と同じ理由で残している）。
-     *
      * @param a 機能ID
      * @param b 機能ID
-     * @param currentFunctionId 現在の機能ID（判定には使わない）
      * @return どちらかの向きにルールがあれば true
      */
-    public boolean hasAnyRule(String a, String b, @Nullable String currentFunctionId) {
+    public boolean hasAnyRule(String a, String b) {
         return table.containsKey(new Key(a, b)) || table.containsKey(new Key(b, a));
     }
 }
