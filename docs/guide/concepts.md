@@ -34,7 +34,7 @@ SpacePath file = own.path("inbox/a.csv");      // 領域の中の inbox/a.csv
 
 | 種類 | 型 | 何のためのものか | 誰が使えるか |
 |---|---|---|---|
-| 機能ID領域 | `FunctionSpace` | 機能ごとの置き場。中身は残り続ける | その機能IDの処理。ほかの機能IDは、転送ルールがあれば一覧とコピー・移動だけできる |
+| 機能ID領域 | `FunctionSpace` | 機能ごとの置き場。中身は残り続ける | その機能IDの処理。ほかの機能IDは、許可ルールがあれば一覧とコピー・移動だけできる |
 | 一時領域 | `TempSpace` | 処理ごとの作業場。処理の終わりに消える | 払い出した処理（`FileSpaceManager`）だけ |
 | 共用領域 | `SharedSpace` | 複数の機能で使う置き場。中身は残り続ける | 設定で許可した機能IDの処理 |
 
@@ -59,7 +59,7 @@ FileSpacesConfig config = new FileSpacesConfig(
                 SpaceDefinition.function("FUNC_INGEST", "app", "functions/FUNC_INGEST"),
                 SpaceDefinition.function("FUNC_REPORT", "app", "functions/FUNC_REPORT"),
                 SpaceDefinition.function("FUNC_SFTP_A", "sftp-a", "")),
-        // 転送ルール（機能IDどうし。向きがある）
+        // 許可ルール（機能IDどうし。向きがある）
         List.of(
                 TransferRule.of("FUNC_SFTP_A", "FUNC_INGEST", COPY, MOVE),
                 TransferRule.of("FUNC_REPORT", "FUNC_SFTP_A", COPY)),
@@ -93,9 +93,9 @@ FileSpacesConfig config = new FileSpacesConfig(
 - `FUNC_INGEST` と `FUNC_REPORT` は、共用領域 `master` を自分の領域と同じように読み書きできる。
 - `FUNC_SFTP_A` の領域へ `FUNC_INGEST` から書くことはできない（ルールがない）。
 
-## 転送ルールの考え方
+## 許可ルールの考え方
 
-ほかの機能ID領域とのやり取り（コピー・移動）は、設定に書いた**転送ルール**があるときだけ許されます。
+ほかの機能ID領域とのやり取り（コピー・移動）は、設定に書いた**許可ルール**があるときだけ許されます。
 
 - ルールは `(送り元の機能ID, 送り先の機能ID, 操作)` で、向きがあります。`A → B` のルールで `B → A` はできません。
 - 送り元か送り先のどちらかは、自分の使える領域でなければなりません。無関係な 2 つの領域の間では転送できません。

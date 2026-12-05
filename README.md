@@ -126,7 +126,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 | どこでも | N | 拒否（ルールを見る前） |
 | S（機能IDが束縛されていない） | どこでも | 拒否 |
 
-**共用領域の中身は、許可ルールの範囲で外へ渡せます。** たとえば上の設定で、`FUNC_REPORT` の処理は、共用領域 `exchange` のファイルを `FUNC_REPORT → FUNC_EXPORT` のルールで `FUNC_EXPORT` の領域へ copy できます。`FUNC_INGEST` が置いたファイルも同じです。共用領域を使ってよい機能ID には、それぞれの転送ルールの範囲で、共用領域の中身を外へ出せることを踏まえて許可してください。
+**共用領域の中身は、許可ルールの範囲で外へ渡せます。** たとえば上の設定で、`FUNC_REPORT` の処理は、共用領域 `exchange` のファイルを `FUNC_REPORT → FUNC_EXPORT` のルールで `FUNC_EXPORT` の領域へ copy できます。`FUNC_INGEST` が置いたファイルも同じです。共用領域を使ってよい機能ID には、それぞれの許可ルールの範囲で、共用領域の中身を外へ出せることを踏まえて許可してください。
 
 ## 使い方
 

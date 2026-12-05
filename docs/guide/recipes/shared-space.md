@@ -22,7 +22,7 @@ new FileSpacesConfig(
 - 共用領域の ID は、機能IDや `@temp` と同じ名前空間です。重なる ID、`/` を含む ID、`@` で始まる ID は使えません。
 - 使ってよい機能IDは 1 つ以上で、どれも設定に定義した機能IDでなければなりません。
 - 共用領域はいくつでも定義できます。使う機能の組み合わせごとに分けると、権限を絞れます。
-- 転送ルールに共用領域の ID は書けません（共用領域は「いまの機能IDの領域」として判定されるからです）。
+- 許可ルールに共用領域の ID は書けません（共用領域は「いまの機能IDの領域」として判定されるからです）。
 
 ## 書く・読む
 
@@ -47,7 +47,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_REPORT").run(() -> {
 
 - `sharedSpace("master")` は、設定にない ID だけを拒否します。使ってよいかどうかは、操作のときに判定されます。
 - 使ってよい機能IDは、共用領域の中で、読み書き・一覧・ディレクトリの作成・削除のすべてができます。
-- **共用領域の中では、ファイルの持ち主を区別しません。** `FUNC_REPORT` も `products.csv` を上書き・削除できます。読むだけにさせたい機能がある場合は、アプリの側で約束を決めるか、共用領域に入れずに転送ルールでコピーして渡します。
+- **共用領域の中では、ファイルの持ち主を区別しません。** `FUNC_REPORT` も `products.csv` を上書き・削除できます。読むだけにさせたい機能がある場合は、アプリの側で約束を決めるか、共用領域に入れずに許可ルールでコピーして渡します。
 - `write(…, true)` の置き換えは一度の操作なので、読む側は古い内容か新しい内容のどちらかを見ます。
 
 ## 自分の領域や外とのやり取り
@@ -65,7 +65,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_REPORT").run(() -> {
 manager.copy(master.path("products.csv"), manager.currentSpace().path("snapshot/products.csv"));
 ```
 
-**共用領域の中身は、使ってよい機能IDそれぞれの転送ルールの範囲で、外へ渡せます。** 上の例では、`FUNC_INGEST` が置いた `products.csv` を、`FUNC_REPORT` は自分のルールで `FUNC_SFTP_A` へ送れます。共用領域を許可するときは、許可する機能IDの転送ルールの範囲もあわせて確かめてください。
+**共用領域の中身は、使ってよい機能IDそれぞれの許可ルールの範囲で、外へ渡せます。** 上の例では、`FUNC_INGEST` が置いた `products.csv` を、`FUNC_REPORT` は自分のルールで `FUNC_SFTP_A` へ送れます。共用領域を許可するときは、許可する機能IDの許可ルールの範囲もあわせて確かめてください。
 
 ## 使ってよくない機能IDからは
 
@@ -92,4 +92,4 @@ Spring Boot の事例（[examples/spring-boot-sample](../../../examples/spring-b
 |---|---|
 | `SpaceAccessDeniedException`（設定にない共用領域です） | `sharedSpace(...)` に渡した ID が設定にない |
 | `SpaceAccessDeniedException`（共用領域 … の使用は許可されていません） | いまの機能IDが、その共用領域の使ってよい機能IDに入っていない |
-| `IllegalArgumentException`（起動時） | 共用領域の ID が他の領域と重なる、使ってよい機能IDが未定義、置き場が他の領域と重なる、転送ルールに共用領域の ID を書いた |
+| `IllegalArgumentException`（起動時） | 共用領域の ID が他の領域と重なる、使ってよい機能IDが未定義、置き場が他の領域と重なる、許可ルールに共用領域の ID を書いた |

@@ -43,7 +43,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 
 ## ポイント
 
-- **一時領域 ⇔ 自分の機能ID領域は、転送ルールなしで移せます。** 一時領域は「いまの機能IDの作業場」として扱われるからです。
+- **一時領域 ⇔ 自分の機能ID領域は、許可ルールなしで移せます。** 一時領域は「いまの機能IDの作業場」として扱われるからです。
 - **移した先の名前には、完成したものだけが現れます。** 同じファイルシステムの中なら `move` は一度の操作で名前を付け替えます。一時領域と移し先が別のマウントにある場合も、一時名に写し終えてから付け替えます（[ディレクトリごとコピー・移動する、別のマウントへ移動する](tree-and-mount.md)）。
 - **一時領域はマネージャを閉じると消えます。** 検査に通らなかったものを消す処理を書く必要はありません。例外で処理を抜けた場合も、try-with-resources で閉じれば消えます。
 - **アップロードされたファイル名は、そのまま信用しません。** `resolve(fileName)` は `..` や `/` を含む名前を `InvalidSpacePathException` で拒否します。拡張子は `SpacePath#extension()` で取り出せます（大文字小文字はそのままなので、比べるときにそろえます）。
@@ -51,7 +51,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 
 ## 一時領域で作ったものを、そのまま外へ送る
 
-一時領域で作ったものは、いまの機能IDの転送ルールで、ほかの機能ID領域へも送れます。たとえば `FUNC_REPORT` の処理は、一時領域で作った帳票を、`FUNC_REPORT → FUNC_SFTP_A` のルールで連携先へコピーできます。
+一時領域で作ったものは、いまの機能IDの許可ルールで、ほかの機能ID領域へも送れます。たとえば `FUNC_REPORT` の処理は、一時領域で作った帳票を、`FUNC_REPORT → FUNC_SFTP_A` のルールで連携先へコピーできます。
 
 ```java
 ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_REPORT").run(() -> {
