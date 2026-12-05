@@ -29,21 +29,21 @@
 
 ### Step 1: いまの状態を確かめる（NFR2）
 
-- [ ] ルートで `./gradlew clean build --offline` を実行し、成功することと、テストの件数を記録する。
-- [ ] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample clean build` を実行し、成功することとテストの件数を記録する。
-- [ ] 公開 API の比較の基準として、作業前のコミット（この時点の HEAD）を記録する。コミットはしない。
+- [x] ルートで `./gradlew clean build --offline` を実行し、成功することと、テストの件数を記録する。
+- [x] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample clean build` を実行し、成功することとテストの件数を記録する。
+- [x] 公開 API の比較の基準として、作業前のコミット（この時点の HEAD）を記録する。コミットはしない。
 
 ### Step 2: 設定を実装する（BR1.1〜BR1.9、FR1）
 
-- [ ] `config/SharedSpaceDefinition` を作る（record：`id`、`baseDirectory`、`subPath`、`functionIds`（`Set<String>`））。
+- [x] `config/SharedSpaceDefinition` を作る（record：`id`、`baseDirectory`、`subPath`、`functionIds`（`Set<String>`））。
   - コンパクトコンストラクタで、BR1.1（ID：null、空、`/`、`@` で始まる）、BR1.2（基底ディレクトリ名とサブパス。`SpacePathSupport.validate` と同じ規則）、BR1.3（集合：null、空、null の要素を `Set.copyOf` の前に検査）を検証する。
   - Javadoc に、使ってよい機能ID の意味と、共用領域の中では持ち主を区別しないこと（BR4.6）を書く。
-- [ ] `config/FileSpacesConfig` を 4 つの要素の record にする（`sharedSpaces` を追加）。
+- [x] `config/FileSpacesConfig` を 4 つの要素の record にする（`sharedSpaces` を追加）。
   - 3 引数のコンストラクタを残し、`List.of()` を渡して 4 引数に委ねる（BR1.9）。
   - 検証に、BR1.4（ID の重複。機能ID・`@temp`・他の共用領域）、BR1.5（使ってよい機能ID が一時領域でない定義の ID）、BR1.6（基底ディレクトリ）、BR1.7（重なり。計画で決めること 1）、BR1.8（ルールに共用領域の ID）を加える。順序は functional-spec.md の WF1 のとおり。
   - Javadoc の検証の一覧に、共用領域の項目を加える。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする。
 
 ### Step 3: 設定のテストを書いて動かす（BR1.1〜BR1.9）
 

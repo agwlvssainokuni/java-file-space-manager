@@ -38,17 +38,28 @@ import java.util.Set;
  *   <li>送信元または送信先に一時領域 {@code @temp} を書いた許可ルールは不可。一時領域は、許可判定では
  *       現在の機能IDの領域として扱うため、{@code @temp} のルールは意味を持たない</li>
  *   <li>同じ基底ディレクトリの中で、ある領域のルートが別の領域のルートの配下（または同じ）になる定義は不可。
- *       領域どうしが重なると、一方の領域の操作で他方の領域に到達できてしまうため</li>
+ *       領域どうしが重なると、一方の領域の操作で他方の領域に到達できてしまうため。共用領域も対象にする</li>
+ *   <li>共用領域の ID は、機能ID・{@code @temp}・他の共用領域の ID と重なってはならない（shared-space BR1.4）</li>
+ *   <li>共用領域の使ってよい機能ID は、どれも定義済みの機能ID（一時領域でない領域の定義の ID）でなければならない
+ *       （BR1.5）。未定義の ID、{@code @temp}、共用領域の ID は不可</li>
+ *   <li>未定義の基底ディレクトリを参照する共用領域は不可（BR1.6）</li>
+ *   <li>送信元または送信先に共用領域の ID を書いた許可ルールは不可（BR1.8）。共用領域は、許可判定では
+ *       現在の機能IDの領域として扱うため、共用領域の ID のルールは意味を持たない</li>
  * </ul>
+ *
+ * <p>要素 {@code sharedSpaces} を加えたため、正準コンストラクタは 4 引数である。共用領域を使わない設定は、
+ * これまでどおり 3 引数のコンストラクタで作れる。
  *
  * @param baseDirectories 基底ディレクトリ
  * @param spaces 領域の定義
  * @param transfers 明示の許可ルール（機能ID領域どうし）
+ * @param sharedSpaces 共用領域の定義
  */
 public record FileSpacesConfig(
         List<BaseDirectory> baseDirectories,
         List<SpaceDefinition> spaces,
-        List<TransferRule> transfers
+        List<TransferRule> transfers,
+        List<SharedSpaceDefinition> sharedSpaces
 ) {
 
     /** 必須の、アプリ単独用の基底ディレクトリ名。 */
@@ -60,12 +71,14 @@ public record FileSpacesConfig(
      * @param baseDirectories 基底ディレクトリ（null 不可）
      * @param spaces 領域の定義（null 不可）
      * @param transfers 明示の許可ルール（null 不可。空でよい）
+     * @param sharedSpaces 共用領域の定義（null 不可。空でよい）
      * @throws IllegalArgumentException 設定が不正な場合
      */
     public FileSpacesConfig {
         baseDirectories = copy(baseDirectories, "基底ディレクトリ");
         spaces = copy(spaces, "領域");
         transfers = copy(transfers, "許可ルール");
+        sharedSpaces = copy(sharedSpaces, "共用領域");
 
         Set<String> baseNames = new HashSet<>();
         for (BaseDirectory base : baseDirectories) {
@@ -78,7 +91,8 @@ public record FileSpacesConfig(
         }
 
         Set<String> spaceIds = new HashSet<>();
-        Map<String, List<SpaceDefinition>> byBase = new HashMap<>();
+        Set<String> functionIds = new HashSet<>();
+        Map<String, List<Placement>> byBase = new HashMap<>();
         for (SpaceDefinition space : spaces) {
             if (!spaceIds.add(space.id())) {
                 if (space.ephemeral()) {
@@ -90,9 +104,36 @@ public record FileSpacesConfig(
                 throw new IllegalArgumentException(
                         "領域 " + space.id() + " が未定義の基底ディレクトリを参照しています: " + space.baseDirectory());
             }
-            byBase.computeIfAbsent(space.baseDirectory(), k -> new ArrayList<>()).add(space);
+            if (!space.ephemeral()) {
+                functionIds.add(space.id());
+            }
+            byBase.computeIfAbsent(space.baseDirectory(), k -> new ArrayList<>())
+                    .add(new Placement(space.id(), space.baseDirectory(), space.subPath()));
         }
-        for (List<SpaceDefinition> sameBase : byBase.values()) {
+
+        Set<String> sharedIds = new HashSet<>();
+        for (SharedSpaceDefinition shared : sharedSpaces) {
+            // BR1.4：領域の ID は 1 つの名前空間（機能ID、@temp、共用領域の ID）
+            if (spaceIds.contains(shared.id()) || !sharedIds.add(shared.id())) {
+                throw new IllegalArgumentException("領域ID が重複しています: " + shared.id());
+            }
+            // BR1.6
+            if (!baseNames.contains(shared.baseDirectory())) {
+                throw new IllegalArgumentException("共用領域 " + shared.id() + " が未定義の基底ディレクトリを参照しています: "
+                        + shared.baseDirectory());
+            }
+            // BR1.5：未定義の ID、@temp、共用領域の ID は、どれも functionIds にないのでここで拒否される
+            for (String functionId : shared.functionIds()) {
+                if (!functionIds.contains(functionId)) {
+                    throw new IllegalArgumentException("共用領域 " + shared.id()
+                            + " の使ってよい機能ID が、定義済みの機能ID ではありません: " + functionId);
+                }
+            }
+            // BR1.7：共用領域も、同じ基底ディレクトリの重なりの検査に加える
+            byBase.computeIfAbsent(shared.baseDirectory(), k -> new ArrayList<>())
+                    .add(new Placement(shared.id(), shared.baseDirectory(), shared.subPath()));
+        }
+        for (List<Placement> sameBase : byBase.values()) {
             checkNoOverlap(sameBase);
         }
 
@@ -101,6 +142,11 @@ public record FileSpacesConfig(
                 throw new IllegalArgumentException("許可ルールに一時領域 " + SpaceDefinition.TEMP_ID
                         + " は書けません（一時領域は現在の機能IDとして判定します）: " + rule.from() + " -> " + rule.to());
             }
+            // BR1.8：共用領域も、許可判定では現在の機能IDとして扱う
+            if (sharedIds.contains(rule.from()) || sharedIds.contains(rule.to())) {
+                throw new IllegalArgumentException("許可ルールに共用領域の ID は書けません（共用領域は現在の機能IDとして"
+                        + "判定します）: " + rule.from() + " -> " + rule.to());
+            }
             if (!spaceIds.contains(rule.from())) {
                 throw new IllegalArgumentException("許可ルールが未定義の領域ID を参照しています: " + rule.from());
             }
@@ -108,6 +154,20 @@ public record FileSpacesConfig(
                 throw new IllegalArgumentException("許可ルールが未定義の領域ID を参照しています: " + rule.to());
             }
         }
+    }
+
+    /**
+     * 共用領域なしの設定を作る（shared-space BR1.9）。{@code sharedSpaces} を空にして、4 引数のコンストラクタと
+     * 同じ検証を行う。
+     *
+     * @param baseDirectories 基底ディレクトリ（null 不可）
+     * @param spaces 領域の定義（null 不可）
+     * @param transfers 明示の許可ルール（null 不可。空でよい）
+     * @throws IllegalArgumentException 設定が不正な場合
+     */
+    public FileSpacesConfig(List<BaseDirectory> baseDirectories, List<SpaceDefinition> spaces,
+            List<TransferRule> transfers) {
+        this(baseDirectories, spaces, transfers, List.of());
     }
 
     /**
@@ -129,11 +189,21 @@ public record FileSpacesConfig(
         return List.copyOf(list);
     }
 
-    private static void checkNoOverlap(List<SpaceDefinition> sameBase) {
+    /**
+     * 重なりの検査の対象（領域の定義と共用領域の定義に共通する、ID と置き場所）。公開しない。
+     *
+     * @param id 領域ID または共用領域の ID
+     * @param baseDirectory 基底ディレクトリ名
+     * @param subPath サブパス
+     */
+    private record Placement(String id, String baseDirectory, String subPath) {
+    }
+
+    private static void checkNoOverlap(List<Placement> sameBase) {
         for (int i = 0; i < sameBase.size(); i++) {
             for (int j = i + 1; j < sameBase.size(); j++) {
-                SpaceDefinition a = sameBase.get(i);
-                SpaceDefinition b = sameBase.get(j);
+                Placement a = sameBase.get(i);
+                Placement b = sameBase.get(j);
                 if (isPrefix(a.subPath(), b.subPath()) || isPrefix(b.subPath(), a.subPath())) {
                     throw new IllegalArgumentException(
                             "領域 " + a.id() + " と " + b.id() + " のルートが重なっています（基底ディレクトリ "
