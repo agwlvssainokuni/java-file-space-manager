@@ -16,7 +16,7 @@ B. 範囲で書き、毎年更新する：`Copyright 2026-2027 agwlvssainokuni` 
 C. 年を書かない：`Copyright agwlvssainokuni`。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [アーキテクト] ヘッダを付けるファイルの範囲
 
@@ -30,7 +30,7 @@ B. Gradle が認識する Java のソース（main、testFixtures、test）だ�
 C. A に加えて、Markdown（`README.md`、`docs/design-notes.md`）にも付ける。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] カバレッジの報告に含める範囲
 
@@ -38,7 +38,7 @@ A. 本体（main）だけ。 — (Recommended) 利用者に届くコードの品
 B. 本体（main）と testFixtures。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [品質] カバレッジの下限
 
@@ -49,7 +49,7 @@ B. 行のカバレッジ 80% を下限にし、`./gradlew check` で確かめる
 C. 今回測った値から少し下げた値を下限にする（たとえば実測が 92% なら 90%）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [開発者] カバレッジの報告を作るタイミング
 
@@ -57,4 +57,20 @@ A. `./gradlew test`（`build`）のあとに、自動で報告（HTML と XML）
 B. `./gradlew jacocoTestReport` を手で実行したときだけ作る。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 依頼の範囲（チャットで合意済み）：Spotless の `licenseHeader` でライセンスヘッダ（Apache License 2.0、著作者 agwlvssainokuni）を付けて確かめる（整形はしない）。JaCoCo でカバレッジを測る。静的解析ツールは追加しない。
+- ヘッダの年（Q1）：作った年で固定する（`Copyright 2026 agwlvssainokuni`）。既存のヘッダの年は書き換えない。
+- ヘッダの範囲（Q2）：人が書いた Java のすべて（main、testFixtures、test、テストのリソースの確認用 Java ソース）と、`build.gradle.kts`・`settings.gradle.kts`。Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/`）は対象外。
+- カバレッジの範囲（Q3）：本体（main）だけを報告する。
+- カバレッジの下限（Q4）：設けない。測って報告するだけ。
+- 報告のタイミング（Q5）：`./gradlew test`（`build`）のあとに、自動で HTML と XML の報告を作る。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
