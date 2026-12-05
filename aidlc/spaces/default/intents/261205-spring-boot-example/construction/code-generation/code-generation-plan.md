@@ -39,19 +39,19 @@
 
 ### Step 1: 本体の状態を確かめる（NFR2）
 
-- [ ] ルートで `./gradlew clean build --offline` を実行し、成功することと、テストの件数を記録する（今は 229 件）。コミットはしない。
+- [x] ルートで `./gradlew clean build --offline` を実行し、成功することと、テストの件数を記録する（今は 229 件）。コミットはしない。
 
 ### Step 2: 事例のビルドの骨組みを作る（FR1、NFR1、NFR3、ADR-007）
 
-- [ ] `examples/spring-boot-sample/` に Wrapper（`gradlew`、`gradlew.bat`、`gradle/wrapper/`）をルートから写す。
-- [ ] `settings.gradle.kts` を作る。`rootProject.name = "spring-boot-sample"` と `includeBuild("../..")` を書く。
-- [ ] `build.gradle.kts` を作る。中身は次のとおり。
+- [x] `examples/spring-boot-sample/` に Wrapper（`gradlew`、`gradlew.bat`、`gradle/wrapper/`）をルートから写す。
+- [x] `settings.gradle.kts` を作る。`rootProject.name = "spring-boot-sample"` と `includeBuild("../..")` を書く。
+- [x] `build.gradle.kts` を作る。中身は次のとおり。
   - プラグイン：`java`、`org.springframework.boot` 4.2.0、`net.ltgt.errorprone` 5.2.0、`com.diffplug.spotless` 8.12.0、`jacoco`
   - 依存：Spring Boot の BOM、MVC のスターター、`cherry.filespace:java-file-space-manager`、テストのスターター、`testFixtures("cherry.filespace:java-file-space-manager")`
   - 検査：Error Prone、NullAway（`@NullMarked`、ERROR）、`-Xlint:all -Werror`、Spotless（本体と同じヘッダの文面）、JaCoCo（下限なし）
-- [ ] `SampleApplication`（起動）と、`package-info.java`（`@NullMarked`）を作る。
-- [ ] `examples/spring-boot-sample` で `./gradlew build` が成功することを確かめる。Java 25 や検査で通らなければ、止めて本人に相談する。
-- [ ] コミットする。
+- [x] `SampleApplication`（起動）と、`package-info.java`（`@NullMarked`）を作る。
+- [x] `examples/spring-boot-sample` で `./gradlew build` が成功することを確かめる。Java 25 や検査で通らなければ、止めて本人に相談する。
+- [x] コミットする。
 
 ### Step 3: 設定と Bean を作る（FR2、計画で決めること 2・3・6、ADR-003・004）
 
@@ -148,3 +148,66 @@
 | FR6.1、FR6.2 | テスト | Step 6 |
 | FR7.1、FR7.2 | README | Step 7 |
 | NFR1〜NFR4 | 全体 | Step 2、Step 8 |
+
+## Testing Contract
+
+```json
+{
+  "version": 1,
+  "methodology": "test-after",
+  "source": "org",
+  "ordering": "implement each applicable testable layer, then write and run that layer's tests.",
+  "scope": "bugfix",
+  "test_strategy": "minimal",
+  "project_type": "brownfield",
+  "applicable_notes": [
+    {
+      "layer": "org",
+      "text": "We treat tests as a first-class deliverable in every Bolt. The specific\nmethodology (TDD, BDD, ATDD, or classic test-after) is affirmed at\npractices-discovery and recorded in `team.md` under this heading with explicit\n`Methodology` and `Ordering` fields; Code Generation resolves those fields\nindependently from coverage, tooling, and scope notes.\n\nWhen no posture has been affirmed, our default per scope is:\n- **Methodology**: test-after\n- **Ordering**: implement each applicable testable layer, then write and run\n  that layer's tests.\n- `mvp`, `enterprise`, `feature`, `infra` add an 80% line-coverage\n  floor and CI execution before merge.\n- `bugfix`, `security-patch` add a targeted regression for the specific\n  bug/vulnerability and require the existing suite to remain green.\n- `express` uses the Minimal strategy: requirement-driven unit tests (one per\n  requirement, with a happy-path floor per component); existing tests remain\n  green.\n- `poc`, `refactor`, `workshop`, `classic` add no extra new-test floor and require the\n  existing suite to remain green.\n\nThe active `Test Strategy` still applies in every scope and determines test\nvolume/types. Scope floors are additive; they never reduce or replace the\nselected strategy.\n\nBuild and Test verifies defined coverage floors and affirmed quality targets;\nthey may not be weakened to make a step pass.\n\nAffirm a stricter posture in `team.md` if the team commits to one."
+    }
+  ],
+  "obligations": {
+    "strategy": "minimal",
+    "strategy_volume": [
+      "One verifiable test per requirement at the narrowest effective level.",
+      "At least one happy-path unit test per component.",
+      "Unit tests are the default; a bugfix/security scope floor may require an integration or E2E regression when that is the narrowest level that reproduces the defect."
+    ],
+    "scope_floor": [
+      "Include a targeted regression for the bug or vulnerability.",
+      "Keep the existing test suite green."
+    ],
+    "combination_rule": "Apply every selected-strategy obligation and every scope-floor obligation; neither replaces the other, and a targeted scope regression may add the narrowest necessary test type beyond the strategy default."
+  },
+  "plan_profile": {
+    "methodology": "test-after",
+    "runner_step": "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+    "runner_ready_before_first_test": true,
+    "testable_layers": [
+      "Data model / database behavior",
+      "Repository / data access",
+      "Business logic",
+      "API / endpoint",
+      "Frontend behavior"
+    ],
+    "steps": [
+      "Project structure and production configuration skeleton.",
+      "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+      "Data model / database behavior - implement.",
+      "Data model / database behavior - write and run its tests after implementation.",
+      "Repository / data access - implement.",
+      "Repository / data access - write and run its tests after implementation.",
+      "Business logic - implement.",
+      "Business logic - write and run its tests after implementation.",
+      "API / endpoint - implement.",
+      "API / endpoint - write and run its tests after implementation.",
+      "Frontend behavior - implement.",
+      "Frontend behavior - write and run its tests after implementation.",
+      "Environment/build configuration.",
+      "Documentation and traceability."
+    ]
+  },
+  "input_sha256": "sha256:1a2acef8d1bf61e7b2941866d3aff9e24b4426a1a0fca2de857e95e676753b6a",
+  "contract_sha256": "sha256:8f12f074fd574e7586cf3515ac7ab8995a5e02dbd3d9a466e5849fab3dd56743"
+}
+```
