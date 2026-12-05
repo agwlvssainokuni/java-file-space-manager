@@ -102,10 +102,10 @@ functional-spec.md の WF3 の 3 点を、1 つずつ行う。どの確認の後
 
 ### Step 8: 全体を確かめる（NFR1〜NFR3／BR4.4）
 
-- [ ] `./gradlew clean build --offline --warning-mode all` が警告なしで成功し、テストが 203 件合格することを確かめる。
-- [ ] `./gradlew dependencies --offline --configuration runtimeClasspath -q` の結果が `org.jspecify:jspecify:1.0.0` だけであることを確かめる。
-- [ ] Spotless と JaCoCo の版が `build.gradle.kts` に固定の値で書かれていることを確かめる。
-- [ ] コミットする（変更がある場合）。
+- [x] `./gradlew clean build --offline --warning-mode all` が警告なしで成功し、テストが 203 件合格することを確かめる。
+- [x] `./gradlew dependencies --offline --configuration runtimeClasspath -q` の結果が `org.jspecify:jspecify:1.0.0` だけであることを確かめる。
+- [x] Spotless と JaCoCo の版が `build.gradle.kts` に固定の値で書かれていることを確かめる。
+- [x] コミットする（変更がある場合）。
 
 ## FR と ステップの対応
 
