@@ -145,3 +145,12 @@
 **Agent**: aidlc-product-agent
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T01:46:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md
+**Context**: ideation > intent-capture > intent-capture-questions.md
+
+---
