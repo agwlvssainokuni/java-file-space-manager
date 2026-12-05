@@ -105,13 +105,13 @@
 
 ### Step 8: 事例のテストを書いて動かす（BR7.4）
 
-- [ ] 新しいテスト `SharedSpaceApiIntegrationTest`（`@SpringBootTest` と MockMvc。約 7 件）：
+- [x] 新しいテスト `SharedSpaceApiIntegrationTest`（`@SpringBootTest` と MockMvc。約 7 件）：
   - `/ingest/shared/exchange/files/x` に書いて読める。一覧に出る。複数階層のパス。
   - `/report/shared/exchange/...` の書き込み・読み込み・一覧が 403。
   - `/ingest/shared/unknown/...` が 404。
   - 応答の本文に基底ディレクトリのパスが含まれない。
-- [ ] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample test` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
-- [ ] コミットする。
+- [x] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample test` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
+- [x] コミットする。
 
 ### Step 9: 文書を書く（BR8.1、BR8.2、BR7.4、BR6.1）
 
