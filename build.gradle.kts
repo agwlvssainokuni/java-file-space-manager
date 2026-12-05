@@ -28,10 +28,13 @@ plugins {
 group = "cherry.filespace"
 version = "0.0.0"
 
+// 配布物には、本体と testFixtures の jar に加えて、ソースと Javadoc の jar も含める（IDE で参照するため）。
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+    withSourcesJar()
+    withJavadocJar()
 }
 
 repositories {
@@ -144,6 +147,15 @@ tasks.register<JavaExec>("benchmark") {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+}
+
+// Javadoc は日本語で書いているので、ソースと出力の文字コードを UTF-8 にそろえる。
+tasks.withType<Javadoc>().configureEach {
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        docEncoding = "UTF-8"
+        charSet = "UTF-8"
+    }
 }
 
 // ライセンスヘッダ（LICENSE の付録の定型文）。ここだけで定義し、すべての対象で同じものを使う。

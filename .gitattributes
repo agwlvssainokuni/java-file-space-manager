@@ -1,0 +1,8 @@
+# どの OS で取り出しても、テキストは LF にそろえる（Windows の CI で改行コードの違いが出ないようにする）。
+* text=auto eol=lf
+
+# Windows のバッチファイルは CRLF のまま扱う（変換しない）。
+*.bat -text
+
+# バイナリ
+*.jar binary
