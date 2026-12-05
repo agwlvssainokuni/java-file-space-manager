@@ -17,14 +17,14 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 
 ## 主な機能
 
-- 自領域への直接操作：読み込み、書き込み、ディレクトリ作成、削除
+- 自領域への直接操作：読み込み（`InputStream`）、書き込み（`OutputStream`）、ディレクトリ作成、削除
 - 領域間の copy / move：許可ルールで判定。自分の一時領域は「現在の機能ID」として判定する
 - 一覧（`listFiles`）：自領域と、現在の機能IDとの間にルールがある他の機能ID領域
 - アトミックなコピー：送信先と同じディレクトリに一時名 `.filespace-tmp-<UUID>` で完成させてから付け替える
 - 別ファイルシステム間の move：アトミックな移動ができなければ「コピー → 元を削除」に切り替える
-- トラバーサル対策：文字列規則と実パスによる境界検証、シンボリックリンクの扱い
-- 利用側のアプリに配る ArchUnit ルール（`FileSpaceArchRules.NO_DIRECT_FILE_ACCESS`、testFixtures）：基盤の外のクラスがファイル API を直接使うことを禁止する
-- null 契約：JSpecify の `@NullMarked`（パッケージ単位）と `@Nullable` を公開 API に付け、NullAway で main を検査する
+- トラバーサル対策：文字列規則と実パスによる境界検証、シンボリックリンクと特殊ファイルの扱い
+- 利用側に配る ArchUnit ルール（`FileSpaceArchRules.NO_DIRECT_FILE_ACCESS`、testFixtures）
+- null 契約（JSpecify ＋ NullAway）、ライセンスヘッダの検査（Spotless）、カバレッジの報告（JaCoCo）
 
 ## 利用者と利用場面
 
@@ -35,8 +35,13 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 
 ## 現在の状態
 
-PoC は完了し、PoC 後の変更（一時領域の権限、アトミックなコピー、パッケージ名、null 注釈・NullAway・ArchUnit ルール）も反映済み（`docs/design-notes.md` 9〜12 章）。
+PoC は完了し、PoC 後の変更（一時領域の権限、アトミックなコピー、パッケージ名、null 注釈・NullAway・ArchUnit、ライセンスヘッダとカバレッジ）も反映済み（`docs/design-notes.md` 9〜13 章）。
 
 ## このワークフローとの関係
 
-このワークフロー（`license-header-coverage`、refactor）は、ソースに Apache-2.0 のライセンスヘッダ（著作者 agwlvssainokuni）を付けてツールで検査することと、テストのカバレッジの計測を加える。基盤の振る舞いは変えない。現状の詳細は `code-quality-assessment.md` の「このワークフローに関わる所見」を参照。
+このワークフロー（`bytes-extension-api`、poc）は、利用側の手間を減らす便利メソッドを足す。
+
+- `SpacePath`：ファイル名の拡張子だけを返すメソッドと、拡張子を除いた名前を返すメソッド
+- `FileSpaceManager`：ファイルを全部読んで `byte[]` で返すメソッドと、`byte[]` を全部書くメソッド（アトミックに書く）
+
+現在は、ファイルの内容のやり取りはストリーム（`newInputStream` / `newOutputStream`）だけで、名前の分解は `fileName()` だけである。現状の詳細は `code-quality-assessment.md` の「このワークフローに関わる所見」を参照。

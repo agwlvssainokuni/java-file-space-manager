@@ -6,13 +6,16 @@
 
 | 構成 | 依存 |
 |------|------|
-| `api`（main） | JSpecify 1.0.0 だけ（NFR4 の例外。`build.gradle.kts:22-26` のコメント） |
+| `api`（main） | JSpecify 1.0.0 だけ（NFR4 の例外。`build.gradle.kts:41-45` のコメント） |
 | `errorprone`（コンパイル時のみ） | Error Prone 2.53.0、NullAway 0.14.4 |
 | `nullawayProbe`（`errorprone` を継承） | `NullAwayProbeTest` に渡す Error Prone のクラスパス |
 | `testFixturesApi` | ArchUnit（`archunit-junit5`）1.5.1 |
 | `testImplementation` / `testRuntimeOnly` | JUnit BOM 5.13.4、`junit-jupiter`、`junit-platform-launcher` |
+| Gradle プラグイン | Error Prone 5.2.0、Spotless 8.12.0、`jacoco`（ツール 0.8.16） |
 
-JDK のモジュール：`java.base`。テストは `jdk.httpserver`、`java.net.http`、`java.compiler`／`jdk.compiler`（`NullAwayProbeTest`。`tasks.test` の `--add-exports`／`--add-opens` で内部パッケージを開く）も使う。`module-info.java` はない。
+JDK のモジュール：`java.base`。テストは `jdk.httpserver`、`java.net.http`、`java.compiler`／`jdk.compiler`（`tasks.test` の `--add-exports`／`--add-opens` で内部パッケージを開く）も使う。`module-info.java` はない。
+
+このワークフローの 2 メソッドは JDK の API（`Files`、`InputStream`、`StandardOpenOption`）だけで作れ、外部依存は増えない見込みである。
 
 ## 内部依存（ソースセット間）
 
@@ -46,9 +49,12 @@ flowchart LR
 | `SpacePath` ⇔ `SpacePathSupport` | 同じパッケージ内の相互参照（`permits` と `create`） |
 | `TransferPolicy` | `FileSpacesConfig`、`TransferRule`、`TransferAction` |
 | `SpaceDefinition` | `SpacePathSupport`、`InvalidSpacePathException` |
-| テスト | `SpaceTestSupport` ← 12 のテストクラス。`TestConfigs` ← ほぼすべてのテストと `OverheadBenchmark`。`FileSpaceArchRulesTest` ← `FileSpaceArchRules`、`samples/*` |
+| テスト | `SpaceTestSupport` ← 多くのテストクラス。`TestConfigs` ← ほぼすべてのテストと `OverheadBenchmark`。`FileSpaceArchRulesTest` ← `FileSpaceArchRules`、`samples/*` |
 
-## このワークフローとの関係
+## このワークフローの変更の波及
 
-- ライセンスヘッダの検査とカバレッジは、どちらも Gradle のプラグインとしてビルドに加わる見込みで、main の実行時の依存（JSpecify だけ）は変わらない。
-- カバレッジの計測は `tasks.test` の JVM に掛かるため、`nullawayProbe` の構成と `--add-exports` の引数がすでにある `tasks.test`（`build.gradle.kts:70-86`）との共存を確かめる必要がある（`code-quality-assessment.md` を参照）。
+| 変更 | 影響を受けるもの |
+|------|-----------------|
+| `SpacePath` に抽象メソッドを足す | 実装は `DefaultSpacePath` だけ（sealed）なので、利用側の実装を壊さない。default メソッドにすれば `DefaultSpacePath` の変更も要らない |
+| `FileSpaceManager` に抽象メソッドを足す | 実装は `DefaultFileSpaceManager` だけ（パッケージ内）。ただし公開 interface なので、利用側がテスト用に独自実装していれば壊れる（default メソッドにするかは設計で決める） |
+| `DefaultFileSpaceManager` の private メソッドの再利用 | `copyAtomically`・`installFile`・`installByMove` を共有する。copy / move の既存テスト（`AtomicCopyTest`、`CopyMoveTest`）が回帰の確認になる |
