@@ -1,0 +1,273 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package cherry.filespace;
+
+import static cherry.filespace.TestConfigs.FUNC_INGEST;
+import static cherry.filespace.TestConfigs.FUNC_SFTP_A_ROOT;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** bytes-extension-api FR3、FR4：全部読む（readAllBytes）と全部書く（write）。 */
+class BytesOperationsTest extends SpaceTestSupport {
+
+    private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
+    private final FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
+
+    private Path ingestDir() {
+        return functionDir(FUNC_INGEST);
+    }
+
+    /** 0〜255 のすべてのバイト値を含む内容。 */
+    private static byte[] allByteValues() {
+        byte[] data = new byte[256];
+        for (int i = 0; i < data.length; i++) {
+            data[i] = (byte) i;
+        }
+        return data;
+    }
+
+    /** シンボリックリンクを作る。作れない環境では、そのテストを飛ばす。 */
+    private static void symlinkOrSkip(Path link, Path target) {
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (IOException | UnsupportedOperationException e) {
+            assumeTrue(false, "シンボリックリンクを作れない環境: " + e);
+        }
+    }
+
+    // ---- 全部読む（FR3） ----
+
+    /** FR3.1：書いた内容（バイナリ）と同じバイト列が返る。 */
+    @Test
+    void readAllBytesReturnsBinaryContent() throws IOException {
+        byte[] data = allByteValues();
+        Files.createDirectories(ingestDir().resolve("dir"));
+        Files.write(ingestDir().resolve("dir/data.bin"), data);
+        try (FileSpaceManager manager = spaces.openManager()) {
+            byte[] read = callAs(FUNC_INGEST, () -> manager.readAllBytes(ingest.path("dir/data.bin")));
+            assertArrayEquals(data, read);
+        }
+    }
+
+    /** FR3.4：空のファイルでは、長さ 0 の配列が返る。 */
+    @Test
+    void readAllBytesOfEmptyFileReturnsEmptyArray() throws IOException {
+        writeRaw(ingestDir().resolve("empty.txt"), "");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            byte[] read = callAs(FUNC_INGEST, () -> manager.readAllBytes(ingest.path("empty.txt")));
+            assertEquals(0, read.length);
+        }
+    }
+
+    /** FR3.2：他の機能ID領域のファイルは読めない（一覧できる領域でも）。 */
+    @Test
+    void readAllBytesRejectsOtherFunctionSpace() throws IOException {
+        writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("a.txt"), "partner");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.readAllBytes(sftpA.path("a.txt"))));
+        }
+    }
+
+    /** FR3.2：領域外を指すシンボリックリンクは、実パスの検証で拒否する。 */
+    @Test
+    void readAllBytesRejectsSymlinkToOutside() throws IOException {
+        Path secret = outside.resolve("secret.txt");
+        Files.writeString(secret, "secret");
+        Files.createDirectories(ingestDir());
+        symlinkOrSkip(ingestDir().resolve("evil.txt"), secret);
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.readAllBytes(ingest.path("evil.txt"))));
+        }
+    }
+
+    /** FR3.2：通常のファイルでない（ディレクトリ）ものは読まない。 */
+    @Test
+    void readAllBytesRejectsDirectory() throws IOException {
+        Files.createDirectories(ingestDir().resolve("dir"));
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.readAllBytes(ingest.path("dir"))));
+        }
+    }
+
+    /** FR3.2：存在しないファイルは SpaceIoException。 */
+    @Test
+    void readAllBytesOfMissingFileFails() {
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e = assertThrows(SpaceIoException.class,
+                        () -> manager.readAllBytes(ingest.path("missing.txt")));
+                assertInstanceOf(NoSuchFileException.class, e.getCause());
+            });
+        }
+    }
+
+    /**
+     * FR3.3：上限を超えるファイルは、読まずに SpaceIoException（原因は IOException）。上限ちょうどは読める。
+     * あわせて、上限まで読む処理に上限より長いストリームを渡すと、打ち切って IOException になる
+     * （大きさを見てから読み終わるまでに伸びた場合）。
+     */
+    @Test
+    void readAllBytesRejectsContentOverLimit() throws IOException {
+        writeRaw(ingestDir().resolve("ten.txt"), "0123456789");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            DefaultFileSpaceManager impl = (DefaultFileSpaceManager) manager;
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e = assertThrows(SpaceIoException.class,
+                        () -> impl.readAllBytesUpTo(ingest.path("ten.txt"), 9));
+                assertInstanceOf(IOException.class, e.getCause());
+                assertArrayEquals("0123456789".getBytes(StandardCharsets.UTF_8),
+                        impl.readAllBytesUpTo(ingest.path("ten.txt"), 10));
+            });
+        }
+        assertEquals(Integer.MAX_VALUE - 8, DefaultFileSpaceManager.MAX_READ_BYTES);
+
+        byte[] eleven = new byte[11];
+        assertThrows(IOException.class,
+                () -> DefaultFileSpaceManager.readUpTo(new ByteArrayInputStream(eleven), 10));
+        assertEquals(10, DefaultFileSpaceManager.readUpTo(new ByteArrayInputStream(new byte[10]), 10).length);
+    }
+
+    // ---- 全部書く（FR4） ----
+
+    /** FR4.1〜FR4.3：書いて読むと同じ内容になり、親ディレクトリが作られ、一時名が残らない。自一時領域でも同じ。 */
+    @Test
+    void writeThenReadReturnsSameContent() throws IOException {
+        byte[] data = allByteValues();
+        try (FileSpaceManager manager = spaces.openManager()) {
+            TempSpace temp = manager.createTempSpace();
+            runAs(FUNC_INGEST, () -> {
+                manager.write(ingest.path("new/dir/data.bin"), data, false);
+                assertArrayEquals(data, manager.readAllBytes(ingest.path("new/dir/data.bin")));
+                manager.write(temp.path("t/data.bin"), data, true);
+                assertArrayEquals(data, manager.readAllBytes(temp.path("t/data.bin")));
+            });
+            assertTrue(Files.isDirectory(ingestDir().resolve("new/dir")), "親ディレクトリが作られる");
+            assertArrayEquals(data, Files.readAllBytes(ingestDir().resolve("new/dir/data.bin")));
+            assertEquals(List.of(), reservedEntries(ingestDir().resolve("new/dir")));
+            assertEquals(List.of(), reservedEntries(tempRootDir().resolve(temp.id()).resolve("t")));
+        }
+    }
+
+    /** FR4.7：長さ 0 の配列を書くと、空のファイルになる。 */
+    @Test
+    void writeEmptyArrayCreatesEmptyFile() throws IOException {
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> manager.write(ingest.path("empty.bin"), new byte[0], false));
+        }
+        Path file = ingestDir().resolve("empty.bin");
+        assertTrue(Files.isRegularFile(file));
+        assertEquals(0, Files.size(file));
+    }
+
+    /** FR4.4：overwrite=false で既にあると SpaceIoException になり、既存の内容が残る。一時名も残らない。 */
+    @Test
+    void writeWithoutOverwriteFailsWhenFileExists() throws IOException {
+        writeRaw(ingestDir().resolve("a.txt"), "existing");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e = assertThrows(SpaceIoException.class,
+                        () -> manager.write(ingest.path("a.txt"), "new".getBytes(StandardCharsets.UTF_8), false));
+                assertInstanceOf(FileAlreadyExistsException.class, e.getCause());
+            });
+        }
+        assertEquals("existing", Files.readString(ingestDir().resolve("a.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+
+    /** FR4.4：overwrite=true で既存の内容が置き換わる。一時名は残らない。 */
+    @Test
+    void writeWithOverwriteReplacesContent() throws IOException {
+        writeRaw(ingestDir().resolve("a.txt"), "existing and longer");
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> manager.write(ingest.path("a.txt"), "new".getBytes(StandardCharsets.UTF_8), true));
+        }
+        assertEquals("new", Files.readString(ingestDir().resolve("a.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+
+    /** FR4.2：他の機能ID領域には書けない。既存の対象がディレクトリなら書かない。 */
+    @Test
+    void writeRejectsOtherFunctionSpaceAndDirectory() throws IOException {
+        Files.createDirectories(ingestDir().resolve("dir"));
+        byte[] data = "x".getBytes(StandardCharsets.UTF_8);
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> {
+                assertThrows(SpaceAccessDeniedException.class, () -> manager.write(sftpA.path("a.txt"), data, true));
+                assertThrows(SpaceAccessDeniedException.class, () -> manager.write(ingest.path("dir"), data, true));
+                assertThrows(SpaceAccessDeniedException.class, () -> manager.write(ingest.path("dir"), data, false));
+            });
+        }
+        assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("a.txt")));
+        assertTrue(Files.isDirectory(ingestDir().resolve("dir")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+
+    /** FR4.7、計画で決めたこと 3：data が null なら、権限のない領域を指していても NullPointerException。 */
+    @Test
+    void writeChecksNullDataBeforePermission() {
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> {
+                assertThrows(NullPointerException.class, () -> manager.write(sftpA.path("a.txt"), null, false));
+                assertThrows(NullPointerException.class, () -> manager.write(ingest.path("a.txt"), null, true));
+            });
+        }
+        assertFalse(Files.exists(ingestDir().resolve("a.txt")));
+    }
+
+    /**
+     * FR4.4、FR4.5、計画で決めたこと 1：置き換えの付け替えがアトミックにできない（AtomicMoveNotSupportedException）と
+     * SpaceIoException になり、既存の内容が残り、一時名も残らない。アトミックでない書き方には切り替えない。
+     */
+    @Test
+    void writeFailsWhenAtomicReplaceUnsupported() throws IOException {
+        writeRaw(ingestDir().resolve("a.txt"), "existing");
+        AtomicMover unsupported = (source, target) -> {
+            throw new AtomicMoveNotSupportedException(source.toString(), target.toString(), "模擬：アトミックな移動に非対応");
+        };
+        try (FileSpaceManager manager = spaces.openManager(unsupported, LinkCreator.DEFAULT)) {
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e = assertThrows(SpaceIoException.class,
+                        () -> manager.write(ingest.path("a.txt"), "new".getBytes(StandardCharsets.UTF_8), true));
+                assertInstanceOf(AtomicMoveNotSupportedException.class, e.getCause());
+                assertThrows(SpaceIoException.class,
+                        () -> manager.write(ingest.path("b.txt"), "new".getBytes(StandardCharsets.UTF_8), true));
+            });
+        }
+        assertEquals("existing", Files.readString(ingestDir().resolve("a.txt")));
+        assertFalse(Files.exists(ingestDir().resolve("b.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+}

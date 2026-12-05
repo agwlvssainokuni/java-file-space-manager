@@ -85,7 +85,7 @@
 
 ### Step 6: 全部読む・全部書くのテストを書いて動かす（FR3、FR4）
 
-- [ ] 新しい `src/test/java/cherry/filespace/BytesOperationsTest.java` を作る。既存の `SpaceTestSupport` と `FileSpaces#openManager(AtomicMover, LinkCreator)` を使う。
+- [x] 新しい `src/test/java/cherry/filespace/BytesOperationsTest.java` を作る。既存の `SpaceTestSupport` と `FileSpaces#openManager(AtomicMover, LinkCreator)` を使う。
   - **全部読む（7 件）**：
     1. 書いた内容と同じバイト列が返る（バイナリ）。
     2. 空のファイルで、長さ 0 の配列が返る。
@@ -102,9 +102,9 @@
     5. 他の機能ID領域では `SpaceAccessDeniedException`。既存の対象がディレクトリでも `SpaceAccessDeniedException`。
     6. `data` が null なら、権限のない領域を指していても `NullPointerException`（検査の順序）。
     7. 付け替えが失敗する（`AtomicMover` を差し替えて `AtomicMoveNotSupportedException` を投げる）と `SpaceIoException` になり、既存の内容が残り、一時名が残らない。
-- [ ] 新しいファイルに `./gradlew spotlessApply --offline` でヘッダを付ける。
-- [ ] `./gradlew test --offline --tests 'cherry.filespace.BytesOperationsTest'` を動かし、合格することを確かめる。
-- [ ] コミットする。
+- [x] 新しいファイルに `./gradlew spotlessApply --offline` でヘッダを付ける。
+- [x] `./gradlew test --offline --tests 'cherry.filespace.BytesOperationsTest'` を動かし、合格することを確かめる。
+- [x] コミットする。
 
 ### Step 7: 文書を書く（FR5.2、FR5.3）
 
