@@ -3,7 +3,6 @@
 ## Sources
 
 - [desc] Initial description: "メソッド追加検討。SpacePath でファイル名の拡張子のみ、拡張子なしを取得するメソッド。FileSpaceManagerに全部読んでbyte[]返却、byte[]を全部書くメソッド。\n推奨どおりでワークフロー始めて"
-- [scope] Workflow-selected scope: `poc`.
 - [Q1]〜[Q7]：`intent-capture-questions.md` の確認済みの回答
 
 ## Problem Statement

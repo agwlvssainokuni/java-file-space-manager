@@ -4,7 +4,7 @@
 
 - [desc] Initial description: "メソッド追加検討。SpacePath でファイル名の拡張子のみ、拡張子なしを取得するメソッド。FileSpaceManagerに全部読んでbyte[]返却、byte[]を全部書くメソッド。\n推奨どおりでワークフロー始めて"
 - [scope] Workflow-selected scope: `poc`.
-- [memory:M1] `aidlc/spaces/default/memory/team.md#Corrections`: "- 選択肢を示すときは、AI の推奨（Recommended）とその理由もあわせて示す。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:2bca4cced6f0d85c20a4fa4d60a93099b330b8560dc4afe3c37627d545b71b7a -->"
+- [memory:M1] `aidlc/spaces/default/memory/team.md#Corrections`: "選択肢を示すときは、AI の推奨（Recommended）とその理由もあわせて示す。 (learned 2026-12-04)"
 
 依頼の内容と、チャットで合意した推奨（拡張子の切り方、全部読む・全部書くメソッドの方針）を、意図として記録するための確認です。各問に私の推奨（Recommended）と理由を付けています（[memory:M1]）。細かな仕様（空ファイル、上書き、2GB を超える場合など）は、次の要件定義で確認します。
 

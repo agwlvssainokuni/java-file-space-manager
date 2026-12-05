@@ -401,3 +401,129 @@
 **Summary Authorization Id**: 56c862c6968dca141138947731bb4458e3f5f56e0afb85c9557a1a1ee63d6978
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:10:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38f40be5
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-05T01:10:54Z
+**Event**: SENSOR_FAILED
+**Fire id**: 38f40be5
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+**Detail path**: aidlc/spaces/default/intents/261205-bytes-extension-api/.aidlc-engine/sensors/intent-capture/claim-sources-38f40be5.md
+**Findings count**: 2
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:10:54Z
+**Event**: SENSOR_FIRED
+**Fire id**: 431c2ab1
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:10:54Z
+**Event**: SENSOR_PASSED
+**Fire id**: 431c2ab1
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: b4738884
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/stakeholder-map.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: b4738884
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/stakeholder-map.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5117357d
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-capture-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5117357d
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-capture-questions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: b560ca01
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:10:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: b560ca01
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+**Duration ms**: 77
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T01:11:04Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-statement.md
+**Context**: ideation > intent-capture > intent-statement.md
+**Summary Authorization Id**: 56c862c6968dca141138947731bb4458e3f5f56e0afb85c9557a1a1ee63d6978
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T01:11:07Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-bytes-extension-api/ideation/intent-capture/intent-capture-questions.md
+**Context**: ideation > intent-capture > intent-capture-questions.md
+**Summary Authorization Id**: 56c862c6968dca141138947731bb4458e3f5f56e0afb85c9557a1a1ee63d6978
+
+---
