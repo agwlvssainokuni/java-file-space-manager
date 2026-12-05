@@ -13,7 +13,7 @@ B. `extension()` は `Optional<String>` を返す（拡張子がなければ空�
 C. 拡張子にドットを含める（`.txt`）。ほかは A と同じ。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [アーキテクト] 切り方の規則（先頭のドット、末尾のドット）
 
@@ -23,7 +23,7 @@ A. 先頭がドットだけの名前（`.hidden`）は拡張子なしとし、`b
 B. 先頭のドットも区切りとみなす（`.hidden` は拡張子 `hidden`、名前は空文字。Guava の `getFileExtension` と同じ）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [開発者] `readAllBytes` の大きさの扱い
 
@@ -34,7 +34,7 @@ B. 上限を `Integer.MAX_VALUE`（2GB ちょうど）にし、それ以外は A
 C. 上限の判定はせず、JDK の動き（`OutOfMemoryError`）に任せる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [アーキテクト] `write` のアトミックな書き方と上書き
 
@@ -49,7 +49,7 @@ B. `overwrite=false` だけをアトミックにし、`overwrite=true` は `newO
 C. どちらもアトミックにしない（`newOutputStream` で書くのと同じ）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [アーキテクト] `FileSpaceManager` へのメソッドの足し方
 
@@ -59,7 +59,7 @@ A. 抽象メソッドとして足し、`DefaultFileSpaceManager` で実装する
 B. default メソッドとして足す。default の中身はストリームで書く（アトミックではない）。`DefaultFileSpaceManager` では、アトミックな書き方で上書きする。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [プロダクト] 「定型のコードが減った」ことの確かめ方（意図の段階のレビュー指摘）
 
@@ -67,4 +67,20 @@ A. README に、新しいメソッドを使うと 1 行で読み書きと拡張�
 B. 確かめない（成功の基準は、メソッドの追加とテストだけ）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- `extension()` / `baseName()` の形（Q1）：`String` を返す。拡張子がなければ空文字。拡張子にドットは含めない。大文字と小文字はそのまま。領域ルートでは、どちらも空文字。
+- 切り方（Q2）：最後のドットで分ける。先頭がドットだけの名前（`.hidden`）と、末尾がドットの名前（`a.`）は拡張子なしで、`baseName()` は `fileName()` と同じ。`.hidden.txt` は拡張子 `txt`、名前 `.hidden`。
+- `readAllBytes` の大きさ（Q3）：読む前に大きさを見て、`Integer.MAX_VALUE - 8` バイトを超えていれば `SpaceIoException`。読む途中で伸びて超えた場合も、打ち切って `SpaceIoException`。ほかの上限はなし。
+- `write` の書き方（Q4）：必ず一時名に書いてから確定する。`overwrite=false` はコピーと同じ付け替え（既にあれば `SpaceIoException`）。`overwrite=true` は一度で置き換え（権限・所有者・ハードリンクは引き継がない。Javadoc に書く）。失敗したら一時名を消す。`fsync` はしない。
+- メソッドの足し方（Q5）：`FileSpaceManager` に抽象メソッドとして足し、`DefaultFileSpaceManager` で実装する。
+- 定型のコードの削減の確かめ方（Q6）：README に 1 行で使える例を載せる。数値では測らない。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
