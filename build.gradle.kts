@@ -1,4 +1,21 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import net.ltgt.gradle.errorprone.errorprone
+import java.util.concurrent.Callable
 
 plugins {
     `java-library`
@@ -139,6 +156,13 @@ val javaHeaderDelimiter = """(package |import |/\*\*|@)"""
 spotless {
     // Gradle のすべての Java のソースセット（Spotless の既定の対象）
     java {
+        licenseHeader(licenseHeader, javaHeaderDelimiter)
+    }
+    // Gradle のすべての Java のソースセットの package-info.java。
+    // Spotless の java は package-info.java と module-info.java を licenseHeader の対象から外すため、
+    // ここで別の format として対象にする。ソースセットは実行時に集めるので、今後加わるものも対象になる。
+    format("javaPackageInfo") {
+        target(files(Callable { sourceSets.map { it.allJava.matching { include("**/package-info.java") } } }))
         licenseHeader(licenseHeader, javaHeaderDelimiter)
     }
     // NullAway の効き目の確認用のソース（リソースなので、Java のソースセットに入らない）

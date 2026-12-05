@@ -46,15 +46,15 @@
 
 ### Step 3: すべての対象にヘッダを付ける（FR1.5、FR2.3／BR1.3、BR1.4、BR2.3）
 
-- [ ] `./gradlew spotlessApply --offline` を実行する。
-- [ ] `git diff` で、すべての変更が「先頭のヘッダと空行 1 行の追加」だけであることを確かめる。
-- [ ] 4 つの `package-info.java` で、Javadoc・`@NullMarked`・`package`・`import` の行が残っていることを確かめる。
+- [x] `./gradlew spotlessApply --offline` を実行する。
+- [x] `git diff` で、すべての変更が「先頭のヘッダと空行 1 行の追加」だけであることを確かめる。
+- [x] 4 つの `package-info.java` で、Javadoc・`@NullMarked`・`package`・`import` の行が残っていることを確かめる。
   - main：`src/main/java/cherry/filespace/package-info.java`、`src/main/java/cherry/filespace/config/package-info.java`
   - nullaway-probe：`src/test/resources/nullaway-probe/clean/probe/package-info.java`、`src/test/resources/nullaway-probe/violation/probe/package-info.java`
-- [ ] Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/**`）と Markdown が変わっていないことを確かめる（BR1.5）。
-- [ ] `./gradlew spotlessCheck --offline` が合格することを確かめる。
-- [ ] `./gradlew build --offline` が成功し、203 件が合格することを確かめる。特に、`NullAwayProbeTest` と本体の NullAway の検査（`compileJava`）が通ること。
-- [ ] コミットする。
+- [x] Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/**`）と Markdown が変わっていないことを確かめる（BR1.5）。
+- [x] `./gradlew spotlessCheck --offline` が合格することを確かめる。
+- [x] `./gradlew build --offline` が成功し、203 件が合格することを確かめる。特に、`NullAwayProbeTest` と本体の NullAway の検査（`compileJava`）が通ること。
+- [x] コミットする。
 
 ### Step 4: ヘッダの確認の効き目を手で確かめる（FR2.2／BR1.2、BR2.4）
 
