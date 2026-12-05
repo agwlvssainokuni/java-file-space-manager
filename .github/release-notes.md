@@ -8,10 +8,10 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 
 | ファイル | 中身 | 実行時に必要なもの |
 |---|---|---|
-| `java-file-space-manager-@VERSION@.jar` | 本体 | Java 25、`org.jspecify:jspecify:1.0.0` |
+| `java-file-space-manager-@VERSION@.jar` | 本体 | Java 25、`@JSPECIFY@` |
 | `java-file-space-manager-@VERSION@-sources.jar` | 本体のソース（IDE で参照する） | ― |
 | `java-file-space-manager-@VERSION@-javadoc.jar` | 本体の Javadoc（IDE で参照する） | ― |
-| `java-file-space-manager-@VERSION@-test-fixtures.jar` | 利用側のアプリのテストに入れる ArchUnit のルール（`FileSpaceArchRules`） | 本体、`com.tngtech.archunit:archunit-junit5:1.5.1` |
+| `java-file-space-manager-@VERSION@-test-fixtures.jar` | 利用側のアプリのテストに入れる ArchUnit のルール（`FileSpaceArchRules`） | 本体、`@ARCHUNIT@` |
 | `SHA256SUMS` | 上の jar の SHA-256 | ― |
 
 Maven リポジトリには公開していません。jar を直接使うときは、上の「実行時に必要なもの」も依存関係に加えてください。ソースから複合ビルド（`includeBuild`）で取り込む方法は [README](https://github.com/agwlvssainokuni/java-file-space-manager/blob/@TAG@/README.md) にあります。

@@ -78,13 +78,26 @@ jobs:
         run: sha256sum *.jar > SHA256SUMS
 
       # 説明文は .github/release-notes.md のひな形から作り、その後ろに前のタグからの変更点を自動で付ける。
+      # 依存の座標は build.gradle.kts から取り出す（Dependabot が版を上げても説明文がずれないように）。
       # 0.x の間はプレリリースとして出す。
       - name: リリースの作成
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          sed -e "s/@TAG@/${TAG}/g" -e "s/@VERSION@/${TAG#v}/g" .github/release-notes.md > "${RUNNER_TEMP}/release-notes.md"
+          jspecify=$(grep -oE 'org\.jspecify:jspecify:[^"]+' build.gradle.kts)
+          archunit=$(grep -oE 'com\.tngtech\.archunit:archunit-junit5:[^"]+' build.gradle.kts)
+          if [ -z "${jspecify}" ] || [ -z "${archunit}" ]; then
+            echo "::error::build.gradle.kts から依存の座標を取り出せません"
+            exit 1
+          fi
+          sed -e "s/@TAG@/${TAG}/g" -e "s/@VERSION@/${TAG#v}/g" \
+              -e "s/@JSPECIFY@/${jspecify}/g" -e "s/@ARCHUNIT@/${archunit}/g" \
+              .github/release-notes.md > "${RUNNER_TEMP}/release-notes.md"
+          if grep -q '@[A-Z]*@' "${RUNNER_TEMP}/release-notes.md"; then
+            echo "::error::説明文に置き換えていない @...@ が残っています"
+            exit 1
+          fi
           prerelease=()
           case "${TAG}" in
             v0.*) prerelease=(--prerelease) ;;
