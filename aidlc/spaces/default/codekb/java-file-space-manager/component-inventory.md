@@ -3,114 +3,138 @@
 ## 本体：`cherry.filespace`
 
 ### FileSpaces
-- 公開・final。設定から領域ルートを初期化し、`FileSpaceManager` を払い出す入口。不変でアプリ全体で共有する。
-- 依存：`FileSpacesConfig`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`LinkCreator`。
+設定から領域ルートを初期化し、マネージャを払い出す入口（`FileSpaces.java`、171 行）。機能ID領域のルートの表 `functionRoots`（L53）と一時領域のルート `tempRoot`（L55）、許可テーブル（L52）を持つ。不変。依存：`config.*`、`TransferPolicy`、`DefaultFileSpaceManager`、`SpaceIoException`。
 
 ### FileSpaceManager
-- 公開 interface（`AutoCloseable`）。処理単位ごとのファイル操作の窓口。スレッドセーフでない。
+ファイル操作の窓口の interface（`FileSpaceManager.java`、208 行）。13 の抽象メソッド。スレッドセーフではない。
 
 ### DefaultFileSpaceManager
-- package-private。`FileSpaceManager` の唯一の実装。権限判定、境界検証、アトミックな copy / write、一時領域の払い出しと削除。
-- 依存：`FileSpaces`、`ExecutionContext`、`PathGuard`、`SpacePathSupport`、`TransferPolicy`、`AtomicMover`、`LinkCreator`。
+`FileSpaceManager` の唯一の実装（`DefaultFileSpaceManager.java`、772 行、パッケージ内）。払い出した一時領域の表 `issuedTemps`（L66）を持つ。権限の判定（`isOwn` L442-447、`isListableOther` L453-459、`rootOf` L462-474、`requireDirect` L477-484、`checkTransfer` L494-540）、アトミックなコピーと書き込み（L590-680）、ツリーの走査（L688-771）を行う。依存：`FileSpaces`、`ExecutionContext`、`TransferPolicy`、`PathGuard`、`SpacePathSupport`、`AtomicMover`、`LinkCreator`、例外。
 
 ### PathGuard
-- package-private。実パスへの解決と、領域ルート配下にあることの検証。
+実パスによる境界検証（`PathGuard.java`、126 行、パッケージ内）。`resolveFollowing`（リンクをたどる。L51-79）、`resolveEntry`（末尾はリンク自体。L96-109）、`isSymbolicLink`。
 
 ### SpacePathSupport
-- 公開・final。相対パスの検証（`validate`）と `SpacePath` の生成（`create`）。予約接頭辞 `.filespace-tmp-`。`SpacePath` の唯一の実装 `DefaultSpacePath` を持つ。
+相対パスの検証と `SpacePath` の唯一の実装 `DefaultSpacePath`（`SpacePathSupport.java`、158 行）。予約接頭辞 `.filespace-tmp-`（L34）の判定は大文字小文字を区別しない（L103-105）。
 
 ### SpacePath
-- 公開 sealed interface。領域と検証済み相対パスの組。
+領域と相対パスの組（sealed interface。`SpacePath.java`、136 行）。`extension()` と `baseName()` は default メソッド。
 
 ### Space
-- 公開 sealed interface。`FunctionSpace` と `TempSpace` だけを許す。
+領域の sealed interface（`Space.java`、49 行）。`permits TempSpace, FunctionSpace`（L25）。
 
 ### FunctionSpace
-- 公開 record。機能IDの領域のハンドル。
+機能ID領域の record（`FunctionSpace.java`、54 行）。`id()` は機能ID。
 
 ### TempSpace
-- 公開 record。処理ごとに払い出す一時領域のハンドル。
+一時領域の record（`TempSpace.java`、53 行）。ID は UUID。
 
 ### SpaceEntry
-- 公開 record。`listFiles` の要素。
+一覧の要素の record（`SpaceEntry.java`、56 行）。
 
 ### ExecutionContext
-- 公開・final。`FUNCTION_ID`（`ScopedValue<String>`）を持つ。
+現在の機能IDの `ScopedValue`（`ExecutionContext.java`、33 行）。
 
 ### TransferPolicy
-- 公開・final。明示の許可ルールの表。不変。
+明示の許可ルールの表（`TransferPolicy.java`、103 行）。不変。
 
 ### AtomicMover
-- package-private の関数型 interface。アトミックな移動の差し替え口（テスト用）。
+アトミックな移動の差し替え口（`AtomicMover.java`、47 行、パッケージ内）。
 
 ### LinkCreator
-- package-private の関数型 interface。ハードリンクの作成の差し替え口（テスト用）。
+ハードリンクの作成の差し替え口（`LinkCreator.java`、47 行、パッケージ内）。
 
 ### SpaceException
-- 公開。実行時の失敗の非チェック例外の基底。
+例外の共通基底（`SpaceException.java`）。
 
 ### InvalidSpacePathException
-- 公開。パスの規則違反。
+パスの規則違反（`InvalidSpacePathException.java`）。
 
 ### SpaceAccessDeniedException
-- 公開。権限違反・領域外への到達など。
+権限違反など（`SpaceAccessDeniedException.java`）。
 
 ### SpaceIoException
-- 公開。I/O エラー。原因の `IOException` を必ず持つ。
+I/O エラー（`SpaceIoException.java`）。`getCause()` は `IOException`。
 
 ### package-info（cherry.filespace）
-- `@NullMarked`。
+`@NullMarked`（`package-info.java`）。
 
 ## 本体：`cherry.filespace.config`
 
 ### FileSpacesConfig
-- 公開 record。設定全体。構築時に全体の整合を検証する。
+設定全体の record と検証（`FileSpacesConfig.java`、155 行）。
 
 ### BaseDirectory
-- 公開 record。基底ディレクトリの名前と実パス。
+基底ディレクトリの record（`BaseDirectory.java`、44 行）。
 
 ### SpaceDefinition
-- 公開 record。領域の定義（機能ID領域または `@temp`）。
+領域の定義の record（`SpaceDefinition.java`、92 行）。種類は `boolean ephemeral`。`TEMP_ID = "@temp"`。依存：`SpacePathSupport`、`InvalidSpacePathException`。
 
 ### TransferRule
-- 公開 record。向きのある許可ルール。
+許可ルールの record（`TransferRule.java`、69 行）。
 
 ### TransferAction
-- 公開 enum。`COPY`、`MOVE`。
+`COPY` / `MOVE` の列挙型（`TransferAction.java`）。
 
 ### package-info（cherry.filespace.config）
-- `@NullMarked`。
+`@NullMarked`（`config/package-info.java`）。
 
 ## testFixtures：`cherry.filespace.archunit`
 
 ### FileSpaceArchRules
-- 公開・final。利用側に配る ArchUnit ルール `NO_DIRECT_FILE_ACCESS`。依存：ArchUnit。
+利用側に配る ArchUnit ルール `NO_DIRECT_FILE_ACCESS`（`FileSpaceArchRules.java`、89 行）。
 
 ## テスト側
 
 ### SpaceTestSupport
-- テストの共通の土台（`@TempDir` で基底ディレクトリを用意する）。
+テストの共通の基底クラス（`SpaceTestSupport.java`）。`@TempDir` に基底ディレクトリ 3 つと `outside` を作り、`TestConfigs.specConfig` で初期化する。`functionDir`（機能IDごとの実ディレクトリ。switch で 3 つの機能IDを列挙。L72-79）、`tempRootDir`、`runAs`、`callAs`、`write`、`read`、`writeRaw`、`chmod`、`reservedEntries`、別ファイルシステムの模擬 `CROSS_FS`。
 
 ### TestConfigs
-- テスト用の設定と機能IDの定数。
+仕様書 4.2 の構成（`TestConfigs.java`）。`@temp`（`app/temp`）、`FUNC_INGEST`（`app/functions/FUNC_INGEST`）、`FUNC_SFTP_A_ROOT`（`sftp-partner-a` 直下）、`FUNC_SFTP_B_OUT`（`sftp-partner-b/outbox`）と、許可ルール 3 つ。
 
 ### PropagationWorkload
-- Web とバッチの伝播テストで共通に使う処理。
+Web / バッチの伝播テストの共通の作業（`PropagationWorkload.java`）。
 
 ### OverheadBenchmark
-- オーバーヘッドの計測（`benchmark` タスク）。テストではない。
+オーバーヘッドの計測（テストではない。`./gradlew benchmark`）。
 
 ### NullAwayProbeTest
-- 本体と同じ NullAway の設定で確認用のソースをコンパイルし、検査が効くことを確かめる。
+NullAway の効き目の確認（`NullAwayProbeTest.java`）。テストの JVM の中で javac と Error Prone を動かす。
 
 ### FileSpaceArchRulesTest
-- ArchUnit ルールの検出・メッセージ・回帰の確認。
+ArchUnit ルールの検出と、本体・testFixtures に違反がないことの確認（`FileSpaceArchRulesTest.java`）。
 
 ### ArchUnit samples
-- `src/test/java/cherry/filespace/archunit/samples/` の違反用・非違反用のサンプル 9 つ。
+違反用のサンプル 8 つと、違反しないサンプル 1 つ（`src/test/java/cherry/filespace/archunit/samples/`）。
 
 ### NullAway probe sources
-- `src/test/resources/nullaway-probe/` の clean / violation のソース。
+`src/test/resources/nullaway-probe/clean/` と `violation/`。
 
 ### Test classes
-- そのほかのテストクラス（`AccessControlTest`、`AtomicCopyTest`、`BatchPropagationTest`、`BytesOperationsTest`、`CopyMoveTest`、`ExecutionContextTest`、`FileOperationsTest`、`FileSpacesInitTest`、`ForgedSpacePathTest`、`SpacePathTest`、`SpecialFileTest`、`TempSpaceLifecycleTest`、`TempSpacePermissionTest`、`TransferPolicyTest`、`TraversalAttackTest`、`WebPropagationTest`、`config.FileSpacesConfigTest`）。
+権限：`AccessControlTest`（8）、`TempSpacePermissionTest`（8）、`TransferPolicyTest`（6）、`ExecutionContextTest`（7）。操作：`FileOperationsTest`（9）、`BytesOperationsTest`（15）、`CopyMoveTest`（14）、`AtomicCopyTest`（15）、`SpecialFileTest`（4）、`TempSpaceLifecycleTest`（5）。境界：`TraversalAttackTest`（15）、`ForgedSpacePathTest`（7）、`SpacePathTest`（14）。初期化・設定：`FileSpacesInitTest`（6）、`config/FileSpacesConfigTest`（16）。伝播：`WebPropagationTest`（1）、`BatchPropagationTest`（2）。（括弧はテストの注釈の数）
+
+## 事例：`cherry.filespace.example`（`examples/spring-boot-sample/`）
+
+### SampleApplication
+Spring Boot の起点（`SampleApplication.java`）。
+
+### SampleProperties
+`sample.*` の設定の record（`SampleProperties.java`）。`baseDirectory`、`spaces`（機能ID → サブパス）、`tempSpace`、`prefixes`（URL の接頭辞 → 機能ID）、`allowedExtensions`。
+
+### FileSpacesConfiguration
+`SampleProperties` から `FileSpacesConfig` を組み立て、`FileSpaces` の Bean を作る（`FileSpacesConfiguration.java`）。基底ディレクトリは `app` だけ、許可ルールは空。
+
+### BaseDirectoryInitializer
+基底ディレクトリを作る（`BaseDirectoryInitializer.java`）。ArchUnit の検査から外す唯一のクラス。
+
+### FunctionIdFilter
+URL の接頭辞から機能IDを決めて `ScopedValue` に束縛する Filter（`FunctionIdFilter.java`）。
+
+### FileController
+4 つのエンドポイント（`FileController.java`）。
+
+### ApiExceptionHandler
+例外を `ProblemDetail` に変える（`ApiExceptionHandler.java`）。
+
+### Sample test classes
+`FileApiIntegrationTest`（18）、`StartupValidationTest`（10）、`ApiExceptionHandlerTest`（4）、`FileAccessArchTest`（2）。
