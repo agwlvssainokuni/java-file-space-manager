@@ -131,9 +131,9 @@
 
 ### Step 8: 全体を確かめる（NFR1〜NFR4）
 
-- [ ] `examples/spring-boot-sample` で `./gradlew clean build --warning-mode all` を実行する。警告なしで成功すること（Spotless、Error Prone、NullAway、JaCoCo を含む）を確かめる。
-- [ ] ルートで `./gradlew clean build --offline` を実行する。成功し、本体の既存のテストがすべて合格することを確かめる。本体のソースとビルドの設定が変わっていないことを `git diff` で確かめる（NFR2）。
-- [ ] コミットする（変更がある場合）。
+- [x] `examples/spring-boot-sample` で `./gradlew clean build --warning-mode all` を実行する。警告なしで成功すること（Spotless、Error Prone、NullAway、JaCoCo を含む）を確かめる。
+- [x] ルートで `./gradlew clean build --offline` を実行する。成功し、本体の既存のテストがすべて合格することを確かめる。本体のソースとビルドの設定が変わっていないことを `git diff` で確かめる（NFR2）。
+- [x] コミットする（変更がある場合）。
 
 ## FR と構成要素とステップの対応
 
