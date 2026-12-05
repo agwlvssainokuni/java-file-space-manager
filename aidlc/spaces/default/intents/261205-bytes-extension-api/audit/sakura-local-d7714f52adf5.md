@@ -2166,3 +2166,199 @@
 **Testing Contract**: sha256:db464c3ba9d9d91b12bad902bab117a688bd6f9f9ca4d69ca7e8e7dba450b71d
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:37:18Z
+**Event**: SENSOR_FIRED
+**Fire id**: 407be3a5
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 407be3a5
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-generation-plan.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4589d2a9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4589d2a9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2ec591e9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2ec591e9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-summary.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7b4870df
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7b4870df
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_FIRED
+**Fire id**: ddcb70ce
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:37:19Z
+**Event**: SENSOR_PASSED
+**Fire id**: ddcb70ce
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json
+**Duration ms**: 81
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T01:37:20Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Source Work**: found in a source change since the stage started
+**Question Id**: 13b195af
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:d04bc92133fc8655713e3370bae3ae8e62d0790397239d32a5308e462462ca49
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T01:38:55Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["承認して、R-01 と R-03 を直して"]
+**Message Id**: 1ddd8ccd
+**Open Questions**: 13b195af
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-bytes-extension-api/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"358d4517381d48f5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:38:56Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Code Generation が完了しました。どう進めますか？\n\nApprove accepts the open review findings R-01 (design-notes 14.3...), R-02 (一時名の後始末のテストは、付け替えが失敗する経路（`AtomicMover` の差し替え）だけである。`Files.write`...) and R-03 (後始末の対象が `IOException` と `RuntimeException` だけで、`Error`（`OutOfMemoryError`...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: 承認して、R-01 と R-03 を直して
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T01:39:01Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: Bash; the Code Generation step went out of date
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T01:39:11Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Edit
+**Details**: Edit; the Code Generation step went out of date
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T01:39:15Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Edit
+**Details**: Edit; the Code Generation step went out of date
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T01:39:20Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: Bash; the Code Generation step went out of date
+
+---

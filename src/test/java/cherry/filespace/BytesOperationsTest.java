@@ -218,6 +218,25 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(ingestDir()));
     }
 
+    /**
+     * FR4.2、design-notes 14.3：領域内のファイルを指すシンボリックリンクに overwrite=true で書くと、
+     * リンク先のファイルが置き換わり、リンク自体は残る（newOutputStream と同じ）。一時名は残らない。
+     */
+    @Test
+    void writeWithOverwriteThroughSymlinkReplacesTarget() throws IOException {
+        Files.createDirectories(ingestDir().resolve("real"));
+        writeRaw(ingestDir().resolve("real/target.txt"), "existing");
+        Path link = ingestDir().resolve("link.txt");
+        symlinkOrSkip(link, ingestDir().resolve("real/target.txt"));
+        try (FileSpaceManager manager = spaces.openManager()) {
+            runAs(FUNC_INGEST, () -> manager.write(ingest.path("link.txt"), "new".getBytes(StandardCharsets.UTF_8), true));
+        }
+        assertTrue(Files.isSymbolicLink(link), "リンク自体は残る");
+        assertEquals("new", Files.readString(ingestDir().resolve("real/target.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+        assertEquals(List.of(), reservedEntries(ingestDir().resolve("real")));
+    }
+
     /** FR4.2：他の機能ID領域には書けない。既存の対象がディレクトリなら書かない。 */
     @Test
     void writeRejectsOtherFunctionSpaceAndDirectory() throws IOException {
