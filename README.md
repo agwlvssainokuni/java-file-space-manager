@@ -73,6 +73,7 @@ FileSpaces spaces = FileSpaces.initialize(config);
 ### Web（リクエストごと）
 
 リクエストの入口で機能IDを束縛し、リクエストごとに `FileSpaceManager` を開いて閉じます。仮想スレッドでも動きます。
+Spring Boot（MVC）に組み込む事例は [examples/spring-boot-sample](examples/spring-boot-sample/README.md) にあります。
 
 ```java
 HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
