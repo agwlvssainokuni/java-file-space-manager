@@ -9,9 +9,9 @@
 
 - 依頼は、この基盤を Spring Boot のプロジェクトへ組み込むときの事例プロジェクトを作ることである。置き場所は同じリポジトリの `examples/` で、範囲は最小限とする。[desc]
 - 解決したい問題は、組み込み方が README の説明だけでは伝わりにくいことである。次の 3 つを、動くコードで示す。[Q1]
-  - 設定から Bean を作る方法
-  - リクエストごとに機能ID を束縛する方法
-  - 例外を HTTP に変換する方法
+  - 設定から Bean を作る方法 [Q1]
+  - リクエストごとに機能ID を束縛する方法 [Q1]
+  - 例外を HTTP に変換する方法 [Q1]
 
 ## Target Customer
 
@@ -31,13 +31,13 @@
 
 - Workflow-selected scope：`bugfix`（workflow-selected。承認した計画の土台）[scope]
 - 今回入れないもの（本人が確認した製品の境界）：[Q7]
-  - Spring Boot の自動設定ライブラリ（starter）
-  - WebFlux
-  - バッチの例
-  - 画面
-  - 認証
-  - CI への組み込み
-  - 事例の公開・配布
+  - Spring Boot の自動設定ライブラリ（starter） [Q7]
+  - WebFlux [Q7]
+  - バッチの例 [Q7]
+  - 画面 [Q7]
+  - 認証 [Q7]
+  - CI への組み込み [Q7]
+  - 事例の公開・配布 [Q7]
 
 ## Assumptions & Open Questions
 

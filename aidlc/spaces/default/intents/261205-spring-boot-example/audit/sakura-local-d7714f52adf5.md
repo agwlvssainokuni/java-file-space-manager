@@ -357,3 +357,109 @@
 **Summary Authorization Id**: abf40d65a788e485d17b46a2adb495176b849fd994a4f11fb79149dd97e249ee
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 36ad08e7
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_FAILED
+**Fire id**: 36ad08e7
+**Sensor ID**: claim-sources
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+**Detail path**: aidlc/spaces/default/intents/261205-spring-boot-example/.aidlc-engine/sensors/intent-capture/claim-sources-36ad08e7.md
+**Findings count**: 10
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 85db3c97
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 85db3c97
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_FIRED
+**Fire id**: 561536c4
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/stakeholder-map.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:52:00Z
+**Event**: SENSOR_PASSED
+**Fire id**: 561536c4
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/stakeholder-map.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:52:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8bf0b8ed
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:52:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8bf0b8ed
+**Sensor ID**: required-sections
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T01:52:01Z
+**Event**: SENSOR_FIRED
+**Fire id**: d6914e49
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T01:52:01Z
+**Event**: SENSOR_PASSED
+**Fire id**: d6914e49
+**Sensor ID**: upstream-coverage
+**Stage slug**: intent-capture
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-statement.md
+**Duration ms**: 80
+
+---
