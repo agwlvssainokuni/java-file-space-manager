@@ -154,3 +154,186 @@
 **Context**: ideation > intent-capture > intent-capture-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T01:46:58Z
+**Event**: DECISION_RECORDED
+**Stage**: intent-capture
+**Decision**: Q1-Q7
+**Options**: Q1: A. 組み込み方を動くコードで示す (Recommended),Q2: A. 組み込む開発者＋API の使い勝手の確認 (Recommended),Q3: A. 事例のテスト合格・README から辿れる・本体 229 件合格 (Recommended),Q4: A. 使い勝手の改善と説明 (Recommended),Q5: A. 本人だけ (Recommended),Q6: A. None (Recommended),Q7: A. starter・WebFlux・バッチ・UI・認証・CI・公開は入れない (Recommended)
+**Recommended**: Q1: A. 組み込み方を動くコードで示す,Q2: A. 組み込む開発者＋API の使い勝手の確認,Q3: A. 事例のテスト合格・README から辿れる・本体 229 件合格,Q4: A. 使い勝手の改善と説明,Q5: A. 本人だけ,Q6: A. None,Q7: A. starter・WebFlux・バッチ・UI・認証・CI・公開は入れない
+**Question Id**: 321e5614
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:77593c7b59849c15a3b0def571f9e2e4e34629cd5b6db3ad4c9d8f9c737da701
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T01:47:59Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)","A (Recommended)","A (Recommended)","A (Recommended)"]
+**Message Id**: 91d3b8bd
+**Open Questions**: 321e5614
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md","entries":{"Sources":"370b333baf54e733","Q1":"3ac683afec3fe8ca","Q2":"b27f9c5c2aa6afba","Q3":"da66d30b41b785f6","Q4":"4e6563c14b987c25","Q5":"05703238bebc4509","Q6":"9203837ad6641999","Q7":"52dfa988f7e8de56"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:47:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. 解決したい問題は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:47:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q2. 誰のため？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:47:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q3. 成功の基準は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:47:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q4. きっかけは？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T01:48:58Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)","A (Recommended)","A (Recommended)"]
+**Message Id**: 3a4d3bbe
+**Open Questions**: 321e5614
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md","entries":{"Sources":"370b333baf54e733","Q1":"3ac683afec3fe8ca","Q2":"b27f9c5c2aa6afba","Q3":"da66d30b41b785f6","Q4":"4e6563c14b987c25","Q5":"05703238bebc4509","Q6":"9203837ad6641999","Q7":"52dfa988f7e8de56"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:48:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q5. 関係者と、決める人は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:48:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q6. 報告の決まりは？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:48:59Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q7. 今回入れないものは？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T01:49:07Z
+**Event**: QUESTION_ANSWERED
+**Stage**: intent-capture
+**Details**: Q1-Q7: A
+**Message Id**: 3a4d3bbe
+**Person Reply**: A (Recommended)\nA (Recommended)\nA (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T01:49:07Z
+**Event**: DECISION_RECORDED
+**Stage**: intent-capture
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md
+**Question Id**: 00f11a73
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:c2af10bf217a28b83dea2181bbf5813b1ae023b4d365983a69aaba8bd0872af4
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T01:51:41Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 1d14581f
+**Open Questions**: 321e5614, 00f11a73
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md","entries":{"Sources":"370b333baf54e733","Q1":"3ac683afec3fe8ca","Q2":"b27f9c5c2aa6afba","Q3":"da66d30b41b785f6","Q4":"4e6563c14b987c25","Q5":"05703238bebc4509","Q6":"9203837ad6641999","Q7":"52dfa988f7e8de56","Consolidated Summary Confirmation":"e30b9792e91ff54a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T01:51:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 00f11a73
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T01:51:46Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: intent-capture
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/ideation/intent-capture/intent-capture-questions.md
+**Questions SHA-256**: d46d56baa592e790e258de669d16e0ea6168d489707a4ebdd756258e8540ccef
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 1d14581f
+**Message Ids**: 91d3b8bd,1d14581f
+**Person Reply**: A (Recommended)\nA (Recommended)\nA (Recommended)\nA (Recommended)\nLooks correct
+**Summary Authorization Id**: abf40d65a788e485d17b46a2adb495176b849fd994a4f11fb79149dd97e249ee
+**Git Name**: agwlvssainokuni
+
+---

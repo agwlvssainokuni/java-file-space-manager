@@ -15,7 +15,7 @@ B. Spring Boot との統合ライブラリ（自動設定）を作る。
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [プロダクト] 誰のためか
 
@@ -24,7 +24,7 @@ B. 基盤の開発者だけ（内部の検証用）。
 C. Not identified
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [プロダクト] 成功の基準
 
@@ -36,7 +36,7 @@ B. 事例アプリがビルドできて起動すること（テストは問わ�
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [プロダクト] きっかけ
 
@@ -45,7 +45,7 @@ B. 特定のプロジェクトへの導入が決まっている。
 C. Not applicable
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [プロダクト] 関係者と、決める人
 
@@ -54,7 +54,7 @@ B. ほかの関係者がいる（Other に書いてください）。
 C. Not identified
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [プロダクト] 報告の決まり
 
@@ -62,7 +62,7 @@ A. None（承認の段階ごとの確認だけ）。 — (Recommended) これま
 B. 定期的な報告が要る。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [プロダクト] 今回入れないもの
 
@@ -78,4 +78,21 @@ B. None（入れないものは特にない）
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 問題（Q1）：この基盤を Spring Boot のアプリに組み込む方法（設定から Bean、リクエストごとの機能ID の束縛、例外の HTTP への変換）を、動くコードで示す。
+- 対象（Q2）：基盤を Spring Boot に組み込む開発者。基盤の開発者が API の使い勝手を確かめる目的にも使う。
+- 成功の基準（Q3）：事例アプリがビルドでき、MockMvc と ArchUnit のテストが合格する。README から事例へたどれる。基盤の本体の 229 件が変わらず合格する。
+- きっかけ（Q4）：使い勝手の改善と、利用者への説明。
+- 関係者（Q5）：依頼者本人だけで、本人が範囲と優先度を決める。
+- 報告（Q6）：なし（段階ごとの承認だけ）。
+- 入れないもの（Q7）：自動設定ライブラリ（starter）、WebFlux、バッチの例、画面、認証、CI への組み込み、公開・配布。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
