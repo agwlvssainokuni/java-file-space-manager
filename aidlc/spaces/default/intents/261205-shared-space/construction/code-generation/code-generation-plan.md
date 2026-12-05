@@ -122,10 +122,10 @@
 
 ### Step 10: 全体を確かめる（BR9.1〜BR9.3、NFR1〜NFR3）
 
-- [ ] ルートで `./gradlew clean build --offline` を実行する。警告なしで成功し（Spotless、Error Prone、NullAway、`-Werror`、ArchUnit、JaCoCo）、テストがすべて合格することを確かめる。
-- [ ] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample clean build --warning-mode all` を実行し、同じく確かめる。
-- [ ] Step 1 のコミットとの差分で、既存のテストのファイルが変わっていないこと（NFR2）と、公開 API の変化が BR9.3 に挙げたものだけであること（NFR3）を確かめる。
-- [ ] コミットする（変更がある場合）。
+- [x] ルートで `./gradlew clean build --offline` を実行する。警告なしで成功し（Spotless、Error Prone、NullAway、`-Werror`、ArchUnit、JaCoCo）、テストがすべて合格することを確かめる。
+- [x] 事例で `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample clean build --warning-mode all` を実行し、同じく確かめる。
+- [x] Step 1 のコミットとの差分で、既存のテストのファイルが変わっていないこと（NFR2）と、公開 API の変化が BR9.3 に挙げたものだけであること（NFR3）を確かめる。
+- [x] コミットする（変更がある場合）。
 
 ## BR と FR とステップの対応
 
