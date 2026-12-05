@@ -87,4 +87,4 @@ A. 既存のファイル API と同じ形で、共用領域用のエンドポイ
 B. A に加えて、共用領域と自分の領域の間のコピー・移動のエンドポイントも足す。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
