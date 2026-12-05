@@ -2382,3 +2382,151 @@
 **Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 546c01b3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 546c01b3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+**Duration ms**: 88
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0a7ce02c
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0a7ce02c
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: cebf6f66
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: cebf6f66
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Duration ms**: 86
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 204b727f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 204b727f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: 806c5a8d
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_PASSED
+**Fire id**: 806c5a8d
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:13:03Z
+**Event**: SENSOR_FIRED
+**Fire id**: ef539ebd
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:13:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: ef539ebd
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Duration ms**: 80
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-05T04:13:04Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:b60a6cee42e94c0dd8e327ceddd0d7f7cf1808a2e3213d4a94b86930e792ed81
+**Request Id**: review:c60b28112a3b6f816ef56fad624da30f
+**Review File**: .aidlc-engine/reviews/functional-design/stage/99b97357f7ac491f/1.c60b28112a3b6f816ef56fad624da30f.review.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:13:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
