@@ -1,0 +1,158 @@
+/*
+ * Copyright 2026 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package cherry.filespace.example;
+
+import cherry.filespace.FileSpaceManager;
+import cherry.filespace.FileSpaces;
+import cherry.filespace.SpaceEntry;
+import cherry.filespace.SpacePath;
+import cherry.filespace.TempSpace;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイント（FR4）。
+ *
+ * <p>{@code {p}} は URL の接頭辞で、{@link FunctionIdFilter} が機能ID に変えて束縛する。コントローラは接頭辞を見ず、
+ * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。
+ *
+ * <p>どのメソッドでも、{@link FileSpaces#openManager()} でマネージャを開き、try-with-resources で閉じる（ADR-002）。
+ * マネージャはスレッドセーフではなく、閉じると払い出した一時領域を消すので、1 リクエストの中だけで使う。
+ *
+ * <p>{@code {*path}} は複数の階層（{@code a/b/c.txt}）を受け、Spring が URL をデコードした値を、先頭の {@code /} を
+ * 取ってから基盤の {@link SpacePath} に渡す。パスの検証（{@code ..} の拒否など）は基盤に任せる。
+ * 本文は {@code application/octet-stream} のバイト列で受け、ファイル API は直接使わない（{@code MultipartFile#transferTo}
+ * も使わない。基盤を迂回するため）。本文全体をメモリに載せるので、大きなファイルは対象外とする。
+ */
+@RestController
+public class FileController {
+
+    private final FileSpaces fileSpaces;
+    private final SampleProperties properties;
+
+    /**
+     * コントローラを作る。
+     *
+     * @param fileSpaces 基盤
+     * @param properties 事例の設定（一時領域の例で許す拡張子）
+     */
+    public FileController(FileSpaces fileSpaces, SampleProperties properties) {
+        this.fileSpaces = fileSpaces;
+        this.properties = properties;
+    }
+
+    /**
+     * ファイルを書く（FR4.1）。
+     *
+     * @param path 領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @param overwrite 既にあるときに上書きするか（既定は {@code false}。上書きしなければ 409）
+     * @param body ファイルの中身
+     * @return 204
+     */
+    @PutMapping(path = "/{p}/files/{*path}", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<Void> write(
+            @PathVariable String path,
+            @RequestParam(defaultValue = "false") boolean overwrite,
+            @RequestBody byte[] body) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            manager.write(manager.currentSpace().path(stripLeadingSlash(path)), body, overwrite);
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * ファイルを読む（FR4.2）。
+     *
+     * @param path 領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @return ファイルの中身
+     */
+    @GetMapping(path = "/{p}/files/{*path}")
+    public ResponseEntity<byte[]> read(@PathVariable String path) {
+        byte[] content;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            content = manager.readAllBytes(manager.currentSpace().path(stripLeadingSlash(path)));
+        }
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).body(content);
+    }
+
+    /**
+     * ディレクトリの中を一覧する（FR4.3）。
+     *
+     * @param dir 領域の中のディレクトリの相対パス（既定は領域のルート）
+     * @return 要素ごとの名前（{@code name}）と種別（{@code type}：{@code FILE} または {@code DIRECTORY}）
+     */
+    @GetMapping(path = "/{p}/files", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<Map<String, String>> list(@RequestParam(defaultValue = "") String dir) {
+        List<SpaceEntry> entries;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            entries = manager.listFiles(manager.currentSpace().path(dir));
+        }
+        List<Map<String, String>> result = new ArrayList<>();
+        for (SpaceEntry entry : entries) {
+            Map<String, String> item = new LinkedHashMap<>();
+            item.put("name", entry.path().fileName());
+            item.put("type", entry.type().name());
+            result.add(item);
+        }
+        return result;
+    }
+
+    /**
+     * 一時領域の使い方の例（FR4.4）。本文を一時領域に書き、拡張子を確かめてから、機能ID の領域の {@code imports/{name}} へ移す。
+     *
+     * <p>一時領域は、払い出したマネージャの中だけで有効なので、1 リクエストの中で完結させる。
+     * 一時領域と現在の機能ID の領域とのあいだの移動は、基盤の許可ルールを設定しなくても認められる。
+     * マネージャを閉じると、一時領域は消える。
+     *
+     * @param name ファイル名
+     * @param body ファイルの中身
+     * @return 201
+     */
+    @PostMapping(path = "/{p}/imports/{name}", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<Void> importFile(@PathVariable String name, @RequestBody byte[] body) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            TempSpace temp = manager.createTempSpace();
+            SpacePath staged = temp.path(name);
+            manager.write(staged, body, false);
+            String extension = staged.extension().toLowerCase(Locale.ROOT);
+            if (extension.isEmpty() || !properties.allowedExtensions().contains(extension)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "許可していない拡張子です");
+            }
+            manager.move(staged, manager.currentSpace().path("imports").resolve(name));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    /** {@code {*path}} の値の先頭の {@code /} を取る。 */
+    private static String stripLeadingSlash(String path) {
+        return path.startsWith("/") ? path.substring(1) : path;
+    }
+}

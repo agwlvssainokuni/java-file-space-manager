@@ -85,7 +85,7 @@
 
 ### Step 5: エンドポイントを作る（FR4、計画で決めること 1・5、ADR-002）
 
-- [ ] `FileController`（`@RestController`）を作る。どのメソッドでも、`FileSpaces#openManager()` で開いて try-with-resources で閉じる。
+- [x] `FileController`（`@RestController`）を作る。どのメソッドでも、`FileSpaces#openManager()` で開いて try-with-resources で閉じる。
   - `PUT /{p}/files/{*path}`：`write` を使う。`overwrite` はクエリで、既定は `false`。本文は `application/octet-stream` で受ける。
   - `GET /{p}/files/{*path}`：`readAllBytes` で読み、`application/octet-stream` で返す。
   - `GET /{p}/files`：`listFiles` を使う。`dir` はクエリで、既定は領域のルート。名前と種別を JSON で返す。
@@ -93,9 +93,9 @@
     - 一時領域に `write` する。
     - 拡張子を確かめる。ないか、許していなければ 400 にする。
     - `currentSpace()` の `imports/{name}` へ `move` する。既にあれば 409 にする。
-- [ ] ファイル API は直接使わない。`MultipartFile#transferTo` も使わない。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする。
+- [x] ファイル API は直接使わない。`MultipartFile#transferTo` も使わない。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする。
 
 ### Step 6: テストを書いて動かす（FR6、FR2.4、FR2.5）
 
