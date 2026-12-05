@@ -363,3 +363,107 @@ Error Prone（NullAway 以外の標準チェック）は、本体・`testFixture
 - 回帰の見張り：本体のクラスだけを取り込み、違反 0 件で合格することを確かめる。現時点では検査対象が 0 件で、基盤の外のパッケージが本体に加わったときの見張りである。
 - ルールのクラス自身：`testFixtures` のクラスだけを取り込み、違反 0 件であることを確かめる。
 - main・`testFixtures`・テストは同じパッケージ名を共有するので、パッケージ名では取り込まない。クラスの場所（`FileSpaceManager` や `FileSpaceArchRules` のクラスがある出力ディレクトリまたは JAR）か、クラスそのものを指定して取り込む。Gradle のテストでは、main と `testFixtures` は JAR としてクラスパスに載るので、両方の形を扱う。
+
+## 13. ライセンスヘッダとカバレッジ（PoC 後の変更）
+
+ビルドの構成を変え、ソースの先頭にライセンスヘッダを加えただけである。ヘッダより後ろのコードと、外から見た振る舞いは変えていない（refactor）。
+
+### 13.1 ライセンスヘッダの文面と対象
+
+**文面**：`LICENSE` の付録の定型文に従う。著作権表示は `Copyright <年> agwlvssainokuni`、許諾文は付録と一字一句同じにした。`/*` で始まり ` */` で終わるブロックコメントで、ファイルの先頭に置く。
+
+- 文面は `build.gradle.kts` の定数 `licenseHeader` の 1 か所で定義し、すべての対象で同じものを使う。
+- 年は `$YEAR` で表す。Spotless が、ヘッダを付けた年に置き換える。今回付けたヘッダの年は 2026 である。Kotlin の文字列では `$` がテンプレートとして読まれるので、定数の中では `\$YEAR` と書いた。
+- 確認では、年の位置は 4 桁の西暦ならどの年でも受け入れ、年以外の文面は完全に一致することを求める。年を最新の年に書き換える設定（`updateYearWithLatest`）は使わない。ファイルを作った年のまま残すためである。
+- **空行を定数に含める理由**：Spotless は空行を足さず、「ヘッダの文字列 + 区切りの行から後ろ」を組み立てる。そこで定数は、` */` の行のあとに空行 1 行を含めて終わらせた。これで、付けるときも確かめるときも、ヘッダと本文の間はちょうど空行 1 行になる。
+- 先頭を `/**`（Javadoc）にしないのは、Java の区切り（13.2）の `/**` と混ざらないようにするためである。
+
+**対象**（Spotless の format）：
+
+| format | ファイル |
+|---|---|
+| `java` | Gradle のすべての Java のソースセット（今は main、`testFixtures`、test）。Spotless の既定の対象で、今後加わるソースセットも対象になる |
+| `javaPackageInfo` | Gradle のすべての Java のソースセットの `package-info.java`（13.2 を参照） |
+| `javaProbe` | `src/test/resources/nullaway-probe/**/*.java`（NullAway の確認用ソース。リソースなので Java のソースセットに入らない） |
+| `kotlinGradle` | ルートの `*.gradle.kts`（`build.gradle.kts`、`settings.gradle.kts`） |
+
+対象外：Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/**`。第三者のヘッダがある）、Markdown、`LICENSE`、`.gitignore`、`.idea/**`、AI-DLC のファイル。
+
+### 13.2 区切りと `package-info.java`
+
+Spotless は、区切り（正規表現）に当たる最初の行より前を「ヘッダ」とみなし、定義のヘッダに置き換える。そのため、本文の最初の行が必ず区切りに当たるようにした。
+
+- **Java**（`java`、`javaPackageInfo`、`javaProbe`）：`(package |import |/\*\*|@)`。
+  - 普通のクラスでは `package` の行が区切りになる。
+  - `package-info.java` では、`package` の前に Javadoc（`/**`）と `@NullMarked` がある。区切りが `package ` だけだと、これらがヘッダとみなされて消える。`@NullMarked` が消えると、NullAway の `OnlyNullMarked=true` の下で本体の null の検査が効かなくなり、`NullAwayProbeTest` の比較用・違反用の区別も崩れる。そこで `/**` と `@` も区切りに含めた。
+  - Spotless は区切りの先頭に行頭の記号（`^`）を 1 つ足すだけなので、4 つの選択肢は 1 つのかっこでまとめた。かっこがないと、行頭の指定が最初の選択肢にしか効かない。
+  - ヘッダ自身の行は `/*`、` *`、` */` で始まるので、どの区切りにも当たらない。
+- **Kotlin スクリプト**（`kotlinGradle`）：`(?!/\*)\S`。空白で始まらず、`/*` でも始まらない最初の行である。最初の行が `import`（`build.gradle.kts`）や `rootProject`（`settings.gradle.kts`）とさまざまなので、「ヘッダのコメントでも空行でもない最初の行」を区切りにした。
+
+**`javaPackageInfo` を分けた理由**（Code Generation で分かったこと）：Spotless の `java` は、`package-info.java` と `module-info.java` を `licenseHeader` の対象から外す（Spotless の `JavaExtension` が、`LicenseHeaderStep.unsupportedJvmFilesFilter()` で除外する）。そのため、`java` だけでは main の 2 つの `package-info.java` にヘッダが付かなかった。そこで、すべての Java のソースセットから `package-info.java` を集める format を別に設け、同じヘッダと区切りを使った。ソースセットはタスクの実行時に集めるので、今後加わるソースセットも対象になる。`module-info.java` は今はないので対象にしていない（加えるときは、`module` の行も区切りに含める必要がある）。
+
+**確かめた結果**：4 つの `package-info.java`（main の 2 つ、`nullaway-probe` の 2 つ）で、ヘッダのあとに Javadoc・`@NullMarked`・`package`・`import` の行がそのまま残った。`spotlessApply` の差分は、63 ファイルのどれも「先頭のヘッダ 15 行と空行 1 行の追加」だけだった。本体の NullAway の検査（`compileJava`）と `NullAwayProbeTest` は、これまでどおり通った。
+
+### 13.3 Spotless を選んだ理由
+
+- ヘッダの確認（`spotlessCheck`）と付与（`spotlessApply`）の両方を、1 つの Gradle プラグインで行える。`spotlessCheck` は `check` に含まれるので、`./gradlew build` で毎回確かめられる。失敗のメッセージには、ファイル名と、直すには `spotlessApply` を実行すればよいことが出る。
+- `licenseHeader` の手順だけを置ける。コードの整形の手順（google-java-format など）は加えていないので、ヘッダ以外の中身には手を入れない。
+- 年を `$YEAR` で表せ、確認ではどの年も受け入れる。年をまたいで作ったファイルが混在しても、ビルドは落ちない。
+- 版は `8.12.0` に固定した（Gradle 9.9 で動くことを確かめた）。
+
+**確認の効き目を確かめた結果**（`src/main/java/cherry/filespace/Space.java` で 1 つずつ行い、最後に元に戻した）：
+
+| 確かめたこと | 操作 | 結果 |
+|---|---|---|
+| 付け忘れを見つける | ヘッダを消す | `spotlessJavaCheck` が失敗し、`src/main/java/cherry/filespace/Space.java` が出た |
+| 年の混在を受け入れる | 年を 2027 に替える | `spotlessCheck` は合格した |
+| 文面の誤りを見つける | 著作者名を替える | `spotlessJavaCheck` が失敗し、著作者名の行の差分が出た |
+| 差分がヘッダだけである | `spotlessApply` のあとの `git diff` を見る | 63 ファイルのどれも、先頭のヘッダと空行 1 行の追加だけだった |
+
+### 13.4 静的解析ツールを加えなかった理由
+
+SpotBugs、PMD、Checkstyle などの静的解析ツールは加えなかった。今の構成で、コンパイル時の検査は十分に効いているためである。
+
+- Error Prone の標準チェックが、本体・`testFixtures`・テストのすべてで動く（12.3）。
+- NullAway が、本体の null の扱いを検査する（12.2）。
+- `-Xlint:all -Werror` で、javac と Error Prone の警告はビルドの失敗になる。
+- ArchUnit のルールが、基盤を迂回するファイル操作を検出する（12.5）。
+
+これらと重なる指摘が多いツールを加えると、ビルドの時間と、指摘の抑止の手間が増える。必要になったときに改めて検討する。
+
+### 13.5 カバレッジの方針
+
+**仕組み**：Gradle の `jacoco` プラグインで、`test` タスクのカバレッジを測る。
+
+- JaCoCo の版は `0.8.16` に固定した（`jacoco { toolVersion = "0.8.16" }`）。Gradle の既定の版は、Java 25 のクラスファイルに対応していない恐れがあるためである。Java 25 のクラスを問題なく扱えることを確かめた。
+- 計測の仕掛けは、`cherry.filespace.*`（サブパッケージを含む）のクラスだけに入れる（`test` タスクの JaCoCo の `includes`）。`NullAwayProbeTest` の中で動く javac・Error Prone・NullAway に仕掛けを入れて、テストが遅くならないようにするためである。
+- `test` は `jacocoTestReport` で終える（`finalizedBy`）。`./gradlew test` だけでも、テストのあと（失敗したときも含む）に報告ができる。
+- 報告の対象は本体（main）のクラスだけ（`cherry.filespace` と `cherry.filespace.config`）、形式は HTML と XML である。CSV は作らない。
+  - HTML：`build/reports/jacoco/test/html/index.html`
+  - XML：`build/reports/jacoco/test/jacocoTestReport.xml`
+- 既存の `test` タスクの設定（システムプロパティ、`jvmArgumentProviders`、`jvmArgs`）は残し、JaCoCo のエージェントと共存させた。全テストが合格した。
+
+**下限を設けない理由**：権限で失敗を模擬するテストなど、環境によって自動的にスキップされるテストがある。下限を設けると、実行する環境によってビルドの合否が変わる恐れがある。今回は測って報告するだけにし、下限の検査（`jacocoTestCoverageVerification`）は設定していない。下限を決めるときは、次の値を基準にする。
+
+**main だけを報告する理由**：カバレッジで知りたいのは、テストが基盤の本体のどこを通っているかである。`testFixtures`（ArchUnit のルール）とテストのクラスは、報告に混ぜない。
+
+**今回測った値**（2026-12-05、macOS、`./gradlew test --offline`、テスト 203 件、スキップ 0 件）：
+
+| パッケージ | 行 | 分岐 |
+|---|---|---|
+| `cherry.filespace` | 93.0%（450 / 484） | 90.8%（216 / 238） |
+| `cherry.filespace.config` | 87.6%（85 / 97） | 79.5%（70 / 88） |
+| 合計 | 92.1%（535 / 581） | 87.7%（286 / 326） |
+
+値は、実行する環境によって揺れることがある。POSIX や root を前提とするテストが、環境によってスキップされるためである。
+
+### 13.6 ビルドの所要時間
+
+`./gradlew clean build --offline` の所要時間（Gradle の `BUILD SUCCESSFUL in ...`。同じマシンで 1 回ずつ。Gradle のデーモンは起動済み）：
+
+| | 所要時間 |
+|---|---|
+| Spotless と JaCoCo を加える前 | 7 秒 |
+| 加えた後 | 11 秒 |
+
+後は前の約 1.6 倍で、報告の目安の 2 倍は超えていない。計測の対象の絞り込みは要らないと判断した。

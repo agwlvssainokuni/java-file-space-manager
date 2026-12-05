@@ -205,6 +205,12 @@ class FileAccessArchTest {
 # 特定のテストクラスだけ
 ./gradlew test --tests 'cherry.filespace.TraversalAttackTest'
 
+# ライセンスヘッダの確認だけ（check と build にも含まれます）
+./gradlew spotlessCheck
+
+# ライセンスヘッダのないファイルにヘッダを付ける
+./gradlew spotlessApply
+
 # オーバーヘッドの計測（テストではありません。結果は docs/design-notes.md に記録しています）
 ./gradlew benchmark
 ```
@@ -213,4 +219,8 @@ class FileAccessArchTest {
 - コンパイルは `-Xlint:all -Werror` で行います（警告があるとビルドが失敗します）。Error Prone の標準チェックは、本体・`testFixtures`・テストのすべてで動きます。NullAway は本体だけで動きます。
 - `NullAwayProbeTest` は、本体と同じ NullAway の設定で小さなソースをコンパイルし、NullAway が効いていることを確かめます。`./gradlew test` から動かしてください（必要なシステムプロパティと JVM 引数は `build.gradle.kts` が渡します）。
 - テストは `@TempDir` の一時ディレクトリと実際のシンボリックリンクを使います。権限で失敗を模擬するテストは、POSIX のファイルシステムで、root 以外のユーザーで実行したときだけ動きます（それ以外では自動的にスキップされます）。
+- **ライセンスヘッダ**：Java のソース（すべてのソースセットと `src/test/resources/nullaway-probe/` の確認用ソース）と、ルートの `*.gradle.kts` の先頭には、Apache License 2.0 のヘッダ（`Copyright <年> agwlvssainokuni`）を付けます。`./gradlew check`（`build` を含む）が Spotless の `spotlessCheck` でヘッダを確かめ、ヘッダがない、または文面が違うファイルがあると、そのファイル名を出して失敗します。新しいファイルにヘッダを付けるときは `./gradlew spotlessApply` を実行してください（年はその年になります。年は 4 桁の西暦ならどの年でも確認に通ります）。Spotless はヘッダだけを扱い、コードの整形はしません。
+- **カバレッジ**：`./gradlew test`（`build` を含む）を実行すると、テストのあとに JaCoCo のカバレッジの報告が自動で作られます。対象は本体（`src/main`）のクラスだけで、下限はありません（値でビルドは失敗しません）。
+  - HTML：`build/reports/jacoco/test/html/index.html`
+  - XML：`build/reports/jacoco/test/jacocoTestReport.xml`
 - プロジェクトのバージョンは `0.0.0` です。

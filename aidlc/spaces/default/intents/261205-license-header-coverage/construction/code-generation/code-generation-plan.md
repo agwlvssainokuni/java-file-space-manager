@@ -81,15 +81,15 @@ functional-spec.md の WF3 の 3 点を、1 つずつ行う。どの確認の後
 
 ### Step 6: 変更後の所要時間を測る（NFR4／BR4.3）
 
-- [ ] `./gradlew clean build --offline` を実行し、所要時間を記録する（Spotless と JaCoCo を合わせたもの）。
-- [ ] Step 1 と比べ、2 倍を超えていれば本人に報告する（失敗の基準ではない）。結果は Step 7 で記録する。
+- [x] `./gradlew clean build --offline` を実行し、所要時間を記録する（Spotless と JaCoCo を合わせたもの）。
+- [x] Step 1 と比べ、2 倍を超えていれば本人に報告する（失敗の基準ではない）。結果は Step 7 で記録する。
 
 ### Step 7: 文書を書く（FR4.1、FR4.2／BR4.1、BR4.2）
 
-- [ ] `README.md` のビルドの節に、次の 2 つを書く。
+- [x] `README.md` のビルドの節に、次の 2 つを書く。
   - ヘッダ：`./gradlew check` で確かめられること。付けるときは `./gradlew spotlessApply` を使うこと。
   - カバレッジ：`./gradlew test` のあとに報告ができること。HTML と XML の場所。
-- [ ] `docs/design-notes.md` に、新しい章を加える。中身は次のとおり。
+- [x] `docs/design-notes.md` に、新しい章を加える。中身は次のとおり。
   - ヘッダの文面と対象と区切り（`package-info.java` を守る理由、空行を定数に含める理由、`$YEAR`）
   - Spotless を選んだ理由
   - 静的解析ツールを加えなかった理由
@@ -97,8 +97,8 @@ functional-spec.md の WF3 の 3 点を、1 つずつ行う。どの確認の後
   - 今回測った値（行と分岐の割合）。今後、下限を決めるときの基準値になる。
   - Step 4 の確認の結果
   - Step 1 と Step 6 の所要時間
-- [ ] `./gradlew spotlessCheck --offline` が合格することを確かめる（Markdown は対象外なので、変わらないはず）。
-- [ ] コミットする。
+- [x] `./gradlew spotlessCheck --offline` が合格することを確かめる（Markdown は対象外なので、変わらないはず）。
+- [x] コミットする。
 
 ### Step 8: 全体を確かめる（NFR1〜NFR3／BR4.4）
 
