@@ -4,7 +4,7 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 
 アプリには生の `java.nio.file.Path` を扱わせず、「領域（`Space`）」と「領域内の相対パス」の組である `SpacePath` を通して操作させます。すべての操作で、対象の実パスが領域ルートの配下にあることを検証します。現在の機能IDは `ScopedValue` から読むので、コア API は HTTP やバッチフレームワークに依存しません。
 
-設計判断とその理由、オーバーヘッドの計測結果は [docs/design-notes.md](docs/design-notes.md) にまとめています。
+場面ごとの使い方は [ユーザーガイド](docs/guide/README.md) に、設計判断とその理由、オーバーヘッドの計測結果は [docs/design-notes.md](docs/design-notes.md) にまとめています。
 
 ## 主な型（パッケージ `cherry.filespace`）
 
