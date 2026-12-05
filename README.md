@@ -48,7 +48,7 @@ FileSpacesConfig config = new FileSpacesConfig(
 FileSpaces spaces = FileSpaces.initialize(config);
 ```
 
-許可ルールには機能ID領域どうしの転送だけを書きます。自動で加わるルールはありません。送信元または送信先に `@temp` を書いた許可ルールは、設定の構築時に `IllegalArgumentException` になります（以前の版では書けました。互換性のない変更です）。
+許可ルールには機能ID領域どうしの転送だけを書きます。自動で加わるルールはありません。送信元または送信先に `@temp` を書いた許可ルールは、設定の構築時に `IllegalArgumentException` になります。
 
 一時領域は、許可判定では「現在の機能ID」の領域として扱います。一時領域は自分の機能ID領域の作業場であり、自分の機能IDの権限を引き継ぎます。
 
@@ -64,7 +64,7 @@ FileSpaces spaces = FileSpaces.initialize(config);
 
 ### 設定の例
 
-`FileSpacesConfig` の 4 つ目の引数に、共用領域の定義（`SharedSpaceDefinition`）を並べます。共用領域を使わない設定は、これまでどおり 3 引数で作れます。
+`FileSpacesConfig` の 4 つ目の引数に、共用領域の定義（`SharedSpaceDefinition`）を並べます。共用領域を使わない場合は、3 引数のコンストラクタで作れます。
 
 ```java
 FileSpacesConfig config = new FileSpacesConfig(
@@ -217,7 +217,7 @@ String baseName = report.baseName();           // "report"
 公開 API（`cherry.filespace` と `cherry.filespace.config`）は、パッケージ単位で `@NullMarked`（`org.jspecify.annotations.NullMarked`）です。注釈のない引数・戻り値・フィールドは `null` を取りません。`null` を取りうる箇所には `@Nullable`（`org.jspecify.annotations.Nullable`）を付けています。たとえば `TransferPolicy#allows` / `#hasAnyRule` の引数 `currentFunctionId` は `@Nullable` です。
 
 - 本体は、NullAway（Error Prone のプラグイン）でコンパイル時に null の扱いを検査しています。
-- NullAway を使わない利用者のために、引数の `null` を実行時に拒否する検査（`NullPointerException`、`IllegalArgumentException`、`InvalidSpacePathException` など）も、これまでどおり残しています。
+- NullAway を使わない利用者のために、引数の `null` を実行時に拒否する検査（`NullPointerException`、`IllegalArgumentException`、`InvalidSpacePathException` など）も行います。
 - JSpecify は `api` 依存なので、利用側のコンパイルクラスパスにも載ります。利用側で NullAway などを使えば、この注釈がそのまま効きます。
 
 ## ファイル操作を基盤に限る ArchUnit ルール（利用側のアプリでの使い方）
