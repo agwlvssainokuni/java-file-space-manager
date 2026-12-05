@@ -37,6 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 /** 一時名を経由するアトミックなコピー。 */
 class AtomicCopyTest extends SpaceTestSupport {
@@ -209,8 +211,14 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** ディレクトリの付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
+    /**
+     * ディレクトリの付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。
+     *
+     * <p>POSIX の {@code rename} は、ディレクトリをファイルの位置に移せないので失敗する。Windows のアトミックな移動は
+     * 移動先を置き換えるので、この保証はない（既知の限界）。
+     */
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "Windows のアトミックな移動は、移動先のファイルを置き換える")
     void interruptBeforeDirectoryInstallKeepsIntrudersFile() throws IOException {
         writeRaw(ingestDir().resolve("tree/a.txt"), "mine");
         Path finalName = sftpADir().resolve("tree");
