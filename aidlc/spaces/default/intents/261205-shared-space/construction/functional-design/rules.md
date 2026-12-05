@@ -31,7 +31,7 @@ rules:
     category: validation
     applies_to: SharedSpaceDefinition.functionIds
     trigger: SharedSpaceDefinition の構築
-    logic: IF 集合が null または空 THEN 拒否。IF null の要素を含む THEN 拒否。ELSE 不変の集合として持つ
+    logic: IF 集合が null THEN NullPointerException。IF 空 THEN 拒否。Set.copyOf の前に、要素を 1 つずつ見て null があれば拒否する（Set.copyOf は null の要素に NullPointerException を投げるので、先に検査する。設計レビュー R-06）。ELSE Set.copyOf で不変の集合として持つ
     violation: IllegalArgumentException（集合自体が null なら NullPointerException）
     source: FR1.5
   - id: BR1.4
@@ -178,7 +178,7 @@ rules:
     category: policy
     applies_to: SpaceAccessDeniedException のメッセージ
     trigger: 共用領域に関わる拒否
-    logic: 例：「共用領域 <id> の使用は許可されていません（機能ID: <current>）」。束縛されていない場合は「機能ID が束縛されていません」の旨
+    logic: 例：「共用領域 <id> の使用は許可されていません（機能ID: <current>）」。束縛されていない場合は「機能ID が束縛されていません」の旨。出す箇所は requireDirect、listFiles、checkTransfer の手順 ①' で、共通の補助メソッドで文を作る（functional-spec.md WF3。設計レビュー R-02）
     violation: なし（テストでメッセージに一覧が含まれないことを確かめる）
     source: FR3.2, NFR4
   # --- BR5 コピー・移動の判定 ---
@@ -278,9 +278,50 @@ rules:
     category: policy
     applies_to: docs/design-notes.md
     trigger: 作業の完了
-    logic: 受け入れ条件（FR7）の 4 項目があるかで確かめる
+    logic: 受け入れ条件（FR7）の 4 項目があるかで確かめる。あわせて、許可されていない機能にも共用領域の ID の有無が分かること（事例の 404 と 403）を、受け入れた事項として書く（設計レビュー R-04）
     violation: レビューでの指摘
     source: FR7.2
+  # --- BR9 非機能（設計レビュー R-05） ---
+  - id: BR9.1
+    statement: 基盤と事例の新しいコードは、Error Prone、NullAway、-Xlint:all -Werror、Spotless のライセンスヘッダ、ArchUnit を、抑止なしで通す。
+    category: constraint
+    applies_to: 基盤と事例のビルド
+    trigger: ビルド
+    logic: IF 新しいコードで検査が通らない THEN コードを直す。抑止や検査の緩和はしない
+    violation: ビルドの失敗
+    source: NFR1
+  - id: BR9.2
+    statement: 共用領域を定義しない設定では、いまの動きを変えない。基盤と事例の既存のテストは、変更なしですべて合格する。
+    category: constraint
+    applies_to: 基盤と事例
+    trigger: ビルド
+    logic: 既存のテストのファイルを変えずに実行し、すべて合格することを確かめる
+    violation: テストの不合格
+    source: NFR2
+  - id: BR9.3
+    statement: 公開 API に加えるのは SharedSpace、SharedSpaceDefinition、FileSpacesConfig の要素と 4 引数のコンストラクタ、FileSpaceManager#sharedSpace だけとし、ほかの公開の型とシグネチャは変えない。
+    category: constraint
+    applies_to: 基盤の公開 API
+    trigger: Build and Test
+    logic: 作業の開始時点との差分で、公開の型とメソッドのシグネチャの変化を確かめる。FileSpaceManager の抽象メソッドの追加と、FileSpacesConfig の record の分解への影響は、design-notes に互換性の影響として書く
+    violation: 差分での不一致
+    source: NFR3
+  - id: BR9.4
+    statement: 共用領域を使えるのは明示的に許可した機能ID だけで、判定の漏れは拒否側に倒れる。
+    category: authorization
+    applies_to: DefaultFileSpaceManager
+    trigger: 共用領域の操作と転送
+    logic: BR4.1、BR4.2、BR5.1 の組み合わせで、束縛なし・設定にない機能ID・手作りのハンドル・閉じたマネージャのすべてを拒否する
+    violation: SpaceAccessDeniedException
+    source: NFR4
+  - id: BR9.5
+    statement: 共用領域の判定は、許可・拒否・未束縛の組み合わせごとに、別の設定の構成でテストする。
+    category: policy
+    applies_to: 基盤のテスト
+    trigger: ビルド
+    logic: functional-spec.md §7 のとおり。WF3・WF4 の表の各行をテストにする
+    violation: テストの不足（レビューでの指摘）
+    source: NFR5
 ```
 
 ## まとめ
@@ -295,3 +336,4 @@ rules:
 | BR6 同時の書き込み | BR6.1 | ロックなし |
 | BR7 事例 | BR7.1〜BR7.4 | 設定、エンドポイント、404 と 403、テストと README |
 | BR8 文書 | BR8.1〜BR8.2 | README と design-notes |
+| BR9 非機能 | BR9.1〜BR9.5 | 静的な検査、既存の動き、公開 API の差分、安全側の既定、テスト |

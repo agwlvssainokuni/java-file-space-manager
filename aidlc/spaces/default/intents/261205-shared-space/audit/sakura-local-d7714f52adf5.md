@@ -2088,3 +2088,297 @@
 **Review Record Digest**: sha256:247a02c76bbe26740222e4f7ec164e71080794483d4a81067fb2290634141ddf
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: bf674ae6
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: bf674ae6
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5a5c1b9b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5a5c1b9b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2d970d7b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2d970d7b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: eaa2063c
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: eaa2063c
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: b243de19
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: b243de19
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T04:11:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 25a04947
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T04:11:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: 25a04947
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Duration ms**: 81
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T04:11:52Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 701174e5
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:8e583b8cf905b5fd1a64ab611149be6785893b2b0aaa5ecee1e549c7057b782c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T04:12:16Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Request Changes"]
+**Message Id**: 0931ab59
+**Open Questions**: 34f56cc6, 701174e5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md","entries":{"Q1":"edd3a1535feaf02c","Q2":"524db2cf47137618","Q3":"1fecea2d5e384347","Q4":"87079a346cde1862","Q5":"c6ce2ebc16b407db","Consolidated Summary Confirmation":"afae546668e25e5a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:12:17Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Functional Design が完了しました。どう進めますか？\n\nApprove accepts the open review findings R-01 (例の `function-ids: [ingest]` の `ingest` は URL の接頭辞で、機能ID ではない。事例の機能ID は...), R-02 (BR4.7 は共用領域に専用の拒否メッセージ（共用領域の ID と現在の機能ID だけ）を求める。ところが、拒否の文を出している...), R-03 (§7 は「両方の表の各行をテストにする」と書くが、表に次の組み合わせがない。(a) 手で作った、設定にない ID の `SharedSpace`、(b)...), R-04 (`sharedSpace(id)` は許可を見ずにハンドルを返すので、事例では未定義が 404、許可されていないが 403...), R-05 (FR は全件が載っているが、NFR1〜NFR5 が一つも載っていない。NFR2（既存のテストが変更なしで合格）、NFR3（公開 API の差分と...) and R-06 (「null の要素を含めば拒否（IllegalArgumentException）」と書くが、`Set.copyOf` は null の要素に対して...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Request Changes
+**Options**: ["Request Changes","Approve"]
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-12-05T04:12:21Z
+**Event**: GATE_REJECTED
+**Stage**: functional-design
+**Feedback**: Request Changes
+**Conductor Summary**: 指摘 R-01〜R-06 を対応案どおり反映する：R-01 事例の例を func-ingest に、R-02 共用領域の拒否メッセージを出す箇所を明記、R-03 WF3・WF4 の表に行を追加、R-04 ID の存在が分かることを受け入れ済みとして文書に記載、R-05 NFR の行とルールを追加、R-06 null 要素を先に検査して IllegalArgumentException
+**Message Id**: 0931ab59
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-12-05T04:12:21Z
+**Event**: STAGE_REVISING
+**Stage**: functional-design
+**Revision count**: 2
+**Feedback**: Request Changes
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:31Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:34Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:37Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:40Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:42Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:52Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:55Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T04:12:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+
+---

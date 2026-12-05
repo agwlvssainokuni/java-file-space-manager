@@ -92,6 +92,23 @@
 
 拒否のメッセージには、共用領域の ID と現在の機能ID だけを書きます（BR4.7）。例：「共用領域 shared-a の使用は許可されていません（機能ID: report）」。
 
+このメッセージを出す箇所は次の 3 つです（設計レビュー R-02）。共通の補助メソッド（例：`deniedShared(SharedSpace)`）で文を作り、文がばらつかないようにします。
+
+| 箇所 | 条件 | メッセージ |
+|---|---|---|
+| `requireDirect` | 対象が `SharedSpace` で `isOwn` が false | 共用領域用の文。束縛されていなければ「機能ID が束縛されていません」の旨 |
+| `listFiles` | 対象が `SharedSpace` で `isOwn` が false | 同上 |
+| `checkTransfer` 手順 ①' | 送り元または送り先が自領域でない `SharedSpace` | 同上に、送り元と送り先の `SpacePath` を添える |
+
+`rootOf` で設定にない共用領域を拒否するときは「設定にない共用領域です: <id>」とします。対象が `FunctionSpace` と `TempSpace` のときの文は、いまのまま変えません。
+
+**追加の行**（設計レビュー R-03）：
+
+| 場面 | 結果 | 拒否する箇所 |
+|---|---|---|
+| 設定にない ID で手作りした `SharedSpace` を操作する | 拒否（許可されていない、と同じ扱い） | `isOwn`（`isSharedMember` が false）→ `requireDirect` |
+| 閉じたマネージャで `sharedSpace` または共用領域を操作する | 拒否 | `ensureOpen` |
+
 ### WF4 コピー・移動の判定（BR5.1〜BR5.5）
 
 `checkTransfer(source, target, action)` の手順です。既存の手順に、①' を加え、④ を一般化します。
@@ -127,12 +144,17 @@
 | N | どこでも | 拒否 | ①' |
 | どこでも | N | 拒否 | ①' |
 | S（束縛なし） | どこでも | 拒否 | S が自領域でないので ①' |
+| S（束縛されているが、機能ID が設定にない） | どこでも | 拒否 | `ownFunctionId()` が null なので S は自領域でなく ①'（設計レビュー R-03） |
+| S | 他の機能の一時領域（このマネージャが払い出していない `TempSpace`） | 拒否 | ①（設計レビュー R-03） |
+| S | 設定にない機能ID の `FunctionSpace` | 拒否 | `rootOf`（設計レビュー R-03） |
+| 設定にない ID で手作りした `SharedSpace` | どこでも | 拒否 | 自領域でないので ①'（設計レビュー R-03） |
+| どれでも（閉じたマネージャ） | どれでも | 拒否 | `ensureOpen`（設計レビュー R-03） |
 
 コピー・移動の実際の処理（アトミックな確定、別のファイルシステムの間の切り替え）は変えません（BR5.5）。
 
 ### WF5 事例（BR7.1〜BR7.4）
 
-1. `application.yml` に共用領域を 1 つ定義する。例：ID `exchange`、基底ディレクトリ `app`、サブパス `shared/exchange`、`function-ids: [ingest]`。2 つの接頭辞の機能ID のうち、片方だけを許可する。
+1. `application.yml` に共用領域を 1 つ定義する。例：ID `exchange`、基底ディレクトリ `app`、サブパス `shared/exchange`、`function-ids: [func-ingest]`。ここに書くのは機能ID で、URL の接頭辞（`ingest`）ではない（設計レビュー R-01）。2 つの接頭辞の機能ID（`func-ingest`、`func-report`）のうち、片方だけを許可する。
 2. `SampleProperties` に共用領域の一覧（省略時は空）を加え、`FileSpacesConfiguration` で `SharedSpaceDefinition` に変換して、4 引数の `FileSpacesConfig` を作る（BR7.1）。
 3. `FileController` に 3 つのエンドポイントを加える（BR7.2）。
    - 各エンドポイントでは、まず `manager.sharedSpace(sharedId)` を呼び、`SpaceAccessDeniedException` なら 404 の `ResponseStatusException` にする（BR7.3）。
@@ -196,6 +218,7 @@ erDiagram
 | BR6 同時の書き込み | BR6.1 | ロックなし |
 | BR7 事例 | BR7.1〜BR7.4 | 設定、エンドポイント、404 と 403、テストと README |
 | BR8 文書 | BR8.1〜BR8.2 | README と design-notes |
+| BR9 非機能 | BR9.1〜BR9.5 | 静的な検査、既存の動き、公開 API の差分、安全側の既定、テスト |
 
 ## 7. テストの方針（NFR5）
 
@@ -212,3 +235,4 @@ erDiagram
 - 拒否のメッセージに、使ってよい機能ID の一覧は書かない（Q3）。
 - 事例の設定には機能ID を書く（Q4）。404 はコントローラで変換し、基盤は変えない（Q5）。
 - 画面はないので、`frontend-components.md` は作らない。
+- **共用領域の ID の存在が分かること**（設計レビュー R-04）：`sharedSpace(id)` は許可を見ずにハンドルを返すので、事例では未定義が 404、許可されていないものが 403 になる。そのため、許可されていない機能にも、その共用領域の ID が存在するかどうかは分かる。要件 FR6.3 の求めどおりで、ID は秘密の情報ではない（領域の中身と構成は見えない）ので、受け入れる。このことを事例の README と design-notes に書く（BR8.2、BR7.4）。
