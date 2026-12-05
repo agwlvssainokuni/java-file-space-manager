@@ -46,5 +46,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "7c3f24de"
+  },
+  {
+    "uuid": "01a24447-6ed1-7147-b4e9-3bf13f2ce1a3",
+    "slug": "shared-space",
+    "dirName": "261205-shared-space",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "27a82b8c"
   }
 ]
