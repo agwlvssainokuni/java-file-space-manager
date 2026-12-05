@@ -41,6 +41,8 @@
    ./gradlew dependencies --configuration runtimeClasspath -q
    ```
 
+この作業の確認だけを動かすコマンドは、Code Generation の `unit-test-instructions.md` にある（`./gradlew spotlessCheck jacocoTestReport`）。
+
 ## ライセンスヘッダの付け方
 
 新しいファイルを足したときは、次を実行する。

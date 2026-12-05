@@ -15,6 +15,8 @@
 | カバレッジの報告 | main の 2 パッケージ。HTML と XML | `./gradlew test`（`jacocoTestReport` が続く） |
 | 手での確認 | ヘッダの付け忘れ・年の混在・文面の誤り・差分（Code Generation で実施） | `code-summary.md` |
 
+この作業の確認のコマンドは、Code Generation の `unit-test-instructions.md` のもの（`./gradlew spotlessCheck jacocoTestReport`）をそのまま使った。
+
 テスト戦略は Minimal なので、結合・性能・セキュリティのテストの手順書は作っていない。
 
 ## 網羅率の見込み
