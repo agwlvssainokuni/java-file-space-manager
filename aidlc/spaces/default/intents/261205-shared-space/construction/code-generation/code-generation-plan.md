@@ -76,9 +76,9 @@
 
 ### Step 6: 判定のテストを書いて動かす（BR3.x、BR4.x、BR5.x、BR9.4、BR9.5）
 
-- [ ] 新しいテストの補助 `SharedSpaceTestConfigs` を作る。構成は functional-spec.md §7 のとおり（機能ID `a`・`b`・`c`、一時領域、共用領域 `s1`（`a`・`b`）・`s2`（`a`）、ルール `a → c`。必要に応じてルールを差し替えられる形にする）。既存の `TestConfigs` は変えない。
-- [ ] 新しいテスト `SharedSpaceInitTest`（約 5 件）：初期化で共用領域のディレクトリができる。実パスで他の領域と重なる（シンボリックリンク）と拒否される。`sharedSpace(id)` で取得できる。未定義の ID・機能ID・`@temp`・null は拒否される。`space(共用領域の ID)` は拒否される。
-- [ ] 新しいテスト `SharedSpaceAccessTest`（約 12 件。functional-spec.md WF3 の表の各行）：
+- [x] 新しいテストの補助 `SharedSpaceTestConfigs` を作る。構成は functional-spec.md §7 のとおり（機能ID `a`・`b`・`c`、一時領域、共用領域 `s1`（`a`・`b`）・`s2`（`a`）、ルール `a → c`。必要に応じてルールを差し替えられる形にする）。既存の `TestConfigs` は変えない。
+- [x] 新しいテスト `SharedSpaceInitTest`（約 5 件）：初期化で共用領域のディレクトリができる。実パスで他の領域と重なる（シンボリックリンク）と拒否される。`sharedSpace(id)` で取得できる。未定義の ID・機能ID・`@temp`・null は拒否される。`space(共用領域の ID)` は拒否される。
+- [x] 新しいテスト `SharedSpaceAccessTest`（約 12 件。functional-spec.md WF3 の表の各行）：
   - 許可された `a` と `b` が、同じファイルを互いに読み書きでき、他方のファイルを上書き・削除できる。一覧、ディレクトリの作成、`readAllBytes` と `write`、ストリームでの読み書き。
   - 許可されていない `c`、束縛なし、束縛されているが設定にない機能ID では、一覧を含むすべての操作が拒否される。
   - 設定にない ID で手作りした `SharedSpace`、閉じたマネージャは拒否される。
@@ -86,13 +86,13 @@
   - 共用領域のルートの削除は拒否される。`close()` の後も中身が残る。
   - 偽造した `SpacePath`（`ForgedSpacePathTest` と同じ作り）が、共用領域でも拒否される。
   - 拒否のメッセージに、使ってよい機能ID の一覧と実際のパスが含まれない。
-- [ ] 新しいテスト `SharedSpaceTransferTest`（約 14 件。functional-spec.md WF4 の表の各行。copy と move の両方を代表で確かめる）：
+- [x] 新しいテスト `SharedSpaceTransferTest`（約 14 件。functional-spec.md WF4 の表の各行。copy と move の両方を代表で確かめる）：
   - `s1` ⇔ 自分の機能ID の領域、`s1` ⇔ 自分の一時領域、`s1` ⇔ `s2`、`s1` の中：ルールなしで許可。
   - `s1` → `c`：`a → c` のルールで許可。`c` → `s1`：ルールがなければ拒否。ルールの向きを逆にすると拒否。
   - 許可されていない共用領域が送り元・送り先：拒否（ルールがあっても）。
   - 束縛なし、設定にない機能ID、他の機能の一時領域、設定にない機能ID の `FunctionSpace`、手作りの未定義の `SharedSpace`、閉じたマネージャ：拒否。
-- [ ] ルートで `./gradlew test --offline` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
-- [ ] コミットする。
+- [x] ルートで `./gradlew test --offline` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
+- [x] コミットする。
 
 ### Step 7: 事例を実装する（BR7.1〜BR7.3）
 
