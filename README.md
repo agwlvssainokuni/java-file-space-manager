@@ -1,5 +1,7 @@
 # java-file-space-manager
 
+[![CI](https://github.com/agwlvssainokuni/java-file-space-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/agwlvssainokuni/java-file-space-manager/actions/workflows/ci.yml)
+
 Web アプリとバッチアプリの両方から使える、**ディレクトリトラバーサル耐性を持ったファイル操作基盤**の概念検証（PoC）です。
 
 アプリには生の `java.nio.file.Path` を扱わせず、「領域（`Space`）」と「領域内の相対パス」の組である `SpacePath` を通して操作させます。すべての操作で、対象の実パスが領域ルートの配下にあることを検証します。現在の機能IDは `ScopedValue` から読むので、コア API は HTTP やバッチフレームワークに依存しません。
@@ -235,6 +237,8 @@ String baseName = report.baseName();           // "report"
 
 ### 取り込み方
 
+jar は [GitHub Releases](https://github.com/agwlvssainokuni/java-file-space-manager/releases) からも入手できます（[リリースと CI](#リリースと-ci)）。Maven リポジトリには公開していないので、依存関係として取り込むときは、ソースから複合ビルドなどで取り込みます。
+
 Gradle の複合ビルド（`includeBuild`）で取り込む例です。
 
 ```kotlin
@@ -314,4 +318,42 @@ class FileAccessArchTest {
 - **カバレッジ**：`./gradlew test`（`build` を含む）を実行すると、テストのあとに JaCoCo のカバレッジの報告が自動で作られます。対象は本体（`src/main`）のクラスだけで、下限はありません（値でビルドは失敗しません）。
   - HTML：`build/reports/jacoco/test/html/index.html`
   - XML：`build/reports/jacoco/test/jacocoTestReport.xml`
-- プロジェクトのバージョンは `0.0.0` です。
+- プロジェクトのバージョンは `build.gradle.kts` の `version` です。
+- `./gradlew assemble` で、`build/libs/` に次の jar ができます（`<版>` はバージョン）。
+
+  | ファイル | 中身 |
+  |---|---|
+  | `java-file-space-manager-<版>.jar` | 本体 |
+  | `java-file-space-manager-<版>-sources.jar` | 本体のソース |
+  | `java-file-space-manager-<版>-javadoc.jar` | 本体の Javadoc |
+  | `java-file-space-manager-<版>-test-fixtures.jar` | 利用側に配る ArchUnit のルール（`FileSpaceArchRules`） |
+
+## リリースと CI
+
+GitHub Actions で、次のことを行います。
+
+| ワークフロー | 動くとき | すること |
+|---|---|---|
+| CI（`.github/workflows/ci.yml`） | `main` への push、pull request | Ubuntu・macOS・Windows で、基盤と事例（`examples/spring-boot-sample`）をそれぞれ `./gradlew build` する |
+| Release（`.github/workflows/release.yml`） | `v` で始まるタグの push | タグとバージョンを照合し、CI と同じビルド・テストを通してから、GitHub Release を作る |
+
+- ビルド・テストの中身は `.github/workflows/build.yml` にまとめ、CI と Release の両方から呼び出します。
+- テストの結果とカバレッジの報告は、OS ごとに実行結果の成果物（`reports-<OS>`）として残ります。テストが失敗したときも残ります。
+- Windows では、POSIX の権限や FIFO を使うテストは自動的にスキップされます。シンボリックリンクを作れない環境では、リンクを使うテストもスキップされます。
+- 改行コードは `.gitattributes` で LF にそろえています（`*.bat` は CRLF のまま）。
+
+### リリースの手順
+
+1. `build.gradle.kts` の `version` を、出したいバージョンにする。
+2. コミットを `main` に push し、CI が 3 つの OS で合格することを確かめる。
+3. `v<バージョン>` のタグ（例：`v0.0.1`）を打って push する。
+
+```bash
+git tag v0.0.1
+git push origin v0.0.1
+```
+
+- タグとバージョンが違うと（例：タグが `v0.0.2` で `version` が `0.0.1`）、テストの前に止まり、リリースは作られません。
+- テストがどれか 1 つの OS で失敗しても、リリースは作られません。
+- リリースには、上の 4 つの jar と、それぞれの SHA-256（`SHA256SUMS`）を添付します。リリースノートは、前のタグからの変更をもとに自動で作ります。
+- バージョンが `0.` で始まる間は、プレリリースとして出します。
