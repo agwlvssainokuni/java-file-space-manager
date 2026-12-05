@@ -3508,3 +3508,118 @@
 **Context**: construction > build-and-test > build-and-test-summary.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T02:39:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6f8658b6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T02:39:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6f8658b6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-instructions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T02:39:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7a717183
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7a717183
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4d5bc7a2
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4d5bc7a2
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/test-results.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6c239a2f
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6c239a2f
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: dceed284
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-05T02:39:44Z
+**Event**: SENSOR_FAILED
+**Fire id**: dceed284
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-instructions.md
+**Detail path**: aidlc/spaces/default/intents/261205-spring-boot-example/.aidlc-engine/sensors/build-and-test/upstream-coverage-dceed284.md
+**Findings count**: 2
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T02:39:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-spring-boot-example/construction/build-and-test/build-and-test-summary.md
+**Context**: construction > build-and-test > build-and-test-summary.md
+
+---

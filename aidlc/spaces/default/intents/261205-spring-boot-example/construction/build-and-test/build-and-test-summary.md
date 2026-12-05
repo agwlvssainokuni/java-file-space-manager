@@ -1,5 +1,11 @@
 # ビルドとテストのまとめ
 
+入力にしたのは、Code Generation の次の 3 つ。
+
+- `code-generation-plan.md`：計画で決めたことと、Step 8 の全体の確認。
+- `code-summary.md`：実装の判断、計画との違い、手での確認。
+- `unit-test-instructions.md`：事例のテストのコマンド。
+
 ## 全体の状態
 
 - 本体のビルド：成功。テストは 229 件すべて合格（本体はこの作業で変えていない）。
