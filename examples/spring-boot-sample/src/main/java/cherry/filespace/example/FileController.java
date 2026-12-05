@@ -18,6 +18,8 @@ package cherry.filespace.example;
 
 import cherry.filespace.FileSpaceManager;
 import cherry.filespace.FileSpaces;
+import cherry.filespace.SharedSpace;
+import cherry.filespace.SpaceAccessDeniedException;
 import cherry.filespace.SpaceEntry;
 import cherry.filespace.SpacePath;
 import cherry.filespace.TempSpace;
@@ -39,10 +41,12 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイント（FR4）。
+ * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイント（FR4）と、共用領域の読み書き・一覧の 3 つの
+ * エンドポイント（shared-space FR6.2）。
  *
  * <p>{@code {p}} は URL の接頭辞で、{@link FunctionIdFilter} が機能ID に変えて束縛する。コントローラは接頭辞を見ず、
- * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。
+ * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。共用領域のエンドポイントは
+ * {@link FileSpaceManager#sharedSpace(String)} の共用領域を操作し、使えるかどうかは基盤が束縛された機能ID で判定する。
  *
  * <p>どのメソッドでも、{@link FileSpaces#openManager()} でマネージャを開き、try-with-resources で閉じる（ADR-002）。
  * マネージャはスレッドセーフではなく、閉じると払い出した一時領域を消すので、1 リクエストの中だけで使う。
@@ -115,14 +119,7 @@ public class FileController {
         try (FileSpaceManager manager = fileSpaces.openManager()) {
             entries = manager.listFiles(manager.currentSpace().path(dir));
         }
-        List<Map<String, String>> result = new ArrayList<>();
-        for (SpaceEntry entry : entries) {
-            Map<String, String> item = new LinkedHashMap<>();
-            item.put("name", entry.path().fileName());
-            item.put("type", entry.type().name());
-            result.add(item);
-        }
-        return result;
+        return toItems(entries);
     }
 
     /**
@@ -149,6 +146,91 @@ public class FileController {
             manager.move(staged, manager.currentSpace().path("imports").resolve(name));
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    // ---- 共用領域（shared-space FR6.2、FR6.3） ----
+
+    /**
+     * 共用領域にファイルを書く（shared-space BR7.2）。動きは {@link #write} と同じ。
+     *
+     * @param sharedId 共用領域の ID
+     * @param path 共用領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @param overwrite 既にあるときに上書きするか（既定は {@code false}。上書きしなければ 409）
+     * @param body ファイルの中身
+     * @return 204。共用領域が設定にない場合は 404、現在の機能ID に許可されていない場合は 403
+     */
+    @PutMapping(path = "/{p}/shared/{sharedId}/files/{*path}", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<Void> writeShared(
+            @PathVariable String sharedId,
+            @PathVariable String path,
+            @RequestParam(defaultValue = "false") boolean overwrite,
+            @RequestBody byte[] body) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            manager.write(sharedSpace(manager, sharedId).path(stripLeadingSlash(path)), body, overwrite);
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 共用領域のファイルを読む（shared-space BR7.2）。動きは {@link #read} と同じ。
+     *
+     * @param sharedId 共用領域の ID
+     * @param path 共用領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @return ファイルの中身。共用領域が設定にない場合は 404、現在の機能ID に許可されていない場合は 403
+     */
+    @GetMapping(path = "/{p}/shared/{sharedId}/files/{*path}")
+    public ResponseEntity<byte[]> readShared(@PathVariable String sharedId, @PathVariable String path) {
+        byte[] content;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            content = manager.readAllBytes(sharedSpace(manager, sharedId).path(stripLeadingSlash(path)));
+        }
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).body(content);
+    }
+
+    /**
+     * 共用領域のディレクトリの中を一覧する（shared-space BR7.2）。動きは {@link #list} と同じ。
+     *
+     * @param sharedId 共用領域の ID
+     * @param dir 共用領域の中のディレクトリの相対パス（既定は共用領域のルート）
+     * @return 要素ごとの名前（{@code name}）と種別（{@code type}）。共用領域が設定にない場合は 404、
+     *     現在の機能ID に許可されていない場合は 403
+     */
+    @GetMapping(path = "/{p}/shared/{sharedId}/files", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<Map<String, String>> listShared(
+            @PathVariable String sharedId, @RequestParam(defaultValue = "") String dir) {
+        List<SpaceEntry> entries;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            entries = manager.listFiles(sharedSpace(manager, sharedId).path(dir));
+        }
+        return toItems(entries);
+    }
+
+    /**
+     * 共用領域のハンドルを取る。設定にない共用領域（{@link FileSpaceManager#sharedSpace} の拒否）は 404 にする
+     * （shared-space BR7.3）。ハンドルを取った後の操作の拒否（許可されていない機能ID）は、{@link ApiExceptionHandler}
+     * が 403 にする。
+     *
+     * <p>このため、許可されていない機能ID にも、共用領域の ID があるかどうか（404 か 403 か）は分かる。ID は秘密の
+     * 情報ではないので受け入れる。ID の有無も隠したいアプリでは、両方を同じ状態コードにすればよい。
+     */
+    private static SharedSpace sharedSpace(FileSpaceManager manager, String sharedId) {
+        try {
+            return manager.sharedSpace(sharedId);
+        } catch (SpaceAccessDeniedException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "共用領域がありません", e);
+        }
+    }
+
+    /** 一覧の要素を、名前と種別の対応表にする。 */
+    private static List<Map<String, String>> toItems(List<SpaceEntry> entries) {
+        List<Map<String, String>> result = new ArrayList<>();
+        for (SpaceEntry entry : entries) {
+            Map<String, String> item = new LinkedHashMap<>();
+            item.put("name", entry.path().fileName());
+            item.put("type", entry.type().name());
+            result.add(item);
+        }
+        return result;
     }
 
     /** {@code {*path}} の値の先頭の {@code /} を取る。 */

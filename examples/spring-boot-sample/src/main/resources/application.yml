@@ -18,3 +18,11 @@ sample:
   allowed-extensions:
     - csv
     - txt
+  # 共用領域。キーは共用領域の ID。sub-path は基底ディレクトリ app からのサブパスで、ほかの領域と重ならないようにする。
+  # function-ids には、URL の接頭辞（ingest）ではなく機能ID（func-ingest）を書く。
+  # ここでは func-ingest だけに許可するので、/ingest/shared/exchange/... は使え、/report/shared/exchange/... は 403 になる。
+  shared-spaces:
+    exchange:
+      sub-path: shared/exchange
+      function-ids:
+        - func-ingest

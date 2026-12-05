@@ -96,12 +96,12 @@
 
 ### Step 7: 事例を実装する（BR7.1〜BR7.3）
 
-- [ ] `SampleProperties` に共用領域の一覧を加える（計画で決めること 2）。
-- [ ] `FileSpacesConfiguration` で `SharedSpaceDefinition` に変換し、4 引数の `FileSpacesConfig` を作る。
-- [ ] `application.yml` に共用領域 `exchange`（サブパス `shared/exchange`、`function-ids: [func-ingest]`）を加える。
-- [ ] `FileController` に `PUT` / `GET /{p}/shared/{sharedId}/files/{*path}` と `GET /{p}/shared/{sharedId}/files?dir=` を加える（計画で決めること 3）。動きは既存のファイル API と同じにする。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする。
+- [x] `SampleProperties` に共用領域の一覧を加える（計画で決めること 2）。
+- [x] `FileSpacesConfiguration` で `SharedSpaceDefinition` に変換し、4 引数の `FileSpacesConfig` を作る。
+- [x] `application.yml` に共用領域 `exchange`（サブパス `shared/exchange`、`function-ids: [func-ingest]`）を加える。
+- [x] `FileController` に `PUT` / `GET /{p}/shared/{sharedId}/files/{*path}` と `GET /{p}/shared/{sharedId}/files?dir=` を加える（計画で決めること 3）。動きは既存のファイル API と同じにする。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする。
 
 ### Step 8: 事例のテストを書いて動かす（BR7.4）
 

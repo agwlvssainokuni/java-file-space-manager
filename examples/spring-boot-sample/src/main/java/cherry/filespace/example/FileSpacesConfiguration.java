@@ -19,11 +19,14 @@ package cherry.filespace.example;
 import cherry.filespace.FileSpaces;
 import cherry.filespace.config.BaseDirectory;
 import cherry.filespace.config.FileSpacesConfig;
+import cherry.filespace.config.SharedSpaceDefinition;
 import cherry.filespace.config.SpaceDefinition;
+import cherry.filespace.example.SampleProperties.SharedSpaceProperties;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,6 +45,9 @@ import org.springframework.context.annotation.Configuration;
  * <p>{@link FileSpaces} は不変でスレッド間で共有できるので、シングルトンの Bean にする。
  * 一時領域とのあいだの移動は、現在の機能ID の領域とだけ行うので、許可ルール（transfers）は設定しない
  * （基盤は、一時領域と現在の機能ID の領域とのあいだを許可ルールなしで認める）。
+ *
+ * <p>共用領域（{@code sample.shared-spaces}）は、基底ディレクトリ {@code app} の中に置く基盤の
+ * {@link SharedSpaceDefinition} に変換する（shared-space BR7.1）。
  */
 @Configuration(proxyBeanMethods = false)
 public class FileSpacesConfiguration {
@@ -91,9 +97,15 @@ public class FileSpacesConfiguration {
             spaces.add(SpaceDefinition.function(space.getKey(), app, space.getValue()));
         }
         spaces.add(SpaceDefinition.temp(app, properties.tempSpace()));
+        List<SharedSpaceDefinition> sharedSpaces = new ArrayList<>();
+        for (Map.Entry<String, SharedSpaceProperties> shared : new TreeMap<>(properties.sharedSpaces()).entrySet()) {
+            sharedSpaces.add(new SharedSpaceDefinition(shared.getKey(), app, shared.getValue().subPath(),
+                    Set.copyOf(shared.getValue().functionIds())));
+        }
         return new FileSpacesConfig(
                 List.of(new BaseDirectory(app, Path.of(properties.baseDirectory()))),
                 spaces,
-                List.of());
+                List.of(),
+                sharedSpaces);
     }
 }
