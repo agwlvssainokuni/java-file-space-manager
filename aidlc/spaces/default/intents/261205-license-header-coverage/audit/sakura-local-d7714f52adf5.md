@@ -1832,3 +1832,350 @@
 **Review Record Digest**: sha256:66692a8dfd8393297952f17fd90e98b7d1e10c97b374245a3d73a9f3f1ea57ce
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4b2c8788
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4b2c8788
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md
+**Duration ms**: 83
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: 2c242458
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: 2c242458
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: d5d26f96
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: d5d26f96
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: e3e9c801
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: e3e9c801
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_FIRED
+**Fire id**: f0aef163
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:52Z
+**Event**: SENSOR_PASSED
+**Fire id**: f0aef163
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md
+**Duration ms**: 81
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:37:53Z
+**Event**: SENSOR_FIRED
+**Fire id**: ea1e8452
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:37:53Z
+**Event**: SENSOR_PASSED
+**Fire id**: ea1e8452
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json
+**Duration ms**: 80
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T00:37:53Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 2e20e289
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:0ff2791506a8a14fb1e772af0fec3dbf1dc1f2bc80f9c0307c4f21f177cb0747
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T00:38:37Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Request Changes"]
+**Message Id**: beb7916d
+**Open Questions**: e0324dcb, 2e20e289
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md","entries":{"Q1":"0bac82f88e50eb3a","Consolidated Summary Confirmation":"8fa95b006a09ee1f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T00:38:38Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Functional Design が完了しました。どう進めますか？（Request Changes で上の私の案をそのまま使う場合は、そう書き添えてください）\n\nApprove accepts the open review findings R-01 (「ヘッダと本文の間の空行 1 行は Spotless の既定」と書いてあるが、これは誤り。Spotless 4.12.0 の...), R-02 (Spotless は区切りの正規表現の先頭に行頭記号を 1 つ付けるだけ（「行頭記号 + 区切り」をそのまま正規表現にする）。「package...), R-03 (ヘッダ定数を Kotlin の文字列で書くと、「$YEAR」は文字列テンプレートとして解釈され、コンパイルエラーになる（変数 YEAR...) and R-04 (要件の NFR1（clean build が警告なしで成功、既存のテストは全件合格）、NFR2（本体の実行時の依存は JSpecify...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Request Changes
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-12-05T00:38:40Z
+**Event**: GATE_REJECTED
+**Stage**: functional-design
+**Feedback**: Request Changes
+**Message Id**: beb7916d
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-12-05T00:38:40Z
+**Event**: STAGE_REVISING
+**Stage**: functional-design
+**Revision count**: 2
+**Feedback**: Request Changes
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T00:40:00Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["私の案で R-01～R-04 を反映 (Recommended)"]
+**Message Id**: c93ae6b1
+**Open Questions**: e0324dcb
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md","entries":{"Q1":"0bac82f88e50eb3a","Consolidated Summary Confirmation":"8fa95b006a09ee1f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T00:40:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: 何を変えますか？
+**Reply**: 私の案で R-01～R-04 を反映 (Recommended)
+**Options**: ["私の案で R-01～R-04 を反映 (Recommended)","R-01 だけ反映","別の方針で反映"]
+**Recommended**: ["私の案で R-01～R-04 を反映"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:05Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:10Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:14Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:27Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:30Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T00:40:35Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T00:40:43Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+
+---

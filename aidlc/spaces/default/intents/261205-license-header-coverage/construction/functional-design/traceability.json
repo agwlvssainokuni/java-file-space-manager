@@ -4,7 +4,8 @@
     "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5",
     "FR2.1", "FR2.2", "FR2.3",
     "FR3.1", "FR3.2", "FR3.3", "FR3.4", "FR3.5",
-    "FR4.1", "FR4.2"
+    "FR4.1", "FR4.2",
+    "NFR1", "NFR2", "NFR3", "NFR4"
   ],
   "coverage": [
     { "id": "FR1.1", "status": "OK", "target": "BR1.1" },
@@ -21,9 +22,10 @@
     { "id": "FR3.4", "status": "OK", "target": "BR3.4" },
     { "id": "FR3.5", "status": "OK", "target": "BR3.5" },
     { "id": "FR4.1", "status": "OK", "target": "BR4.1" },
-    { "id": "FR4.2", "status": "OK", "target": "BR4.2" }
-  ],
-  "reverse": [
-    { "id": "BR4.3", "status": "N/A", "target": "NFR4（所要時間）から導いた確認のルール" }
+    { "id": "FR4.2", "status": "OK", "target": "BR4.2" },
+    { "id": "NFR1", "status": "OK", "target": "BR4.4" },
+    { "id": "NFR2", "status": "OK", "target": "BR4.4" },
+    { "id": "NFR3", "status": "OK", "target": "BR4.4" },
+    { "id": "NFR4", "status": "OK", "target": "BR4.3" }
   ]
 }

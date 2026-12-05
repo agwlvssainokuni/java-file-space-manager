@@ -26,7 +26,7 @@ entities:
         type: enum
         required: true
         allowed: [block]
-        constraints: "/* で始まり */ で終わるブロックコメント。各行は ' * ' で始める。/** は使わない（Javadoc と区別するため）"
+        constraints: "/* で始まり */ で終わるブロックコメント。各行は ' * ' で始める。/** は使わない（Javadoc と区別するため）。定数は */ の行のあとに空行 1 行を含めて終わる（BR1.4）"
       - name: defaultYear
         type: integer
         required: true

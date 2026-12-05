@@ -10,7 +10,7 @@
 rules:
   # --- BR1 ヘッダの中身と付け方 ---
   - id: BR1.1
-    statement: ヘッダの文面は build.gradle.kts の 1 か所（定数）で定義し、すべての対象で同じものを使う。著作権表示は Copyright $YEAR agwlvssainokuni、許諾文は LICENSE の付録と同じとする。
+    statement: ヘッダの文面は build.gradle.kts の 1 か所（定数）で定義し、すべての対象で同じものを使う。著作権表示は Copyright $YEAR agwlvssainokuni、許諾文は LICENSE の付録と同じとする。Kotlin の文字列では $ がテンプレートとして読まれるので、定数の中では \$YEAR とエスケープして書く。
     category: constraint
     applies_to: LicenseHeader
     trigger: ビルドの構成
@@ -32,16 +32,17 @@ rules:
     trigger: spotlessApply、spotlessCheck
     logic: >-
       java と javaProbe では、行の先頭が「package 」「import 」「/**」「@」のどれかで始まる最初の行を区切りとする。
+      Spotless は区切りの正規表現の先頭に行頭の記号を 1 つ足すだけなので、4 つの選択肢は 1 つのかっこでまとめて書く（かっこがないと、行頭の指定が最初の選択肢にしか効かない）。
       package-info.java では先頭の /** の Javadoc が区切りになり、Javadoc と @NullMarked が残る。ヘッダ自身は「/*」で始め「/**」にしないので、ヘッダが区切りに当たることはない。
       kotlinGradle では、行の先頭が「/*」「 *」「 */」のどれでもない、空でない最初の行を区切りとする（今は import と rootProject で始まる）
     violation: package-info.java の Javadoc と @NullMarked が消え、本体の NullAway の検査が効かなくなる
     source: FR1.5
   - id: BR1.4
-    statement: ヘッダと本文の間には、空行を 1 行置く（Spotless の既定）。それ以外の中身は変えない。
+    statement: ヘッダと本文の間には、空行を 1 行置く。Spotless は空行を足さず「ヘッダ文字列 + 区切りの行から後ろ」を組み立てるので、空行はヘッダの定数の一部として、定数の末尾（「 */」の行のあと）に含める。それ以外の中身は変えない。
     category: constraint
-    applies_to: HeaderTarget
-    trigger: spotlessApply
-    logic: IF spotlessApply でヘッダを付ける THEN 差分はヘッダと空行 1 行の追加だけになる
+    applies_to: HeaderTarget, LicenseHeader
+    trigger: spotlessApply、spotlessCheck
+    logic: IF spotlessApply でヘッダを付ける THEN 差分はヘッダと空行 1 行の追加だけになる。IF すでに空行 1 行付きのヘッダがある THEN spotlessCheck は合格する
     violation: git diff にヘッダ以外の変更が出る
     source: FR1.5
   - id: BR1.5
@@ -154,6 +155,14 @@ rules:
     logic: IF 後 > 前 × 2 THEN 本人に報告し、絞り込みを検討する
     violation: ビルドが遅くなったことに気づかない
     source: NFR4
+  - id: BR4.4
+    statement: 最後に全体を確かめる。./gradlew clean build が警告なしで成功し、テストがすべて合格すること。本体の runtimeClasspath が JSpecify だけであること。Spotless と JaCoCo の版が固定されていること。
+    category: validation
+    applies_to: ビルドの構成
+    trigger: Code Generation の最後、Build and Test
+    logic: IF どれかを満たさない THEN 直す。版の問題で直せない場合は、本人に相談する
+    violation: ビルドの劣化や、本体の依存の混入に気づかない
+    source: NFR1, NFR2, NFR3
 ```
 
 ## ルールの一覧
@@ -163,7 +172,7 @@ rules:
 | BR1.1 | constraint | ヘッダの文面を 1 か所で定義 | FR1.1 |
 | BR1.2 | validation | 年は `$YEAR`。どの 4 桁の年も受け入れ、年以外は完全一致 | FR1.2、FR2.2 |
 | BR1.3 | constraint | 区切りの設定（`package-info.java` を守る） | FR1.5 |
-| BR1.4 | constraint | ヘッダと本文の間は空行 1 行、ほかは変えない | FR1.5 |
+| BR1.4 | constraint | ヘッダと本文の間は空行 1 行（定数に含める）、ほかは変えない | FR1.5 |
 | BR1.5 | constraint | 対象は java・javaProbe・kotlinGradle の 3 つ | FR1.3、FR1.4 |
 | BR2.1 | policy | Spotless は licenseHeader だけ | FR2.1 |
 | BR2.2 | validation | `spotlessCheck` を `check` に含める | FR2.2 |
@@ -177,3 +186,4 @@ rules:
 | BR4.1 | policy | README | FR4.1 |
 | BR4.2 | policy | design-notes | FR4.2 |
 | BR4.3 | validation | 所要時間の記録 | NFR4 |
+| BR4.4 | validation | 全体のビルド、依存、版の確認 | NFR1、NFR2、NFR3 |

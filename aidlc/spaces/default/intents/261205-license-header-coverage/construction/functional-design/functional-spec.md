@@ -59,12 +59,14 @@ Java と Kotlin スクリプトで共通の形です（`$YEAR` は Spotless が�
 
 - 許諾文の文言と URL は、`LICENSE` の付録と一字一句同じにします。
 - 先頭は `/*` です。`/**`（Javadoc）にはしません。区切りの判定（BR1.3）と混ざらないようにするためです。
+- **空行はヘッダの定数の一部です**（R-01）。Spotless は空行を足さず、「ヘッダの文字列 + 区切りの行から後ろ」を組み立てます。そこで定数は、` */` の行のあとに空行 1 行を含めて終わらせます。これで、付けるときも確かめるときも、ヘッダと本文の間はちょうど空行 1 行になります。
+- **`$YEAR` のエスケープ**（R-03）：`build.gradle.kts` の Kotlin の文字列では `$` がテンプレートとして読まれます。定数の中では `\$YEAR` と書きます。
 
 ### 対象と区切り
 
 | 対象（format） | ファイル | 区切り（ヘッダの後ろに残す最初の行） |
 |---|---|---|
-| java | Gradle のすべての Java のソースセット（今は main、testFixtures、test） | 行の先頭が `package `、`import `、`/**`、`@` のどれか |
+| java | Gradle のすべての Java のソースセット（今は main、testFixtures、test） | 行の先頭が `package `、`import `、`/**`、`@` のどれか。4 つの選択肢を 1 つのかっこでまとめた正規表現にする（R-02。Spotless は先頭に行頭の記号を 1 つ足すだけなので、かっこがないと行頭の指定が最初の選択肢にしか効かない） |
 | javaProbe | `src/test/resources/nullaway-probe/**/*.java` | java と同じ |
 | kotlinGradle | ルートの `*.gradle.kts` | 行の先頭が空白でなく、`/*` で始まらない最初の行（正規表現の例：`^(?!/\*)\S`） |
 
@@ -82,7 +84,7 @@ Java と Kotlin スクリプトで共通の形です（`$YEAR` は Spotless が�
 
 1. `build.gradle.kts` に、Spotless のプラグインと、ヘッダの定数と、3 つの対象を設定する。
 2. `./gradlew spotlessApply` を実行する。
-3. Spotless が、対象のファイルのうちヘッダのないものの先頭に、ヘッダ（年は実行した年）と空行 1 行を加える。区切りから後ろの中身は変えない。
+3. Spotless が、対象のファイルのうちヘッダのないものの先頭に、ヘッダ（年は実行した年）を加える。ヘッダの定数は空行 1 行で終わるので、ヘッダと本文の間は空行 1 行になる。区切りから後ろの中身は変えない。
 4. `git diff` で、変更がヘッダと空行 1 行の追加だけであることを確かめる。特に、4 つの `package-info.java` の Javadoc・`@NullMarked`・`package`・`import` が残っていることを確かめる（FR1.5 の受け入れ条件）。
 5. `./gradlew spotlessCheck` が合格することを確かめる。
 
@@ -103,6 +105,7 @@ Code Generation で手で 1 回ずつ行い、結果を記録します（ソー�
 | 付け忘れを見つける | 1 ファイルのヘッダを消す | `spotlessCheck` が失敗し、そのファイル名が出る |
 | 年の混在を受け入れる | 1 ファイルの年を 2027 に替える | `spotlessCheck` が合格する |
 | 文面の誤りを見つける | 1 ファイルの著作者名を替える | `spotlessCheck` が失敗する |
+| 差分がヘッダだけである | `spotlessApply` のあとの `git diff` を見る | 各ファイルの差分が、先頭のヘッダと空行 1 行の追加だけである（R-01） |
 
 ### WF4 カバレッジを測って報告する（BR3.1〜BR3.5）
 
@@ -135,6 +138,14 @@ Code Generation で手で 1 回ずつ行い、結果を記録します（ソー�
   - WF3 の結果
 - `./gradlew clean build` の所要時間を、Spotless と JaCoCo を加える前と後で 1 回ずつ測る。結果は design-notes と code-summary.md に書く。
 
+### WF6 全体の確認（BR4.4、NFR1〜NFR3。R-04）
+
+Code Generation の最後と Build and Test で行います。
+
+1. `./gradlew clean build` が警告なしで成功し、テストがすべて合格する（今は 203 件）。`-Xlint:all -Werror` は残したまま。
+2. `./gradlew dependencies --configuration runtimeClasspath` の結果が、`org.jspecify:jspecify` だけである（本体の依存に Spotless や JaCoCo が入っていない）。
+3. Spotless のプラグインと JaCoCo の版が、`build.gradle.kts` に固定の値で書かれている。
+
 ## 3. エラーの扱い
 
 | 場面 | 振る舞い | 種類 |
@@ -162,4 +173,12 @@ erDiagram
 | BR1.1〜BR1.5 | ヘッダの定義、年、区切り、空行、対象 |
 | BR2.1〜BR2.4 | Spotless は licenseHeader だけ、`check` に含める、`spotlessApply`、効き目の確認 |
 | BR3.1〜BR3.5 | JaCoCo の版と計測の対象、報告、タイミング、下限なし、既存の設定との共存 |
-| BR4.1〜BR4.3 | README、design-notes、所要時間 |
+| BR4.1〜BR4.4 | README、design-notes、所要時間、全体の確認 |
+
+## 6. レビュー指摘の反映
+
+機能設計のレビュー指摘 R-01〜R-04 は、本人の Request Changes で、次のとおり反映しました。
+- R-01：空行をヘッダの定数に含める（BR1.4、「ヘッダの形」、WF1、WF3）。
+- R-02：区切りの選択肢をかっこでまとめる（BR1.3、「対象と区切り」）。
+- R-03：`$YEAR` をエスケープする（BR1.1、「ヘッダの形」）。
+- R-04：全体の確認を WF6 と BR4.4 に加え、NFR1〜NFR3 を追跡表に載せる。
