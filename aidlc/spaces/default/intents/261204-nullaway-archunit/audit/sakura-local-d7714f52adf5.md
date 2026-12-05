@@ -3342,3 +3342,198 @@
 **Testing Contract**: sha256:0dee2cfbc94226c7ee8301c26c6f7af074674b22285ec8dbda397dbb28e59908
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: b42e909a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: b42e909a
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-generation-plan.md
+**Duration ms**: 81
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 30b00a52
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 30b00a52
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: dea06bcd
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: dea06bcd
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-summary.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: ff587484
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:05:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: ff587484
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T00:05:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: a4c574a0
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T00:05:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: a4c574a0
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json
+**Duration ms**: 85
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T00:05:22Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Source Work**: found in a source change since the stage started
+**Question Id**: d5973465
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:2d5199b516e62e7449c0154699b96bb3375a14f97e2c1f5a6568d64fb6b68ee5
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T00:07:36Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["承認して、R-01 と R-02 を design-notes に追記"]
+**Message Id**: b8d560df
+**Open Questions**: d5973465
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261204-nullaway-archunit/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"d0289cefed190c9d"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T00:07:37Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Code Generation が完了しました。どう進めますか？\n\nApprove accepts the open review findings R-01 (Path#toFile と Path#toRealPath の検出は、呼び出しの対象の型が java.nio.file.Path...), R-02 (NullAway の効き目の確認は、nullAwayArgs と同じ値で小さなソースをコンパイルして確かめる。本体の compileJava...) and R-03 (回帰の見張りは、本体のクラスがすべて許可するパッケージにあるので、検査対象が 0...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: 承認して、R-01 と R-02 を design-notes に追記
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T00:07:40Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Bash
+**Details**: Bash; the Code Generation step went out of date
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T00:07:48Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Edit
+**Details**: Edit; the Code Generation step went out of date
+
+---
+
+## Guard Stood Aside
+**Timestamp**: 2026-12-05T00:07:50Z
+**Event**: GUARD_STOOD_ASIDE
+**Guard**: plan-approval
+**Authority**: grant
+**Grant**: turn-marker
+**Actor**: main
+**Stage**: code-generation
+**Tool**: Edit
+**Details**: Edit; the Code Generation step went out of date
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-05T00:07:53Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
