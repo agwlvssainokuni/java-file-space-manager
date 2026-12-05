@@ -22,6 +22,7 @@ plugins {
     `java-test-fixtures`
     id("net.ltgt.errorprone") version "5.2.0"
     id("com.diffplug.spotless") version "8.12.0"
+    jacoco
 }
 
 group = "cherry.filespace"
@@ -101,6 +102,29 @@ tasks.test {
         )
     })
     jvmArgs(javacInternalAccess)
+
+    // カバレッジの計測の仕掛けは、基盤のクラス（cherry.filespace とサブパッケージ）だけに入れる。
+    // NullAwayProbeTest の中で動く javac・Error Prone・NullAway には入れない。
+    extensions.configure<JacocoTaskExtension> {
+        includes = listOf("cherry.filespace.*")
+    }
+    // テストのあと（失敗したときも含む）に、カバレッジの報告を作る。
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+// カバレッジの計測。Gradle の既定の版は Java 25 のクラスファイルに対応しない恐れがあるので、版を固定する。
+jacoco {
+    toolVersion = "0.8.16"
+}
+
+// カバレッジの報告。対象は本体（main）のクラスだけ（既定）、形式は HTML と XML。
+// 下限の検査（jacocoTestCoverageVerification）は設定しない。
+tasks.jacocoTestReport {
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = false
+    }
 }
 
 // オーバーヘッドの計測（NFR2）。テストではない。結果は docs/design-notes.md に記録する。

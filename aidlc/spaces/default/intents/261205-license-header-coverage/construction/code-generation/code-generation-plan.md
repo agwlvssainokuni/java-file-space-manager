@@ -66,18 +66,18 @@ functional-spec.md の WF3 の 3 点を、1 つずつ行う。どの確認の後
 
 ### Step 5: JaCoCo を設定してカバレッジを測る（FR3.1〜FR3.5／BR3.1〜BR3.5）
 
-- [ ] `plugins` に `jacoco` を加え、`jacoco { toolVersion = "0.8.16" }` を設定する。
-- [ ] `tasks.test` で、次の 2 つを設定する（既存の設定はそのまま残す。BR3.5）。
+- [x] `plugins` に `jacoco` を加え、`jacoco { toolVersion = "0.8.16" }` を設定する。
+- [x] `tasks.test` で、次の 2 つを設定する（既存の設定はそのまま残す。BR3.5）。
   - JaCoCo のエージェントの `includes` を `cherry.filespace.*` にする（BR3.1）。
   - `finalizedBy(tasks.jacocoTestReport)` にする（BR3.3）。
-- [ ] `tasks.jacocoTestReport` で、報告の形式を `html` と `xml` だけにする（csv は作らない。BR3.2）。対象のクラスは既定（main のソースセット）のまま。
-- [ ] カバレッジの下限の検査（`jacocoTestCoverageVerification`）は設定しない（BR3.4）。
-- [ ] `./gradlew test --offline` を実行し、次のことを確かめる。
+- [x] `tasks.jacocoTestReport` で、報告の形式を `html` と `xml` だけにする（csv は作らない。BR3.2）。対象のクラスは既定（main のソースセット）のまま。
+- [x] カバレッジの下限の検査（`jacocoTestCoverageVerification`）は設定しない（BR3.4）。
+- [x] `./gradlew test --offline` を実行し、次のことを確かめる。
   - 203 件が合格する。
   - `build/reports/jacoco/test/html/index.html` と `build/reports/jacoco/test/jacocoTestReport.xml` ができる。
   - 報告に載るパッケージが `cherry.filespace` と `cherry.filespace.config` だけである。
-- [ ] 報告から、行と分岐のカバレッジの値を読み取る（Step 7 で記録する）。
-- [ ] コミットする。
+- [x] 報告から、行と分岐のカバレッジの値を読み取る（Step 7 で記録する）。
+- [x] コミットする。
 
 ### Step 6: 変更後の所要時間を測る（NFR4／BR4.3）
 
