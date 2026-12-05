@@ -1704,3 +1704,158 @@
 **Context**: construction > functional-design > functional-design-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T04:04:30Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Functional Design Q1-Q5
+**Options**: A,B,X
+**Question Id**: 34f56cc6
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:eccad87f14bd09e141e0a0bd53978765d50ea68a7691780a95413fd6116c86a9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T04:04:59Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A","A","A","A"]
+**Message Id**: 291ef477
+**Open Questions**: 34f56cc6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md","entries":{"Q1":"edd3a1535feaf02c","Q2":"524db2cf47137618","Q3":"1fecea2d5e384347","Q4":"87079a346cde1862","Q5":"c6ce2ebc16b407db"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. FileSpacesConfig の形は？
+**Reply**: A
+**Options**: ["A","B"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q2. 許可する機能ID の受け取り方は？
+**Reply**: A
+**Options**: ["A","B"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q3. 許可されていないときの例外メッセージは？
+**Reply**: A
+**Options**: ["A","B"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:00Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q4. 事例の設定で、許可する相手をどう書くか？
+**Reply**: A
+**Options**: ["A","B"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T04:05:36Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A"]
+**Message Id**: 66400e31
+**Open Questions**: 34f56cc6
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md","entries":{"Q1":"edd3a1535feaf02c","Q2":"524db2cf47137618","Q3":"1fecea2d5e384347","Q4":"87079a346cde1862","Q5":"c6ce2ebc16b407db"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:37Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q5. 事例で、未定義の共用領域を 404 にする方法は？
+**Reply**: A
+**Options**: ["A","B"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T04:05:42Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A; Q2: A; Q3: A; Q4: A; Q5: A
+**Person Reply**: A\nA\nA\nA\nA
+**Message Id**: 66400e31
+**Message Ids**: 291ef477,66400e31
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T04:05:42Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md
+**Question Id**: d008f271
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:add12313f519d8f816e5f172792735cc79e22ca5f7b3d3a57286be4345787701
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T04:05:55Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 03e0e098
+**Open Questions**: 34f56cc6, d008f271
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md","entries":{"Q1":"edd3a1535feaf02c","Q2":"524db2cf47137618","Q3":"1fecea2d5e384347","Q4":"87079a346cde1862","Q5":"c6ce2ebc16b407db","Consolidated Summary Confirmation":"afae546668e25e5a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T04:05:55Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: d008f271
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T04:06:01Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-shared-space/construction/functional-design/functional-design-questions.md
+**Questions SHA-256**: 2b6068db139cc4db6e4761e2ba2c6c01f6e535c8a3a0a81eadcd46ff4e13b686
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 03e0e098
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 81b84f7ca712f147b03551cab0a7510013b8a3aa148b21547442b2ddcb231c1b
+**Git Name**: agwlvssainokuni
+
+---

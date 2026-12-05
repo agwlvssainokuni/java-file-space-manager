@@ -14,7 +14,7 @@ A. record の要素に `sharedSpaces`（`List<SharedSpaceDefinition>`）を 4 �
 B. record をやめて、ビルダーで組み立てる形に変える。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [アーキテクト] 許可する機能ID の受け取り方
 
@@ -22,7 +22,7 @@ A. `SharedSpaceDefinition` の `functionIds` は `Set<String>` で受け、`Set.
 B. `List<String>` で受け、重複があれば `IllegalArgumentException` で拒否する（設定の書き間違いを見つけやすい）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [アーキテクト] 拒否のときの例外のメッセージ
 
@@ -32,7 +32,7 @@ A. 共用領域の ID と、いまの機能ID だけを書く。許可されて�
 B. 許可されている機能ID の一覧も書く（調査しやすい）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [開発者] 事例の設定で、許可する相手をどう書くか
 
@@ -42,7 +42,7 @@ A. 事例の `application.yml` の共用領域の定義には、基盤と同じ�
 B. 接頭辞を書き、事例の側で機能ID に変換する。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [開発者] 事例で、未定義の共用領域を 404 にする方法
 
@@ -52,4 +52,13 @@ A. コントローラで、`sharedSpace(id)` が投げた `SpaceAccessDeniedExce
 B. 基盤に「未定義の領域」を表す例外の型（`SpaceAccessDeniedException` の下位の型）を加え、事例はその型で 404 にする。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
