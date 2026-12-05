@@ -22,5 +22,13 @@
     "scope": "refactor",
     "status": "complete",
     "request": "0a032123"
+  },
+  {
+    "uuid": "01a2438e-f30b-76f9-8030-79cd4909bcb3",
+    "slug": "license-header-coverage",
+    "dirName": "261205-license-header-coverage",
+    "scope": "refactor",
+    "status": "in-flight",
+    "request": "f809e1bc"
   }
 ]

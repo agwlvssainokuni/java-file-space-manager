@@ -4,39 +4,49 @@
 
 | 項目 | バージョン | 根拠 |
 |------|-----------|------|
-| Java | 25（Gradle ツールチェーンで指定） | `build.gradle.kts:8-12` |
-| 計測時の JDK | Temurin 25.0.5（記録のみ） | `docs/design-notes.md` 6.1 |
-| 文字コード | UTF-8（`JavaCompile` の `options.encoding`） | `build.gradle.kts:43` |
+| Java | 25（Gradle ツールチェーンで指定） | `build.gradle.kts:12-16` |
+| 文字コード | UTF-8（`JavaCompile` の `options.encoding`） | `build.gradle.kts:103` |
 
-使っている Java の言語機能・API：`ScopedValue`（Java 25 で正式）、sealed interface、record と compact コンストラクタ、パターンマッチの `switch`（`case TempSpace temp ->`）、`List#getFirst`、仮想スレッド（テスト）、`java.nio.file` の NIO.2。プレビュー機能は使っていない（`StructuredTaskScope` は使わない判断。`docs/design-notes.md` 5 章）。
+使っている Java の言語機能・API：`ScopedValue`、sealed interface、record と compact コンストラクタ、パターンマッチの `switch`、仮想スレッド（テスト）、NIO.2、`javax.tools`（`NullAwayProbeTest`）。プレビュー機能は使っていない。
 
 ## ビルド
 
 | 項目 | 内容 | 根拠 |
 |------|------|------|
 | ビルドツール | Gradle Wrapper 9.9.0（Kotlin DSL） | `gradle/wrapper/gradle-wrapper.properties` |
-| プラグイン | `java` のみ | `build.gradle.kts:1-3` |
-| リポジトリ | `mavenCentral()` | `build.gradle.kts:14-16` |
-| `group` / `version` | `cherry.filespace` / `0.0.0` | `build.gradle.kts:5-6` |
-| コンパイラ引数 | `-Xlint:all -Werror`（全 `JavaCompile`、main と test の両方） | `build.gradle.kts:42-45` |
-| 独自タスク | `benchmark`（`JavaExec`） | `build.gradle.kts:31-40` |
+| プラグイン | `java-library`、`java-test-fixtures`、`net.ltgt.errorprone` 5.2.0 | `build.gradle.kts:3-7` |
+| リポジトリ | `mavenCentral()` | `build.gradle.kts:18-20` |
+| `group` / `version` | `cherry.filespace` / `0.0.0` | `build.gradle.kts:9-10` |
+| コンパイラ引数 | `-Xlint:all -Werror`（全 `JavaCompile`） | `build.gradle.kts:102-105` |
+| 独自の構成 | `nullawayProbe`（`errorprone` を継承） | `build.gradle.kts:50-54` |
+| 独自タスク | `benchmark`（`JavaExec`、group `verification`） | `build.gradle.kts:89-98` |
+| バージョンの管理 | `build.gradle.kts` に直接書く（`libs.versions.toml` なし、`pluginManagement` なし） | `settings.gradle.kts` |
 
 ## ライブラリ
 
 | ライブラリ | バージョン | 構成 | 用途 |
 |-----------|-----------|------|------|
+| `org.jspecify:jspecify` | 1.0.0 | `api` | null 注釈（main の唯一の依存） |
+| `com.google.errorprone:error_prone_core` | 2.53.0 | `errorprone` | コンパイル時の静的検査 |
+| `com.uber.nullaway:nullaway` | 0.14.4 | `errorprone` | null 安全の検査（main のみ有効） |
+| `com.tngtech.archunit:archunit-junit5` | 1.5.1 | `testFixturesApi` | 配布用 ArchUnit ルール |
 | `org.junit:junit-bom` | 5.13.4 | `testImplementation(platform(...))` | JUnit のバージョン管理 |
-| `org.junit.jupiter:junit-jupiter` | BOM 管理（5.13.4） | `testImplementation` | テスト（params を含む） |
+| `org.junit.jupiter:junit-jupiter` | BOM 管理 | `testImplementation` | テスト（params を含む） |
 | `org.junit.platform:junit-platform-launcher` | BOM 管理 | `testRuntimeOnly` | Gradle からのテスト実行 |
 
-本体（main）は JDK 以外に依存しない（NFR4。`build.gradle.kts:18-19` のコメント、`README.md`）。テストだけが JDK 同梱の `com.sun.net.httpserver` と `java.net.http.HttpClient` を使う。
+テストだけが JDK 同梱の `com.sun.net.httpserver` と `java.net.http.HttpClient` を使う。
 
 ## 品質ツール
 
-- コンパイラの警告：`-Xlint:all -Werror`
-- 静的解析（Error Prone、NullAway、SpotBugs、Checkstyle）、フォーマッター、カバレッジ（JaCoCo）、アーキテクチャテスト（ArchUnit）：なし
-- CI：なし
+| 種類 | 状態 |
+|------|------|
+| コンパイラの警告 | `-Xlint:all -Werror` |
+| 静的解析 | Error Prone（全ソースセット）、NullAway（main のみ） |
+| アーキテクチャテスト | ArchUnit（配布用ルールとそのテスト） |
+| ライセンスヘッダの検査・フォーマッター（Spotless、Checkstyle など） | なし |
+| カバレッジ（JaCoCo など） | なし |
+| CI | なし |
 
 ## このワークフローで加わる予定のもの（参考）
 
-JSpecify（null 注釈）、Error Prone ＋ NullAway（コンパイル時の null 検査）、ArchUnit（アーキテクチャ規則のテスト）。現状の設定への影響は `code-quality-assessment.md` の「ビルド設定（新しいプラグインが触れる箇所）」を参照。
+ライセンスヘッダの検査（Spotless が有力）とカバレッジの計測（JaCoCo が有力）。版の対応（Java 25、Gradle 9.9）と現状の設定への影響は `code-quality-assessment.md` の「このワークフローに関わる所見」を参照。
