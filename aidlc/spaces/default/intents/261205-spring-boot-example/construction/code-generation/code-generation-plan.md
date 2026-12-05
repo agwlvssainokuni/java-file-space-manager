@@ -74,14 +74,14 @@
 
 ### Step 4: Filter と例外の変換を作る（FR3、FR5、計画で決めること 4、ADR-001・005）
 
-- [ ] `FunctionIdFilter`（`OncePerRequestFilter`）を作る。
+- [x] `FunctionIdFilter`（`OncePerRequestFilter`）を作る。
   - URL の先頭の 1 要素を接頭辞として、機能ID を決める。
   - 決まったら、`ScopedValue.where(ExecutionContext.FUNCTION_ID, id)` の中で `chain.doFilter` を呼ぶ。チェック例外は包んでから取り出し直す。
   - 決まらなければ、`HandlerExceptionResolver` に例外を渡す（404）。
   - 「実際のアプリではここで認証情報から決める」とコメントに書く（FR3.4）。
-- [ ] `ApiExceptionHandler`（`@RestControllerAdvice`）を作る。要件 FR5.1 の表のとおりの状態コードの `ProblemDetail` を返す。本文には、実際のパスや原因のメッセージを入れない（FR5.2）。機能ID が束縛されていない場合の `SpaceAccessDeniedException` は 500 にする（ADR-005）。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする。
+- [x] `ApiExceptionHandler`（`@RestControllerAdvice`）を作る。要件 FR5.1 の表のとおりの状態コードの `ProblemDetail` を返す。本文には、実際のパスや原因のメッセージを入れない（FR5.2）。機能ID が束縛されていない場合の `SpaceAccessDeniedException` は 500 にする（ADR-005）。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする。
 
 ### Step 5: エンドポイントを作る（FR4、計画で決めること 1・5、ADR-002）
 
