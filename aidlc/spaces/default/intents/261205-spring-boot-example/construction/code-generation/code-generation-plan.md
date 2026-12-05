@@ -55,22 +55,22 @@
 
 ### Step 3: 設定と Bean を作る（FR2、計画で決めること 2・3・6、ADR-003・004）
 
-- [ ] `SampleProperties`：既定値付きの `@ConfigurationProperties` の record。持つ値は次のとおり。null を作らない。
+- [x] `SampleProperties`：既定値付きの `@ConfigurationProperties` の record。持つ値は次のとおり。null を作らない。
   - 基底ディレクトリ（既定は `build/sample-data` の下の `app`）
   - 領域
   - 一時領域
   - 接頭辞と機能ID の対応
   - 許す拡張子
-- [ ] `BaseDirectoryInitializer`：基底ディレクトリを、なければ作る小さな Bean。作れなければ、理由が分かるメッセージで起動を失敗させる。
-- [ ] `FileSpacesConfiguration`：次のことを行う。
+- [x] `BaseDirectoryInitializer`：基底ディレクトリを、なければ作る小さな Bean。作れなければ、理由が分かるメッセージで起動を失敗させる。
+- [x] `FileSpacesConfiguration`：次のことを行う。
   - `SampleProperties` から `FileSpacesConfig` を組み立てる。
   - 次の 2 点を検査し、満たさなければ理由が分かるメッセージで起動を失敗させる。
     - 対応先の機能ID が領域にあること（FR2.5）
     - 一時領域があること
   - ディレクトリを用意してから、`FileSpaces#initialize` で Bean を作る。
-- [ ] `application.yml` を書く。例は 2 つの接頭辞（例：`ingest`、`report`）で、許す拡張子は `csv`・`txt`。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする。
+- [x] `application.yml` を書く。例は 2 つの接頭辞（例：`ingest`、`report`）で、許す拡張子は `csv`・`txt`。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする。
 
 ### Step 4: Filter と例外の変換を作る（FR3、FR5、計画で決めること 4、ADR-001・005）
 

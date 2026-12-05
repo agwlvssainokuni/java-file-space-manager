@@ -1,0 +1,20 @@
+# 事例の設定（SampleProperties）。省略した値には既定値が入る。
+sample:
+  # 基底ディレクトリ app の実際のディレクトリ。なければ起動時に作る。
+  # 相対パスは、起動したときの作業ディレクトリ（./gradlew bootRun なら examples/spring-boot-sample）から解決する。
+  base-directory: build/sample-data/app
+  # 機能ID の領域。キーは機能ID、値は基底ディレクトリからのサブパス。領域どうしが重ならないようにする。
+  spaces:
+    func-ingest: functions/ingest
+    func-report: functions/report
+  # 一時領域のサブパス。機能ID の領域と重ならないようにする。
+  temp-space: temp
+  # URL の接頭辞と機能ID の対応（/ingest/... は func-ingest の領域を操作する）。
+  # 実際のアプリでは、認証した利用者や呼び出し元から機能ID を決める（FunctionIdFilter を参照）。
+  prefixes:
+    ingest: func-ingest
+    report: func-report
+  # POST /{p}/imports/{name} で許す拡張子（ドットを含めず、小文字で書く）。
+  allowed-extensions:
+    - csv
+    - txt
