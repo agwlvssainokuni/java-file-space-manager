@@ -20,15 +20,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 相対パスの検証（FR1.2）と {@link SpacePath} の実装を提供する。
+ * 相対パスの検証と {@link SpacePath} の実装を提供する。
  *
- * <p>方針は「正規化して通す」ではなく「疑わしい表記は一律に拒否する」である（RA-Q1）。
+ * <p>方針は「正規化して通す」ではなく「疑わしい表記は一律に拒否する」である。
  * {@code a/../b} のように領域内に収まる {@code ..} も拒否する。
  */
 public final class SpacePathSupport {
 
     /**
-     * 基盤が copy の作業中に使う名前の予約接頭辞（FR2.1, FR2.7）。
+     * 基盤が copy の作業中に使う名前の予約接頭辞。
      * この接頭辞で始まる要素を含む相対パスは拒否し、{@code listFiles} の一覧にも含めない。
      */
     static final String RESERVED_PREFIX = ".filespace-tmp-";
@@ -51,11 +51,11 @@ public final class SpacePathSupport {
     }
 
     /**
-     * 相対パスを FR1.2 の規則で検証する。空文字（領域ルート）は受理する。
+     * 相対パスを検証する。空文字（領域ルート）は受理する。
      *
      * <p>次のいずれかに当たると拒否する：null、{@code ..} の要素、先頭 {@code /}、{@code .} だけの要素、
      * 空要素（{@code a//b}、末尾 {@code /}）、バックスラッシュ、NUL 文字、予約接頭辞 {@code .filespace-tmp-}
-     * で始まる要素（FR2.7。大文字小文字は区別しない）。
+     * で始まる要素（大文字小文字は区別しない）。
      *
      * @param relativePath 相対パス
      * @throws InvalidSpacePathException 規則に違反する場合
@@ -94,7 +94,7 @@ public final class SpacePathSupport {
     }
 
     /**
-     * 名前（1 要素）が予約接頭辞で始まるか。大文字小文字は区別しない（レビュー指摘 R-03）。
+     * 名前（1 要素）が予約接頭辞で始まるか。大文字小文字は区別しない。
      *
      * <p>macOS の APFS や Windows の NTFS のように大文字小文字を区別しないファイルシステムでは、
      * {@code .FILESPACE-TMP-x} は作業中の一時名と同じ名前空間に入るため、同じく予約名として扱う。
@@ -113,7 +113,7 @@ public final class SpacePathSupport {
      *
      * <p>{@code sealed} の {@code permits} に挙げるため、パッケージ内からは見える。コンストラクタは相対パスを
      * 検証しないので、パッケージの外に出る値は必ず {@link SpacePathSupport#create(Space, String)} などの
-     * 検証済みの経路で作る。検証を経ない値は、R-01 の回帰テストが同じパッケージから作るだけである。
+     * 検証済みの経路で作る。検証を経ない値は、検証を経ない {@code SpacePath} の防御を確かめるテストが同じパッケージから作るだけである。
      */
     record DefaultSpacePath(Space space, String relativePath) implements SpacePath {
 

@@ -17,9 +17,9 @@
 package cherry.filespace;
 
 /**
- * 操作が許可されないことを表す例外（FR7.3）。
+ * 操作が許可されないことを表す例外。
  *
- * <p>権限違反（FR3）、シンボリックリンクなどによる領域外への到達（FR8）、領域ルートの削除・move、
+ * <p>権限違反、シンボリックリンクなどによる領域外への到達、領域ルートの削除・move、
  * 閉じたインスタンスの操作、未定義の機能IDの指定で投げる。
  */
 public class SpaceAccessDeniedException extends SpaceException {

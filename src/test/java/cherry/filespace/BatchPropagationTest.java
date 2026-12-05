@@ -36,7 +36,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * FR9.2, FR9.3：バッチでの機能ID伝播の検証。
+ * バッチでの機能ID伝播の検証。
  *
  * <p>通常の（プラットフォーム）スレッドで機能IDを束縛し、Web と同じ処理を行う。
  */

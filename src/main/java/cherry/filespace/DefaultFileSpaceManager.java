@@ -44,22 +44,23 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@link FileSpaceManager} の実装（FR2〜FR5）。スレッドセーフではない。
+ * {@link FileSpaceManager} の実装。スレッドセーフではない。
  *
  * <p>自領域は「現在の機能IDの機能ID領域」と「このインスタンスが払い出した一時領域」と「現在の機能ID に使用を
- * 許可した共用領域」。一時領域は ID からルートの実パスへの対応表で管理し、表にない {@code TempSpace} は自領域と
- * みなさない。共用領域は、機能ID が束縛され、設定にあり、その共用領域の使ってよい機能ID に含まれるときだけ
- * 自領域とみなす（shared-space BR4.1）。
+ * 許可した共用領域」。一時領域は、払い出した ID からルートの実パスへの対応表で管理する。一時領域が自領域か
+ * どうかは ID がこの表にあるかで決まるので、同じ ID で作った {@code TempSpace} も自領域として扱い、表にない ID の
+ * {@code TempSpace} は自領域とみなさない。共用領域は、機能ID が束縛され、設定にあり、その共用領域の使ってよい
+ * 機能ID に含まれるときだけ自領域とみなす。
  *
  * <p>copy（と move の別ファイルシステム用フォールバック）は、送信先と同じディレクトリに予約接頭辞
- * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える（FR2.1〜FR2.5）。
- * {@link #write} も同じ一時名に書き終えてから、最終名に付け替える（bytes-extension-api FR4.3）。
+ * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える。
+ * {@link #write} も同じ一時名に書き終えてから、最終名に付け替える。
  */
 final class DefaultFileSpaceManager implements FileSpaceManager {
 
     private static final LinkOption NOFOLLOW = LinkOption.NOFOLLOW_LINKS;
 
-    /** {@link #readAllBytes} で読み込める大きさの上限（バイト）。JDK の配列の実質の上限に合わせる（FR3.3）。 */
+    /** {@link #readAllBytes} で読み込める大きさの上限（バイト）。JDK の配列の実質の上限に合わせる。 */
     static final int MAX_READ_BYTES = Integer.MAX_VALUE - 8;
 
     private final FileSpaces spaces;
@@ -117,7 +118,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     @Override
     public SharedSpace sharedSpace(String id) {
         ensureOpen();
-        // shared-space BR3.2：設定にない ID だけを拒否する。許可は操作のときに判定する
+        // 設定にない ID だけを拒否する。許可は操作のときに判定する
         if (id == null || spaces.sharedRoot(id).isEmpty()) {
             throw new SpaceAccessDeniedException("設定にない共用領域です: " + id);
         }
@@ -132,7 +133,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         revalidate(directory, "directory");
         Space space = directory.space();
         if (!isOwn(space)) {
-            // shared-space BR4.2：許可されていない共用領域には、一覧の例外もない
+            // 許可されていない共用領域には、一覧の例外もない
             if (space instanceof SharedSpace shared) {
                 throw new SpaceAccessDeniedException(deniedShared(shared));
             }
@@ -151,11 +152,11 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
             for (Path child : stream) {
                 if (SpacePathSupport.isReservedName(child.getFileName().toString())) {
-                    continue; // copy の作業中の一時名は一覧に含めない（FR2.6）
+                    continue; // copy の作業中の一時名は一覧に含めない
                 }
                 BasicFileAttributes attrs = Files.readAttributes(child, BasicFileAttributes.class, NOFOLLOW);
                 if (!attrs.isRegularFile() && !attrs.isDirectory()) {
-                    continue; // シンボリックリンクと特殊ファイルは一覧に含めない（FR4.1）
+                    continue; // シンボリックリンクと特殊ファイルは一覧に含めない
                 }
                 SpacePath childPath;
                 try {
@@ -202,7 +203,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     byte[] readAllBytesUpTo(SpacePath file, int limit) {
         Path real = resolveReadable(file);
         long size = requireRegularFile(file, real).size();
-        // 読む前に大きさを見る（FR3.3）。上限を超えていれば読まない
+        // 読む前に大きさを見る。上限を超えていれば読まない
         if (size > limit) {
             throw new SpaceIoException("ファイルが大きすぎるため読み込めません（上限 " + limit + " バイト）: " + file,
                     new IOException("ファイルの大きさ " + size + " バイトが上限 " + limit + " バイトを超えています: " + real));
@@ -216,7 +217,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     /**
      * ストリームを最後まで読む。ただし、上限 + 1 バイトまでしか読まず、上限を超えたら打ち切って失敗する
-     * （FR3.3。大きさを見てから読み終わるまでにファイルが伸びた場合に、{@link OutOfMemoryError} を避けるため）。
+     * （大きさを見てから読み終わるまでにファイルが伸びた場合に、{@link OutOfMemoryError} を避けるため）。
      *
      * @param in 読み込むストリーム（閉じない）
      * @param limit 読み込める大きさの上限（バイト。0 以上）
@@ -251,7 +252,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
      * @return 対象の属性
      */
     private static BasicFileAttributes requireRegularFile(SpacePath file, Path real) {
-        // R-02：通常のファイル以外（ディレクトリ・FIFO・デバイスなど）は開かない。FIFO は開くとブロックしうる
+        // 通常のファイル以外（ディレクトリ・FIFO・デバイスなど）は開かない。FIFO は開くとブロックしうる
         BasicFileAttributes attrs;
         try {
             attrs = Files.readAttributes(real, BasicFileAttributes.class, NOFOLLOW);
@@ -268,7 +269,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     public OutputStream newOutputStream(SpacePath file, boolean overwrite) {
         Path root = requireDirect(file);
         Path real = PathGuard.resolveFollowing(root, file.relativePath());
-        // R-02：既にある対象が通常のファイルでなければ（ディレクトリ・FIFO・デバイスなど）開かない
+        // 既にある対象が通常のファイルでなければ（ディレクトリ・FIFO・デバイスなど）開かない
         if (Files.exists(real, NOFOLLOW) && !Files.isRegularFile(real, NOFOLLOW)) {
             throw new SpaceAccessDeniedException("通常のファイルではないため書き込めません: " + file);
         }
@@ -289,7 +290,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     @Override
     public void write(SpacePath file, byte[] data, boolean overwrite) {
-        // 計画で決めたこと 3（R-03）：data の検査を権限の検査より先に行う
+        // data の検査を権限の検査より先に行う（引数の誤りは、どの領域を指していても同じ例外にするため）
         Objects.requireNonNull(data, "data");
         Path root = requireDirect(file);
         Path real = PathGuard.resolveFollowing(root, file.relativePath());
@@ -332,7 +333,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         if (target.relativePath().isEmpty()) {
             throw new SpaceAccessDeniedException("領域ルートは削除できません: " + target);
         }
-        // R-07：対象自体（リンクならリンク自体）を、親ディレクトリの実パスで検証して解決する
+        // 対象自体（リンクならリンク自体）を、親ディレクトリの実パスで検証して解決する
         Path entry = PathGuard.resolveEntry(root, target.relativePath());
         if (entry.equals(root)) {
             throw new SpaceAccessDeniedException("領域ルートは削除できません: " + target);
@@ -359,8 +360,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         Path src = resolveSource(source);
         Path dst = resolveTarget(source, src, target);
         try {
-            // 配下のシンボリックリンク・予約接頭辞の名前は、コピーの走査の中で見つけ次第拒否する（FR5.5, FR2.8）。
-            // ツリーを 2 回歩かないため（レビュー指摘 R-01）。拒否したときは自分の一時名のものだけを消す
+            // 配下のシンボリックリンク・予約接頭辞の名前は、コピーの走査の中で見つけ次第拒否する。
+            // ツリーを 2 回歩かないため。拒否したときは自分の一時名のものだけを消す
             copyAtomically(src, dst);
         } catch (IOException e) {
             throw new SpaceIoException("コピーに失敗しました: " + source + " -> " + target, e);
@@ -380,12 +381,12 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         Path dst = resolveTarget(source, src, target);
         try {
             // アトミックな移動にはコピーの走査がなく、リンクや作業中の一時名がそのまま運ばれるため、
-            // 移動の前に配下を調べる（FR5.5, FR2.8）。フォールバックのコピーでも、走査の中で同じ検査をする
+            // 移動の前に配下を調べる。フォールバックのコピーでも、走査の中で同じ検査をする
             ensureTransferable(src);
             mover.move(src, dst);
             return;
         } catch (AtomicMoveNotSupportedException e) {
-            // 別ファイルシステム：アトミックなコピー → 元を削除 に切り替える（FR5.2, FR2.5）
+            // 別ファイルシステム：アトミックなコピー → 元を削除 に切り替える
         } catch (IOException e) {
             throw new SpaceIoException("移動に失敗しました: " + source + " -> " + target, e);
         }
@@ -439,7 +440,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 受け取った {@link SpacePath} の相対パスを、FR1.2 の規則で検証し直す（レビュー指摘 R-01 の多重の防御）。
+     * 受け取った {@link SpacePath} の相対パスを、{@link SpacePath} を作るときと同じ規則で検証し直す（多重の防御）。
      * {@code SpacePath} は sealed だが、検証を経ない値が紛れ込んでも領域ルートやその外に届かないようにする。
      */
     private static void revalidate(SpacePath path, String name) {
@@ -462,7 +463,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             case TempSpace temp -> issuedTemps.containsKey(temp.id());
             case FunctionSpace function -> function.functionId().equals(ownFunctionId());
             case SharedSpace shared -> {
-                // shared-space BR4.1：束縛され、設定にあり、その共用領域の使ってよい機能ID に含まれるときだけ
+                // 束縛され、設定にあり、その共用領域の使ってよい機能ID に含まれるときだけ
                 String current = ownFunctionId();
                 yield current != null && spaces.isSharedMember(shared.id(), current);
             }
@@ -470,7 +471,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 共用領域の拒否の文（shared-space BR4.7）。共用領域の ID と現在の機能ID だけを書き、使ってよい機能ID の一覧と
+     * 共用領域の拒否の文。共用領域の ID と現在の機能ID だけを書き、使ってよい機能ID の一覧と
      * 実際のパスは書かない。{@link #requireDirect}、{@link #listFiles}、{@link #checkTransfer} の手順 ①' で使う。
      */
     private static String deniedShared(SharedSpace shared) {
@@ -481,11 +482,11 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * FR1.5：現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か。
+     * 現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か。
      * 一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ false。
      *
      * <p>{@link FunctionSpace} だけを対象にする。共用領域は「他の機能ID領域」ではないので常に false で、許可されて
-     * いない共用領域を、許可ルールを理由に一覧させることはない（shared-space BR4.2）。
+     * いない共用領域を、許可ルールを理由に一覧させることはない。
      */
     private boolean isListableOther(Space space) {
         if (!(space instanceof FunctionSpace function) || spaces.functionRoot(function.functionId()).isEmpty()) {
@@ -507,13 +508,13 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             }
             case FunctionSpace function -> spaces.functionRoot(function.functionId())
                     .orElseThrow(() -> new SpaceAccessDeniedException("設定にない機能ID です: " + function.functionId()));
-            // shared-space BR4.3
+            // 設定にない共用領域は拒否する
             case SharedSpace shared -> spaces.sharedRoot(shared.id())
                     .orElseThrow(() -> new SpaceAccessDeniedException("設定にない共用領域です: " + shared.id()));
         };
     }
 
-    /** FR3.1：直接操作は自領域に対してのみ許可する。 */
+    /** 直接操作は自領域に対してのみ許可する。 */
     private Path requireDirect(SpacePath path) {
         ensureOpen();
         revalidate(path, "path");
@@ -527,13 +528,13 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * copy / move の権限判定（PoC 要件 FR3.3、FR1.1〜FR1.4、FR1.8、shared-space BR5.1〜BR5.4）。
+     * copy / move の権限判定。
      *
      * <p>自分の一時領域と、自領域の共用領域（現在の機能ID に使用を許可した共用領域）は、「現在の機能ID」の領域と
-     * して判定する（FR1.1、BR5.2）。これらどうし、これらと自機能ID領域の間は許可テーブルを見ずに許可し
-     * （FR1.2、BR5.3）、これらと他の機能ID領域 X の間は {@code (現在の機能ID, X)} または
-     * {@code (X, 現在の機能ID)} のルールで判定する（FR1.3、BR5.4）。機能IDが束縛されていなければ、一時領域と
-     * 機能ID領域の間は拒否する（FR1.4）。自領域でない共用領域が絡む場合は、許可テーブルを見る前に拒否する（BR5.1）。
+     * して判定する。これらどうし、これらと自機能ID領域の間は許可テーブルを見ずに許可し、
+     * これらと他の機能ID領域 X の間は {@code (現在の機能ID, X)} または
+     * {@code (X, 現在の機能ID)} のルールで判定する。機能IDが束縛されていなければ、一時領域と
+     * 機能ID領域の間は拒否する。自領域でない共用領域が絡む場合は、許可テーブルを見る前に拒否する。
      *
      * <p>手順は次のとおり。
      * <ol>
@@ -557,9 +558,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         if ((from instanceof TempSpace && !isOwn(from)) || (to instanceof TempSpace && !isOwn(to))) {
             throw new SpaceAccessDeniedException("このインスタンスが払い出した一時領域ではありません: " + source + " -> " + target);
         }
-        // ①' 自領域でない共用領域が絡めば、許可テーブルを見る前に拒否する（shared-space BR5.1）。
+        // ①' 自領域でない共用領域が絡めば、許可テーブルを見る前に拒否する。
         // ② より前に置くのは、自領域でない共用領域と自機能ID領域の組み合わせが ② を通り、⑥ で共用領域の ID の
-        // まま許可テーブルを引くことを防ぐため（設定の検査 BR1.8 に頼らない多重の防御）
+        // まま許可テーブルを引くことを防ぐため（許可ルールに共用領域の ID を書けないという設定の検査に頼らない多重の防御）
         if (from instanceof SharedSpace shared && !isOwn(from)) {
             throw new SpaceAccessDeniedException(deniedShared(shared) + ": " + source + " -> " + target);
         }
@@ -574,11 +575,11 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         rootOf(to);
         boolean fromTemp = from instanceof TempSpace;
         boolean toTemp = to instanceof TempSpace;
-        // ③ 自分の一時領域どうしは、機能IDの束縛を問わず許可する（FR1.2, FR1.4）
+        // ③ 自分の一時領域どうしは、機能IDの束縛を問わず許可する
         if (fromTemp && toTemp) {
             return;
         }
-        // ④ 自分の一時領域と自領域の共用領域を、判定用の機能IDに置き換える（FR1.1、shared-space BR5.2）。
+        // ④ 自分の一時領域と自領域の共用領域を、判定用の機能IDに置き換える。
         // ここに来る共用領域は ①' により自領域なので、機能IDは束縛されている。null になるのは一時領域が絡む場合だけ
         boolean fromMapped = fromTemp || from instanceof SharedSpace;
         boolean toMapped = toTemp || to instanceof SharedSpace;
@@ -596,11 +597,11 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             fromId = from.id();
             toId = to.id();
         }
-        // ⑤ 同じ領域の中、一時領域・自領域の共用領域 ⇔ 自機能ID領域 は許可する（FR1.2、BR5.3）
+        // ⑤ 同じ領域の中、一時領域・自領域の共用領域 ⇔ 自機能ID領域 は許可する
         if (fromId.equals(toId)) {
             return;
         }
-        // ⑥ 許可テーブルで判定する（FR1.3、BR5.4）
+        // ⑥ 許可テーブルで判定する
         if (!spaces.policy().allows(fromId, toId, action)) {
             throw new SpaceAccessDeniedException(
                     action + " の許可ルールがありません: " + fromId + " -> " + toId + "（" + source + " -> " + target + "）");
@@ -640,11 +641,11 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     /**
      * src（ファイルまたはディレクトリ）を、dst と同じディレクトリの一時名 {@code .filespace-tmp-<UUID>} へ
-     * コピーし、完成してから dst に付け替える（FR2.1）。コピー中、dst には何も現れない。
+     * コピーし、完成してから dst に付け替える。コピー中、dst には何も現れない。
      *
-     * <p>付け替えは、ファイルなら「無ければ作る」ハードリンク（FR2.2）、ディレクトリなら直前の存在確認と
-     * アトミックな移動（FR2.3）で行う。失敗した場合は、自分が作った一時名のものだけを削除してから例外を投げる。
-     * dst にあるもの（別の主体が作ったものを含む）には触れない（FR2.4）。後始末の失敗は suppressed に加える。
+     * <p>付け替えは、ファイルなら「無ければ作る」ハードリンク、ディレクトリなら直前の存在確認と
+     * アトミックな移動で行う。失敗した場合は、自分が作った一時名のものだけを削除してから例外を投げる。
+     * dst にあるもの（別の主体が作ったものを含む）には触れない。後始末の失敗は suppressed に加える。
      *
      * <p>送信元の配下の検査（シンボリックリンク・予約接頭辞の名前）は、{@link #copyTree} の走査の中で行う。
      * 拒否した場合も、途中までコピーした一時名のものだけを削除する。
@@ -678,12 +679,12 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     /**
      * data を、dst と同じディレクトリの一時名 {@code .filespace-tmp-<UUID>} に書き、書き終えてから dst に確定する
-     * （{@link #write} の本体。bytes-extension-api FR4.3〜FR4.6）。書いている間、dst には何も現れない。
+     * （{@link #write} の本体）。書いている間、dst には何も現れない。
      *
      * <p>確定は、overwrite が false なら {@link #installFile}（copy と同じ「無ければ作る」付け替え）、true なら
      * {@link AtomicMover} による置き換えで行う。標準の実装（{@code Files.move} に {@code ATOMIC_MOVE}）は、POSIX でも
      * Windows でも既存のファイルを置き換える。アトミックに移動できない（{@link AtomicMoveNotSupportedException}）場合も
-     * そのまま失敗し、アトミックでない書き方には切り替えない（計画で決めたこと 1）。{@code fsync} はしない。
+     * そのまま失敗し、アトミックでない書き方には切り替えない。{@code fsync} はしない。
      *
      * <p>失敗した場合は一時名のファイルを削除してから例外を投げる。dst にあるものには触れない。後始末の失敗は
      * suppressed に加える（{@link #copyAtomically} と同じ形）。
@@ -714,7 +715,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 一時名のファイルを、最終名のハードリンクとして「無ければ作る」形で付け替え、一時名を削除する（FR2.2）。
+     * 一時名のファイルを、最終名のハードリンクとして「無ければ作る」形で付け替え、一時名を削除する。
      *
      * <p>最終名が既にあれば（{@link FileAlreadyExistsException}）方法を切り替えずに失敗する。ハードリンクに
      * 対応していない（{@link UnsupportedOperationException}）、またはファイルシステムが拒否した
@@ -737,7 +738,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 最終名が存在しないことを確かめてから、一時名をアトミックに付け替える（FR2.3）。
+     * 最終名が存在しないことを確かめてから、一時名をアトミックに付け替える。
      * 確認と付け替えの間に別の主体が同じ名前を作った場合に上書きしうる、極めて短い競合が残る（既知の限界）。
      */
     private void installByMove(Path temp, Path dst) throws IOException {
@@ -749,8 +750,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     /**
      * src（ファイルまたはディレクトリ）を dst へコピーする。走査の中で、配下（src 自体を除く）の予約接頭辞の名前と
-     * シンボリックリンクを見つけたら {@link SpaceAccessDeniedException} で拒否し（FR5.5, FR2.8）、通常でない
-     * ファイルを見つけたら失敗する。検査を別の走査にしないのは、ツリーを 2 回歩かないためである（レビュー指摘 R-01）。
+     * シンボリックリンクを見つけたら {@link SpaceAccessDeniedException} で拒否し、通常でない
+     * ファイルを見つけたら失敗する。検査を別の走査にしないのは、ツリーを 2 回歩かないためである。
      * 途中で失敗・拒否したときの後始末は呼び出し側（{@link #copyAtomically}）が行う。
      */
     private static void copyTree(Path src, Path dst) throws IOException {
@@ -783,7 +784,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 配下（root 自体を除く）にシンボリックリンク、または予約接頭辞で始まる名前があれば拒否する（FR5.5, FR2.8）。
+     * 配下（root 自体を除く）にシンボリックリンク、または予約接頭辞で始まる名前があれば拒否する。
      * 異常終了で残った作業中のものを運ばないためである。move のアトミックな移動の前だけに使う。
      * copy（と move のフォールバック）は、{@link #copyTree} の走査の中で同じ検査をする。
      */

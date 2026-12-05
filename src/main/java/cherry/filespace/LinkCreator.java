@@ -21,7 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * ハードリンクの作成の差し替え口（FR2.2）。公開 API には出さない。
+ * ハードリンクの作成の差し替え口。公開 API には出さない。
  *
  * <p>copy では、一時名に完成させたファイルを、最終名のハードリンクとして「無ければ作る」形で付け替える。
  * テストでは、{@link UnsupportedOperationException} や {@link java.nio.file.FileAlreadyExistsException} を

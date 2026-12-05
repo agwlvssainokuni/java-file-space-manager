@@ -19,7 +19,7 @@ package cherry.filespace;
 import java.util.Objects;
 
 /**
- * 機能IDに紐づく領域（FR2）。同じ機能IDの処理間で共用され、{@link FileSpaceManager#close()} では削除されない。
+ * 機能IDに紐づく領域。同じ機能IDの処理間で共用され、{@link FileSpaceManager#close()} では削除されない。
  *
  * @param functionId 機能ID（= 領域ID）
  */

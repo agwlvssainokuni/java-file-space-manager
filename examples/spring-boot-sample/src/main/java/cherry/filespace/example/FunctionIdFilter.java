@@ -32,18 +32,18 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 
 /**
- * URL の接頭辞から機能ID を決め、リクエストの処理の間 {@link ExecutionContext#FUNCTION_ID} に束縛する（FR3、ADR-001）。
+ * URL の接頭辞から機能ID を決め、リクエストの処理の間 {@link ExecutionContext#FUNCTION_ID} に束縛する。
  *
  * <p>URL の先頭の 1 要素を接頭辞とし、{@link SampleProperties#prefixes()} の対応から機能ID を決める（例：{@code /ingest/...}
  * は {@code func-ingest}）。機能ID が決まれば、{@link ScopedValue#where} の中で後続の処理（コントローラと例外の変換）を呼ぶ。
  * {@code ScopedValue} の束縛は同じスレッドの中にだけ伝わるので、この事例は同期の処理に限る。
  *
  * <p>機能ID が決まらない（設定にない接頭辞、接頭辞のない URL）場合は、Spring の {@link HandlerExceptionResolver} に
- * 404 の例外を渡し、{@link ApiExceptionHandler} に {@code ProblemDetail} を作らせる（FR3.3、計画で決めること 4）。
+ * 404 の例外を渡し、{@link ApiExceptionHandler} に {@code ProblemDetail} を作らせる。
  * こうすると、応答の本文の作り方をコントローラの例外と 1 か所で共有できる。
  *
  * <p><strong>認証はしない。</strong>実際のアプリでは、ここ（{@link #resolveFunctionId}）で、認証した利用者や呼び出し元から
- * 機能ID を決める。機能ID の決め方を差し替える場所は、このメソッドだけである（FR3.4）。
+ * 機能ID を決める。機能ID の決め方を差し替える場所は、このメソッドだけである。
  */
 @Component
 public class FunctionIdFilter extends OncePerRequestFilter {
@@ -90,7 +90,7 @@ public class FunctionIdFilter extends OncePerRequestFilter {
      * リクエストから機能ID を決める。
      *
      * <p>この事例では、URL の先頭の 1 要素（接頭辞）を設定の対応表で引く。
-     * 実際のアプリでは、ここを差し替えて、認証した利用者や呼び出し元から機能ID を決める（FR3.4）。
+     * 実際のアプリでは、ここを差し替えて、認証した利用者や呼び出し元から機能ID を決める。
      *
      * @param request リクエスト
      * @return 機能ID。決まらなければ空

@@ -30,7 +30,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** FR6.6, FR7.5：領域ルートの初期化。 */
+/** 領域ルートの初期化。 */
 class FileSpacesInitTest {
 
     @TempDir

@@ -33,7 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * レビュー指摘 R-01 の回帰テスト：検証を経ない {@link SpacePath} では、領域ルートやその外に届かない。
+ * 検証を経ない {@link SpacePath} では、領域ルートやその外に届かないことを確かめる。
  *
  * <p>{@code SpacePath} は sealed なので、利用側の独自実装はコンパイルできない。そこで、同じパッケージから
  * 検証を省いた生成口（{@link SpacePathSupport.DefaultSpacePath} のコンストラクタ）で不正な値を作って渡す。

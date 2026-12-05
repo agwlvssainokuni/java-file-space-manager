@@ -26,7 +26,7 @@ import cherry.filespace.config.TransferRule;
 import java.nio.file.Path;
 import java.util.List;
 
-/** テスト用の設定。仕様書 4.2 と同じ構成を組み立てる。 */
+/** テスト用の標準の構成（一時領域と 3 つの機能ID領域、3 つの基底ディレクトリ、許可ルール）を組み立てる。 */
 public final class TestConfigs {
 
     public static final String FUNC_INGEST = "FUNC_INGEST";
@@ -36,7 +36,7 @@ public final class TestConfigs {
     private TestConfigs() {
     }
 
-    /** 仕様書 4.2 の領域定義。 */
+    /** 標準の構成の領域定義。 */
     public static List<SpaceDefinition> specSpaces() {
         return List.of(
                 SpaceDefinition.temp("app", "temp"),
@@ -45,7 +45,7 @@ public final class TestConfigs {
                 SpaceDefinition.function(FUNC_SFTP_B_OUT, "sftp-partner-b", "outbox"));
     }
 
-    /** 仕様書 4.2 の許可ルール。 */
+    /** 標準の構成の許可ルール。 */
     public static List<TransferRule> specTransfers() {
         return List.of(
                 TransferRule.of(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY, MOVE),
@@ -61,7 +61,7 @@ public final class TestConfigs {
                 new BaseDirectory("sftp-partner-b", root.resolve("sftp-partner-b")));
     }
 
-    /** 仕様書 4.2 の設定。基底ディレクトリは作らない。 */
+    /** 標準の構成の設定。基底ディレクトリは作らない。 */
     public static FileSpacesConfig specConfig(Path root) {
         return new FileSpacesConfig(baseDirectories(root), specSpaces(), specTransfers());
     }

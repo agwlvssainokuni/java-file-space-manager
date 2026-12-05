@@ -19,7 +19,7 @@ package cherry.filespace;
 import java.util.Objects;
 
 /**
- * {@link FileSpaceManager#listFiles(SpacePath)} の返却要素（FR4.1）。
+ * {@link FileSpaceManager#listFiles(SpacePath)} の返却要素。
  *
  * @param path 要素の領域内パス
  * @param type 種別

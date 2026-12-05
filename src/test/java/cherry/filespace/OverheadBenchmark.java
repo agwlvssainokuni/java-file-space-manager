@@ -34,9 +34,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * NFR2：オーバーヘッドの計測。基盤経由と素の {@link Files} で、同じ操作を同じ条件で繰り返して比べる。
+ * オーバーヘッドの計測。基盤経由と素の {@link Files} で、同じ操作を同じ条件で繰り返して比べる。
  *
- * <p>テストではない（合否を判定しない）。{@code ./gradlew benchmark} で実行し、結果を設計メモに記録する。
+ * <p>テストではない（合否を判定しない）。{@code ./gradlew benchmark} で実行し、結果を設計メモ（docs/design-notes.md の 8 章）に記録する。
  * 引数：作業ディレクトリ [計測回数 [ウォームアップ回数 [ラウンド数]]]
  */
 public final class OverheadBenchmark {
@@ -233,7 +233,7 @@ public final class OverheadBenchmark {
     }
 
     private void printReport(Path workDir, List<String[]> rows) {
-        System.out.println("== オーバーヘッド計測（NFR2） ==");
+        System.out.println("== オーバーヘッド計測 ==");
         System.out.printf("Java: %s (%s)%n", System.getProperty("java.version"), System.getProperty("java.vm.name"));
         System.out.printf("OS: %s %s (%s), CPU: %d%n", System.getProperty("os.name"), System.getProperty("os.version"),
                 System.getProperty("os.arch"), Runtime.getRuntime().availableProcessors());

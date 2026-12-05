@@ -41,14 +41,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイント（FR4）と、共用領域の読み書き・一覧の 3 つの
- * エンドポイント（shared-space FR6.2）。
+ * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイントと、共用領域の読み書き・一覧の 3 つの
+ * エンドポイント。
  *
  * <p>{@code {p}} は URL の接頭辞で、{@link FunctionIdFilter} が機能ID に変えて束縛する。コントローラは接頭辞を見ず、
  * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。共用領域のエンドポイントは
  * {@link FileSpaceManager#sharedSpace(String)} の共用領域を操作し、使えるかどうかは基盤が束縛された機能ID で判定する。
  *
- * <p>どのメソッドでも、{@link FileSpaces#openManager()} でマネージャを開き、try-with-resources で閉じる（ADR-002）。
+ * <p>どのメソッドでも、{@link FileSpaces#openManager()} でマネージャを開き、try-with-resources で閉じる。
  * マネージャはスレッドセーフではなく、閉じると払い出した一時領域を消すので、1 リクエストの中だけで使う。
  *
  * <p>{@code {*path}} は複数の階層（{@code a/b/c.txt}）を受け、Spring が URL をデコードした値を、先頭の {@code /} を
@@ -74,7 +74,7 @@ public class FileController {
     }
 
     /**
-     * ファイルを書く（FR4.1）。
+     * ファイルを書く。
      *
      * @param path 領域の中の相対パス（先頭に {@code /} が付いた値）
      * @param overwrite 既にあるときに上書きするか（既定は {@code false}。上書きしなければ 409）
@@ -93,7 +93,7 @@ public class FileController {
     }
 
     /**
-     * ファイルを読む（FR4.2）。
+     * ファイルを読む。
      *
      * @param path 領域の中の相対パス（先頭に {@code /} が付いた値）
      * @return ファイルの中身
@@ -108,7 +108,7 @@ public class FileController {
     }
 
     /**
-     * ディレクトリの中を一覧する（FR4.3）。
+     * ディレクトリの中を一覧する。
      *
      * @param dir 領域の中のディレクトリの相対パス（既定は領域のルート）
      * @return 要素ごとの名前（{@code name}）と種別（{@code type}：{@code FILE} または {@code DIRECTORY}）
@@ -123,7 +123,7 @@ public class FileController {
     }
 
     /**
-     * 一時領域の使い方の例（FR4.4）。本文を一時領域に書き、拡張子を確かめてから、機能ID の領域の {@code imports/{name}} へ移す。
+     * 一時領域の使い方の例。本文を一時領域に書き、拡張子を確かめてから、機能ID の領域の {@code imports/{name}} へ移す。
      *
      * <p>一時領域は、払い出したマネージャの中だけで有効なので、1 リクエストの中で完結させる。
      * 一時領域と現在の機能ID の領域とのあいだの移動は、基盤の許可ルールを設定しなくても認められる。
@@ -148,10 +148,10 @@ public class FileController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    // ---- 共用領域（shared-space FR6.2、FR6.3） ----
+    // ---- 共用領域 ----
 
     /**
-     * 共用領域にファイルを書く（shared-space BR7.2）。動きは {@link #write} と同じ。
+     * 共用領域にファイルを書く。動きは {@link #write} と同じ。
      *
      * @param sharedId 共用領域の ID
      * @param path 共用領域の中の相対パス（先頭に {@code /} が付いた値）
@@ -172,7 +172,7 @@ public class FileController {
     }
 
     /**
-     * 共用領域のファイルを読む（shared-space BR7.2）。動きは {@link #read} と同じ。
+     * 共用領域のファイルを読む。動きは {@link #read} と同じ。
      *
      * @param sharedId 共用領域の ID
      * @param path 共用領域の中の相対パス（先頭に {@code /} が付いた値）
@@ -188,7 +188,7 @@ public class FileController {
     }
 
     /**
-     * 共用領域のディレクトリの中を一覧する（shared-space BR7.2）。動きは {@link #list} と同じ。
+     * 共用領域のディレクトリの中を一覧する。動きは {@link #list} と同じ。
      *
      * @param sharedId 共用領域の ID
      * @param dir 共用領域の中のディレクトリの相対パス（既定は共用領域のルート）
@@ -206,8 +206,8 @@ public class FileController {
     }
 
     /**
-     * 共用領域のハンドルを取る。設定にない共用領域（{@link FileSpaceManager#sharedSpace} の拒否）は 404 にする
-     * （shared-space BR7.3）。ハンドルを取った後の操作の拒否（許可されていない機能ID）は、{@link ApiExceptionHandler}
+     * 共用領域のハンドルを取る。設定にない共用領域（{@link FileSpaceManager#sharedSpace} の拒否）は 404 にする。
+     * ハンドルを取った後の操作の拒否（許可されていない機能ID）は、{@link ApiExceptionHandler}
      * が 403 にする。
      *
      * <p>このため、許可されていない機能ID にも、共用領域の ID があるかどうか（404 か 403 か）は分かる。ID は秘密の

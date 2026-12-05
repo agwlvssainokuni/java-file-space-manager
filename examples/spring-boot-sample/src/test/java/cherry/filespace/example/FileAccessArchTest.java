@@ -31,12 +31,12 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * 基盤が配る ArchUnit のルール（ファイル API を基盤の外で使わない）を、事例の本体のクラスに当てる（FR6.2）。
+ * 基盤が配る ArchUnit のルール（ファイル API を基盤の外で使わない）を、事例の本体のクラスに当てる。
  *
  * <p>テストのクラスは {@link ImportOption.DoNotIncludeTests} で外す。テストでは一時ディレクトリの用意などに
  * ファイル API を使うためである。
  *
- * <p><strong>ルールの例外（ADR-004）</strong>：{@link BaseDirectoryInitializer} だけを、{@link ExcludeBaseDirectoryInitializer}
+ * <p><strong>ルールの例外</strong>：{@link BaseDirectoryInitializer} だけを、{@link ExcludeBaseDirectoryInitializer}
  * で検査の対象から外す。基盤の {@code FileSpaces#initialize} は基底ディレクトリが既にあることを求めるので、
  * 起動時にディレクトリを作るために、このクラスだけはファイル API（{@code Files#createDirectories}）を直接使う。
  * 除外したクラスにファイル操作を足してもルールでは検出されないので、このクラスは小さく保つ。
@@ -52,7 +52,7 @@ class FileAccessArchTest {
 
     /**
      * {@link BaseDirectoryInitializer} とその内部クラス（名前が {@code BaseDirectoryInitializer} または
-     * {@code BaseDirectoryInitializer$...} のクラス）だけを取り込みから外す（計画で決めること 2）。
+     * {@code BaseDirectoryInitializer$...} のクラス）だけを取り込みから外す。
      */
     public static final class ExcludeBaseDirectoryInitializer implements ImportOption {
 

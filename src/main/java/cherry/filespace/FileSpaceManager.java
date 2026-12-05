@@ -21,15 +21,15 @@ import java.io.OutputStream;
 import java.util.List;
 
 /**
- * 領域ベースのファイル操作の入口（FR2〜FR5）。
+ * 領域ベースのファイル操作の入口。
  *
  * <p>処理単位（1 リクエスト、1 バッチ処理）ごとに {@link FileSpaces#openManager()} で作り、
  * 処理の終わりに {@link #close()} する。1 つのインスタンスは 1 スレッドから使う前提で、スレッドセーフではない。
  *
  * <p>「自領域」とは、現在の機能ID（{@link ExecutionContext#FUNCTION_ID}）の機能ID領域と、
  * このインスタンスが払い出した一時領域と、現在の機能ID に使用を許可した共用領域である。直接操作は自領域に対してのみ
- * 許可する（FR3、shared-space FR3）。
- * すべての操作で、対象の実パスが領域ルートの実パス配下にあることを検証する（FR8）。
+ * 許可する。
+ * すべての操作で、対象の実パスが領域ルートの実パス配下にあることを検証する。
  */
 public interface FileSpaceManager extends AutoCloseable {
 
@@ -60,7 +60,7 @@ public interface FileSpaceManager extends AutoCloseable {
     FunctionSpace space(String functionId);
 
     /**
-     * 指定した ID の共用領域のハンドルを取得する（shared-space FR2.2）。ハンドルの取得自体は権限を与えない。
+     * 指定した ID の共用領域のハンドルを取得する。ハンドルの取得自体は権限を与えない。
      *
      * <p>設定にない ID（機能ID・{@code @temp} を含む）だけを拒否する。現在の機能ID がその共用領域の使用を
      * 許可されているかは、ここでは見ず、操作のときに判定する（{@link #space(String)} と同じ考え方）。
@@ -90,7 +90,8 @@ public interface FileSpaceManager extends AutoCloseable {
     List<SpaceEntry> listFiles(SpacePath directory);
 
     /**
-     * 領域内ファイルの読み込み（自機能ID領域 / 自一時領域のみ）。
+     * 領域内ファイルの読み込み。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * @param file 対象ファイル
      * @return 読み込みストリーム（呼び出し側が閉じる）
@@ -100,7 +101,8 @@ public interface FileSpaceManager extends AutoCloseable {
     InputStream newInputStream(SpacePath file);
 
     /**
-     * 領域内ファイルの内容をすべて読み込む（自機能ID領域 / 自一時領域のみ）。
+     * 領域内ファイルの内容をすべて読み込む。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * <p>権限と検査は {@link #newInputStream(SpacePath)} と同じ。対象の実パスが領域内にあり、通常のファイルで
      * あることを確かめてから読む。空のファイルでは長さ 0 の配列を返す。
@@ -117,7 +119,8 @@ public interface FileSpaceManager extends AutoCloseable {
     byte[] readAllBytes(SpacePath file);
 
     /**
-     * 領域内ファイルの書き込み・作成（自機能ID領域 / 自一時領域のみ）。親ディレクトリがなければ作る。
+     * 領域内ファイルの書き込み・作成。親ディレクトリがなければ作る。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * @param file 対象ファイル
      * @param overwrite true なら既存ファイルを上書きする。false で既にファイルがあれば失敗する
@@ -128,7 +131,8 @@ public interface FileSpaceManager extends AutoCloseable {
     OutputStream newOutputStream(SpacePath file, boolean overwrite);
 
     /**
-     * 領域内ファイルに、バイト列をすべて書き込む（自機能ID領域 / 自一時領域のみ）。親ディレクトリがなければ作る。
+     * 領域内ファイルに、バイト列をすべて書き込む。親ディレクトリがなければ作る。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * <p>権限と検査は {@link #newOutputStream(SpacePath, boolean)} と同じ。ただし、{@code data} が null かどうかを
      * 権限の検査より先に確かめる。長さ 0 の配列を書くと空のファイルになる。
@@ -159,7 +163,8 @@ public interface FileSpaceManager extends AutoCloseable {
     void write(SpacePath file, byte[] data, boolean overwrite);
 
     /**
-     * ディレクトリ作成（自機能ID領域 / 自一時領域のみ）。途中のディレクトリも作る。
+     * ディレクトリ作成。途中のディレクトリも作る。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * @param directory 対象ディレクトリ
      * @throws SpaceAccessDeniedException 権限がない、または領域外に到達する場合
@@ -168,7 +173,8 @@ public interface FileSpaceManager extends AutoCloseable {
     void createDirectories(SpacePath directory);
 
     /**
-     * ファイルまたはディレクトリの削除（自機能ID領域 / 自一時領域のみ）。ディレクトリは配下ごと削除する。
+     * ファイルまたはディレクトリの削除。ディレクトリは配下ごと削除する。
+     * 対象は自領域（自機能ID領域・このインスタンスが払い出した一時領域・使ってよい共用領域）のみ。
      *
      * <p>対象がシンボリックリンクの場合はリンク自体だけを削除し、リンク先はたどらない。
      * 領域ルート自体は削除できない。
@@ -180,12 +186,12 @@ public interface FileSpaceManager extends AutoCloseable {
     void delete(SpacePath target);
 
     /**
-     * 領域間コピー（自機能ID / 自一時領域の暗黙許可 + 設定された許可ルールに基づく）。
+     * 領域間コピー（自領域どうしの暗黙の許可 + 設定された許可ルールに基づく）。
      *
      * <p>自分の一時領域は、許可判定では現在の機能IDの領域として扱う。一時領域どうし、一時領域と自機能ID領域の
      * 間はルールなしで許可し、一時領域と他の機能ID領域の間は現在の機能IDのルールで判定する。
      * 現在の機能ID に使用を許可した共用領域も同じく現在の機能IDの領域として扱う。許可されていない共用領域が
-     * 絡む場合は、ルールを見る前に拒否する（shared-space FR4）。
+     * 絡む場合は、ルールを見る前に拒否する。
      *
      * <p>コピー先と同じディレクトリに予約接頭辞 {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから
      * コピー先の名前に付け替える。コピー中、コピー先の名前には何も現れない。失敗した場合は自分が作った一時名の
@@ -201,7 +207,7 @@ public interface FileSpaceManager extends AutoCloseable {
     void copy(SpacePath source, SpacePath target);
 
     /**
-     * 領域間移動（自機能ID / 自一時領域の暗黙許可 + 設定された許可ルールに基づく。判定は {@link #copy} と同じ）。
+     * 領域間移動（自領域どうしの暗黙の許可 + 設定された許可ルールに基づく。判定は {@link #copy} と同じ）。
      *
      * <p>まずアトミックな移動を試し、別ファイルシステムのためにできなければ「コピー → 元を削除」に切り替える。
      * このコピーは {@link #copy} と同じく一時名を経由し、完成してから元を削除する。

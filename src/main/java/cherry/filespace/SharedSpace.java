@@ -19,7 +19,7 @@ package cherry.filespace;
 import java.util.Objects;
 
 /**
- * 設定で許可した複数の機能ID が使える共用領域（shared-space FR2.1）。{@link FileSpaceManager#close()} では削除されない。
+ * 設定で許可した複数の機能ID が使える共用領域。{@link FileSpaceManager#close()} では削除されない。
  *
  * <p>ハンドルは ID を持つだけで、権限を与えない。{@code new SharedSpace(id)} で作ったハンドルも使えるが、
  * 操作の可否は {@link FileSpaceManager} が操作時に、現在の機能ID がその共用領域で許可されているかで判定する。

@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
-/** FR2.1〜FR2.8：一時名を経由するアトミックなコピー。 */
+/** 一時名を経由するアトミックなコピー。 */
 class AtomicCopyTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
@@ -66,7 +66,7 @@ class AtomicCopyTest extends SpaceTestSupport {
                 Files.isRegularFile(temp) ? Files.readString(temp) : Files.readString(temp.resolve("a.txt")));
     }
 
-    /** FR2.1：ファイルとディレクトリの copy が成功し、送信先の親に一時名のものが残らない。 */
+    /** ファイルとディレクトリの copy が成功し、送信先の親に一時名のものが残らない。 */
     @Test
     void copiesFileAndDirectoryWithoutLeavingTemp() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "file");
@@ -85,7 +85,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals("file", Files.readString(ingestDir().resolve("a.txt")), "送信元は残す");
     }
 
-    /** FR2.1：付け替えの直前（コピー完了時）に、完成したものは一時名にあり、最終名にはまだ何もない。 */
+    /** 付け替えの直前（コピー完了時）に、完成したものは一時名にあり、最終名にはまだ何もない。 */
     @Test
     void finalNameIsAbsentUntilInstalled() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "file");
@@ -119,7 +119,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.2 の受け入れ条件：ハードリンクに対応していなければ、直前確認と移動の方法で成功する。 */
+    /** ハードリンクに対応していなければ、直前確認と移動の方法で成功する。 */
     @Test
     void fileCopyFallsBackWhenHardLinkUnsupported() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "a");
@@ -148,7 +148,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.2 の受け入れ条件：FileAlreadyExistsException なら方法を切り替えずに失敗し、一時名のものは残らない。 */
+    /** FileAlreadyExistsException なら方法を切り替えずに失敗し、一時名のものは残らない。 */
     @Test
     void fileCopyFailsWhenLinkReportsAlreadyExists() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "a");
@@ -172,7 +172,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.4 の受け入れ条件：付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
+    /** 付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
     @Test
     void interruptBeforeFileInstallKeepsIntrudersFile() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "mine");
@@ -189,7 +189,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.4：ハードリンクを使えないときも、直前確認で別の主体のファイルを見つけたら上書きせずに失敗する。 */
+    /** ハードリンクを使えないときも、直前確認で別の主体のファイルを見つけたら上書きせずに失敗する。 */
     @Test
     void interruptBeforeFallbackCheckKeepsIntrudersFile() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "mine");
@@ -209,7 +209,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.4：ディレクトリの付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
+    /** ディレクトリの付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
     @Test
     void interruptBeforeDirectoryInstallKeepsIntrudersFile() throws IOException {
         writeRaw(ingestDir().resolve("tree/a.txt"), "mine");
@@ -227,7 +227,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.4 の受け入れ条件：ディレクトリの copy が途中で失敗すると、最終名は作られず、一時名のものも残らない。 */
+    /** ディレクトリの copy が途中で失敗すると、最終名は作られず、一時名のものも残らない。 */
     @Test
     void directoryCopyFailureLeavesNothing() throws IOException {
         assumeTrue(isPosix(tempDir), "POSIX の権限でコピー失敗を模擬する");
@@ -251,7 +251,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         }
     }
 
-    /** FR2.5：別ファイルシステムの move は、一時名で完成させてから最終名に付け替え、その後に元を削除する。 */
+    /** 別ファイルシステムの move は、一時名で完成させてから最終名に付け替え、その後に元を削除する。 */
     @Test
     void moveAcrossFileSystemsUsesAtomicCopy() throws IOException {
         writeRaw(ingestDir().resolve("tree/a.txt"), "a");
@@ -279,7 +279,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(sftpADir()));
     }
 
-    /** FR2.6 の受け入れ条件：一時名のものがあるディレクトリを listFiles しても、それは含まれない。 */
+    /** 一時名のものがあるディレクトリを listFiles しても、それは含まれない。 */
     @Test
     void listFilesHidesReservedNames() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "a");
@@ -296,7 +296,7 @@ class AtomicCopyTest extends SpaceTestSupport {
                 new SpaceEntry(ingest.path("a.txt"), EntryType.FILE, 1)), entries);
     }
 
-    /** FR2.7 の受け入れ条件：予約接頭辞で始まる要素を含む相対パス・サブパスは拒否する。 */
+    /** 予約接頭辞で始まる要素を含む相対パス・サブパスは拒否する。 */
     @Test
     void reservedNamesAreRejectedAsPaths() {
         assertThrows(InvalidSpacePathException.class, () -> ingest.path("a/.filespace-tmp-x"));
@@ -305,7 +305,7 @@ class AtomicCopyTest extends SpaceTestSupport {
                 () -> SpaceDefinition.function("F", "app", "functions/.filespace-tmp-x"));
     }
 
-    /** FR2.8 の受け入れ条件：配下に予約接頭辞の名前を含むディレクトリの copy / move は拒否し、送信先に何も残さない。 */
+    /** 配下に予約接頭辞の名前を含むディレクトリの copy / move は拒否し、送信先に何も残さない。 */
     @Test
     void sourceContainingReservedNameIsDenied() throws IOException {
         writeRaw(ingestDir().resolve("tree/a.txt"), "a");
@@ -331,7 +331,7 @@ class AtomicCopyTest extends SpaceTestSupport {
     }
 
     /**
-     * レビュー指摘 R-01：配下の検査はコピーの走査の中で行う。ルートのディレクトリを一時名に作った後で拒否しても、
+     * 配下の検査はコピーの走査の中で行う。ルートのディレクトリを一時名に作った後で拒否しても、
      * 自分の一時名のものだけを消し、送信先には何も残らない（copy と move のフォールバックの両方）。
      */
     @Test
@@ -361,7 +361,7 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals("a", Files.readString(ingestDir().resolve("tree/a.txt")), "拒否された move の送信元は残る");
     }
 
-    /** レビュー指摘 R-01：配下の深い位置のシンボリックリンクも、コピーの走査の中で拒否し、送信先に何も残さない。 */
+    /** 配下の深い位置のシンボリックリンクも、コピーの走査の中で拒否し、送信先に何も残さない。 */
     @Test
     void symlinkDeepInTreeIsDeniedDuringCopyWalk() throws IOException {
         writeRaw(ingestDir().resolve("tree/a.txt"), "a");
@@ -380,7 +380,7 @@ class AtomicCopyTest extends SpaceTestSupport {
     }
 
     /**
-     * レビュー指摘 R-03：大文字小文字の違う予約名も、listFiles の一覧から除き、copy / move の送信元の配下にあれば
+     * 大文字小文字の違う予約名も、listFiles の一覧から除き、copy / move の送信元の配下にあれば
      * 拒否する（判定はどちらも {@code SpacePathSupport.isReservedName}）。
      */
     @Test

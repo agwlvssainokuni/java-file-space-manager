@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
-/** FR5.1〜FR5.7：copy / move。 */
+/** copy / move。 */
 class CopyMoveTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);

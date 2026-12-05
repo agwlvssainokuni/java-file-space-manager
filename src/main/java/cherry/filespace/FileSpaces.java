@@ -33,7 +33,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 設定から領域ルートを初期化し、{@link FileSpaceManager} を払い出す入口（FR6.6, FR2.4）。
+ * 設定から領域ルートを初期化し、{@link FileSpaceManager} を払い出す入口。
  *
  * <p>アプリ起動時に 1 回 {@link #initialize(FileSpacesConfig)} で作り、アプリ全体で共有する。
  * 処理単位（1 リクエスト、1 バッチ処理）ごとに {@link #openManager()} で {@link FileSpaceManager} を作る。
@@ -55,9 +55,9 @@ public final class FileSpaces {
     private final Map<String, Path> functionRoots;
     /** 一時領域（{@code @temp}）のルートの実パス。定義されていなければ null。 */
     private final @Nullable Path tempRoot;
-    /** 共用領域の ID → ルートの実パス（shared-space BR2.2）。 */
+    /** 共用領域の ID → ルートの実パス。 */
     private final Map<String, Path> sharedRoots;
-    /** 共用領域の ID → 使ってよい機能ID の集合（BR2.2）。集合は {@link SharedSpaceDefinition} が不変にしている。 */
+    /** 共用領域の ID → 使ってよい機能ID の集合。集合は {@link SharedSpaceDefinition} が不変にしている。 */
     private final Map<String, Set<String>> sharedMembers;
 
     private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, @Nullable Path tempRoot,
@@ -71,9 +71,9 @@ public final class FileSpaces {
     }
 
     /**
-     * 設定に従って領域ルートを初期化する。存在しない領域ルートは作る（FR6.6）。
+     * 設定に従って領域ルートを初期化する。存在しない領域ルートは作る。
      *
-     * <p>共用領域のルートも、領域の定義に続けて同じ手順で作り、検査する（shared-space BR2.1）。重なりの検査は、
+     * <p>共用領域のルートも、領域の定義に続けて同じ手順で作り、検査する。重なりの検査は、
      * 共用領域を含むすべての領域のルートについて、基底ディレクトリをまたいで実パスで行う。
      *
      * @param config 設定
@@ -108,7 +108,7 @@ public final class FileSpaces {
             }
         }
 
-        // 共用領域も同じ手順で作り、それまでのすべての領域のルートと重ならないことを確かめる（BR2.1）
+        // 共用領域も同じ手順で作り、それまでのすべての領域のルートと重ならないことを確かめる
         Map<String, Path> sharedRoots = new HashMap<>();
         Map<String, Set<String>> sharedMembers = new HashMap<>();
         for (SharedSpaceDefinition shared : config.sharedSpaces()) {
@@ -201,12 +201,12 @@ public final class FileSpaces {
         return Optional.ofNullable(tempRoot);
     }
 
-    /** 共用領域のルートの実パス。未定義なら空（shared-space BR2.2）。 */
+    /** 共用領域のルートの実パス。未定義なら空。 */
     Optional<Path> sharedRoot(String sharedSpaceId) {
         return Optional.ofNullable(sharedRoots.get(sharedSpaceId));
     }
 
-    /** 機能ID が、共用領域の使ってよい機能ID に含まれるか。未定義の共用領域なら false（BR2.2）。 */
+    /** 機能ID が、共用領域の使ってよい機能ID に含まれるか。未定義の共用領域なら false。 */
     boolean isSharedMember(String sharedSpaceId, String functionId) {
         Set<String> members = sharedMembers.get(sharedSpaceId);
         return members != null && members.contains(functionId);

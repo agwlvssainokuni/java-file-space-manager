@@ -39,7 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * FR2.4：NullAway が実際に効いていることを確かめる（WF2、BR2.4、BR2.5）。
+ * NullAway が実際に効いていることを確かめる。
  *
  * <p>本体のコンパイルと同じ NullAway の設定（build.gradle.kts の nullAwayArgs）を、システムプロパティで受け取る。
  * 同じ構成の 2 つのソース（違いは {@code Probe#value()} の戻り値だけ）をコンパイルし、比較用はエラーなく通り、

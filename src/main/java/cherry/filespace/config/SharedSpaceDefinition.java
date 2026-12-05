@@ -22,13 +22,13 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 共用領域の定義（shared-space FR1.1）。
+ * 共用領域の定義。
  *
  * <p>共用領域は、{@code functionIds} に挙げた機能ID の処理が、自分の機能ID領域と同じように読み書きできる領域である。
  * 挙げていない機能ID と、機能ID が束縛されていない処理は、一覧を含めて一切使えない。
  *
  * <p>共用領域の中では、ファイルの持ち主を区別しない。使ってよい機能ID は、他の機能ID が置いたファイルも上書き・削除
- * できる（BR4.6）。
+ * できる。
  *
  * <p>ここでは定義の単体で決まる規則だけを検証する。ID の重複、基底ディレクトリの存在、使ってよい機能ID が定義済みの
  * 機能ID か、置き場所の重なりは、{@link FileSpacesConfig} の構築時に検証する。
@@ -43,10 +43,10 @@ public record SharedSpaceDefinition(String id, String baseDirectory, String subP
     /**
      * 入力を検証し、集合を変更不可にする。
      *
-     * @param id 共用領域の ID（null 不可。空文字・{@code /} を含むもの・{@code @} で始まるものは不可。BR1.1）
-     * @param baseDirectory 基底ディレクトリ名（null・空文字不可。BR1.2）
-     * @param subPath サブパス（null 不可。空文字以外は {@link SpaceDefinition} と同じ規則で検証する。BR1.2）
-     * @param functionIds 使ってよい機能ID の集合（null 不可。空・null の要素を含むものは不可。BR1.3）
+     * @param id 共用領域の ID（null 不可。空文字・{@code /} を含むもの・{@code @} で始まるものは不可）
+     * @param baseDirectory 基底ディレクトリ名（null・空文字不可）
+     * @param subPath サブパス（null 不可。空文字以外は {@link SpaceDefinition} と同じ規則で検証する）
+     * @param functionIds 使ってよい機能ID の集合（null 不可。空・null の要素を含むものは不可）
      * @throws NullPointerException {@code id} または {@code functionIds} が null の場合
      * @throws IllegalArgumentException 入力が不正な場合
      */
@@ -76,7 +76,7 @@ public record SharedSpaceDefinition(String id, String baseDirectory, String subP
         if (functionIds.isEmpty()) {
             throw new IllegalArgumentException("共用領域 " + id + " の使ってよい機能ID が空です");
         }
-        // Set.copyOf は null の要素に NullPointerException を投げるので、先に 1 つずつ見る（BR1.3）
+        // Set.copyOf は null の要素に NullPointerException を投げるので、先に 1 つずつ見る
         for (String functionId : functionIds) {
             if (functionId == null) {
                 throw new IllegalArgumentException("共用領域 " + id + " の使ってよい機能ID に null が含まれています");

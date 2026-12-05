@@ -25,17 +25,17 @@ import com.tngtech.archunit.lang.ArchRule;
 import java.util.Set;
 
 /**
- * 利用側のアプリに配る ArchUnit ルール（FR4.1〜FR4.3）。
+ * 利用側のアプリに配る ArchUnit ルール。
  *
- * <p>このクラス自身はファイル API を使わない（BR4.8）。禁止する型は、クラスリテラルではなく完全修飾名で指定する。
+ * <p>このクラス自身はファイル API を使わない。禁止する型は、クラスリテラルではなく完全修飾名で指定する。
  * クラスリテラルも、ArchUnit では依存として数えるためである。
  */
 public final class FileSpaceArchRules {
 
-    /** ファイル API を使ってよい基盤のパッケージ（完全一致。サブパッケージは含まない。BR4.2）。 */
+    /** ファイル API を使ってよい基盤のパッケージ（完全一致。サブパッケージは含まない）。 */
     private static final String[] ALLOWED_PACKAGES = {"cherry.filespace", "cherry.filespace.config"};
 
-    /** 依存を禁止する型（BR4.3）。呼び出し、生成、フィールドの参照、引数・戻り値・フィールドの型、継承を含む。 */
+    /** 依存を禁止する型。呼び出し、生成、フィールドの参照、引数・戻り値・フィールドの型、継承を含む。 */
     private static final Set<String> FORBIDDEN_TYPES = Set.of(
             "java.nio.file.Files",
             "java.io.File",
@@ -49,7 +49,7 @@ public final class FileSpaceArchRules {
             "java.nio.file.FileSystems",
             "java.nio.file.spi.FileSystemProvider");
 
-    /** 呼び出しを禁止する {@code java.nio.file.Path} のメソッド（BR4.3）。ほかの {@code Path} のメソッドは許可する（BR4.4）。 */
+    /** 呼び出しを禁止する {@code java.nio.file.Path} のメソッド。ほかの {@code Path} のメソッドは許可する。 */
     private static final String PATH_TYPE = "java.nio.file.Path";
     private static final Set<String> FORBIDDEN_PATH_METHODS = Set.of("toFile", "toRealPath");
 
@@ -65,8 +65,8 @@ public final class FileSpaceArchRules {
     /**
      * 基盤（{@code cherry.filespace}、{@code cherry.filespace.config}）の外のクラスが、ファイル API を直接使うことを禁止する。
      *
-     * <p>違反したときのメッセージには、ルールの説明文、違反したクラスの名前、使った API の名前が含まれる（BR4.5）。
-     * 検査対象が 0 件でも失敗しない（BR4.6）。
+     * <p>違反したときのメッセージには、ルールの説明文、違反したクラスの名前、使った API の名前が含まれる。
+     * 検査対象が 0 件でも失敗しない。
      *
      * <pre>{@code
      * @AnalyzeClasses(packages = "com.example.app", importOptions = ImportOption.DoNotIncludeTests.class)

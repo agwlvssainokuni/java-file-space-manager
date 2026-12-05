@@ -34,7 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** FR4.1〜FR4.5：ファイル操作。 */
+/** ファイル操作。 */
 class FileOperationsTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
@@ -109,7 +109,7 @@ class FileOperationsTest extends SpaceTestSupport {
         Files.createDirectories(functionDir(FUNC_INGEST).resolve("dir"));
         runAs(FUNC_INGEST, () -> {
             assertThrows(SpaceIoException.class, () -> manager.newInputStream(ingest.path("missing.txt")));
-            // R-02：ディレクトリは通常のファイルではないため、権限違反として拒否する
+            // ディレクトリは通常のファイルではないため、権限違反として拒否する
             assertThrows(SpaceAccessDeniedException.class, () -> manager.newInputStream(ingest.path("dir")));
         });
     }

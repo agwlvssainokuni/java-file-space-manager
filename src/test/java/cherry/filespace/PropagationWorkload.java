@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 /**
- * Web / バッチの検証（FR9）で使う、1 回分の処理。
+ * Web / バッチの検証で使う、1 回分の処理。
  *
  * <p>現在の機能IDは {@link ExecutionContext#FUNCTION_ID} から読む（呼び出し側が束縛しておく）。
  * 1 回の処理で一時領域を 2 つ作り、その間でファイルを受け渡してから、自分の機能ID領域に結果を置く。

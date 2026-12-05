@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.ProblemDetail;
 
 /**
- * 例外の変換を、Spring を起動せずに単独で確かめる（FR5、ADR-005、FR6.1 の注）。
+ * 例外の変換を、Spring を起動せずに単独で確かめる。
  *
  * <p>403 と「機能ID が束縛されていないときの 500」は、事例の URL からは起こしにくいので、
  * {@link ApiExceptionHandler} に基盤の例外を直接渡して確かめる。

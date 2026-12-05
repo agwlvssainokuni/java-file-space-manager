@@ -29,7 +29,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 /**
- * 起動時の設定の検査と、基底ディレクトリの用意を確かめる（FR2.2、FR2.3、FR2.5、計画で決めること 3・6）。
+ * 起動時の設定の検査と、基底ディレクトリの用意を確かめる。
  *
  * <p>{@link ApplicationContextRunner} で、設定と Bean の組み立ての部分（{@link FileSpacesConfiguration}、
  * {@link BaseDirectoryInitializer}、{@link SampleProperties}）だけを起動する。基底ディレクトリは一時ディレクトリの中に置く。
@@ -87,7 +87,7 @@ class StartupValidationTest {
         });
     }
 
-    /** 許す拡張子は、大文字や先頭のドットを含めて書いても、小文字・ドットなしにそろえて受け取る（コードレビュー指摘 R-02）。 */
+    /** 許す拡張子は、大文字や先頭のドットを含めて書いても、小文字・ドットなしにそろえて受け取る。 */
     @Test
     void allowedExtensionsAreNormalized() {
         withValidSettings(tempDir.resolve("app"))

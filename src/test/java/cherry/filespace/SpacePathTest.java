@@ -27,7 +27,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** FR1.1〜FR1.5：SpacePath の検証と操作。 */
+/** SpacePath の検証と操作。 */
 class SpacePathTest {
 
     private static final FunctionSpace SPACE = new FunctionSpace("FUNC_INGEST");
@@ -78,7 +78,7 @@ class SpacePathTest {
         assertNotEquals(SPACE.path("a/b"), SPACE.path("a/c"));
     }
 
-    /** FR1 の受け入れ条件にある 7 つの拒否パターンに、補足のパターンと予約接頭辞のパターン（FR2.7）を加えたもの。 */
+    /** 拒否するパターン（基本の 7 つ、補足のパターン、予約接頭辞のパターン）。 */
     @ParameterizedTest
     @ValueSource(strings = {"../a", "a/../b", "/a", "./a", "a//b", "a/", "a\\b",
             "..", ".", "a/..", "a/.", "/", "//", "a\0b",
@@ -97,7 +97,7 @@ class SpacePathTest {
         assertEquals("a..b/.hidden/c...", SPACE.path("a..b/.hidden/c...").relativePath());
     }
 
-    /** レビュー指摘 R-03：予約接頭辞の判定は大文字小文字を区別しない。 */
+    /** 予約接頭辞の判定は大文字小文字を区別しない。 */
     @ParameterizedTest
     @ValueSource(strings = {".FILESPACE-TMP-x", ".Filespace-Tmp-x", "a/.FileSpace-tmp-x", ".fILESPACE-tMP-x/a"})
     void rejectsReservedPrefixIgnoringCase(String relativePath) {
@@ -105,7 +105,7 @@ class SpacePathTest {
         assertThrows(InvalidSpacePathException.class, () -> SPACE.rootPath().resolve(relativePath));
     }
 
-    /** レビュー指摘 R-03：listFiles の除外と copy / move の送信元の検査が使う判定も、大文字小文字を区別しない。 */
+    /** listFiles の除外と copy / move の送信元の検査が使う判定も、大文字小文字を区別しない。 */
     @Test
     void isReservedNameIgnoresCase() {
         assertTrue(SpacePathSupport.isReservedName(".filespace-tmp-x"));
@@ -117,7 +117,7 @@ class SpacePathTest {
         assertFalse(SpacePathSupport.isReservedName(""));
     }
 
-    /** FR2.7：予約接頭辞で「始まる」要素だけを拒否する。似た名前は受理する。 */
+    /** 予約接頭辞で「始まる」要素だけを拒否する。似た名前は受理する。 */
     @Test
     void allowsNamesSimilarToReservedPrefix() {
         assertEquals("x.filespace-tmp-a/.filespace-tmpa/.filespace",
@@ -125,8 +125,8 @@ class SpacePathTest {
     }
 
     /**
-     * bytes-extension-api FR1、FR2：要件 FR1 の表（領域ルート以外）のとおりの拡張子と、拡張子を除いた名前を返す。
-     * 拡張子があるときは {@code baseName() + "." + extension()} が {@code fileName()} と等しい（FR2.2）。
+     * 拡張子の規則（設計メモ 5.7。領域ルート以外）のとおりの拡張子と、拡張子を除いた名前を返す。
+     * 拡張子があるときは {@code baseName() + "." + extension()} が {@code fileName()} と等しい。
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
@@ -153,7 +153,7 @@ class SpacePathTest {
         }
     }
 
-    /** bytes-extension-api FR1.2、FR2：領域ルートでは、拡張子も拡張子を除いた名前も空文字。 */
+    /** 領域ルートでは、拡張子も拡張子を除いた名前も空文字。 */
     @Test
     void extensionAndBaseNameOfRootAreEmpty() {
         SpacePath root = SPACE.rootPath();

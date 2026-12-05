@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 /**
- * ファイル操作中の I/O エラーを表す例外（FR7.4）。原因の {@link IOException} を必ず保持する。
+ * ファイル操作中の I/O エラーを表す例外。原因の {@link IOException} を必ず保持する。
  */
 public class SpaceIoException extends SpaceException {
 

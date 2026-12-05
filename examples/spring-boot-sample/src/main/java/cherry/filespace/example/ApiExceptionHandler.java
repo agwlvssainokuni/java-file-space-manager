@@ -30,13 +30,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * 例外を、{@link ProblemDetail}（RFC 9457）の HTTP の応答に変える（FR5、ADR-005）。
+ * 例外を、{@link ProblemDetail}（RFC 9457）の HTTP の応答に変える。
  *
- * <p>状態コードは要件 FR5.1 の表のとおりに決める。
+ * <p>状態コードは次のとおりに決める。
  * <ul>
  *   <li>{@link InvalidSpacePathException}（{@code ..} を含むパスなど）：400
  *   <li>{@link SpaceAccessDeniedException}：403。ただし機能ID が束縛されていなければ、Filter の作りの誤り
- *       （サーバ側の誤り）として 500（ADR-005）
+ *       （サーバ側の誤り）として 500
  *   <li>{@link SpaceIoException}：原因の型で分ける。ファイルがない 404、既にある 409、ディレクトリでない 400、それ以外 500
  *   <li>許していない拡張子（{@code FileController} が投げる 400 の {@code ResponseStatusException}）と、
  *       設定にない接頭辞（{@link FunctionIdFilter} が渡す 404 の {@code ResponseStatusException}）：その状態コード
@@ -46,7 +46,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * <p>Spring MVC の標準の例外（本文の読み込みの失敗、型の変換の失敗、対応するエンドポイントがない など）は、
  * 継承した {@link ResponseEntityExceptionHandler} が、それぞれの状態コードの {@code ProblemDetail} にする。
  *
- * <p><strong>本文に、ファイルの実際のパスや原因の例外のメッセージを出さない</strong>（FR5.2）。基盤の例外の原因
+ * <p><strong>本文に、ファイルの実際のパスや原因の例外のメッセージを出さない</strong>。基盤の例外の原因
  * （{@code IOException}）のメッセージには絶対パスが入るためである。本文の説明（detail）は、ここで決めた定型の文だけにする。
  * 500 にした例外は、原因を調べられるようにサーバのログに残す。
  */
@@ -65,7 +65,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * 権限違反を 403 にする。機能ID が束縛されていなければ 500 にする（ADR-005）。
+     * 権限違反を 403 にする。機能ID が束縛されていなければ 500 にする。
      *
      * @param e 例外
      * @return 応答の本文

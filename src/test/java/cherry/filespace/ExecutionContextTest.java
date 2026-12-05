@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-/** FR2.1〜FR2.3, FR2.6：実行コンテキストと領域ハンドル。 */
+/** 実行コンテキストと領域ハンドル。 */
 class ExecutionContextTest extends SpaceTestSupport {
 
     @Test

@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** FR6.5, FR1.6：許可テーブルは明示ルールだけを持つ。 */
+/** 許可テーブルは明示ルールだけを持つ。 */
 class TransferPolicyTest {
 
     private static final Path ROOT = Path.of("/data");
@@ -50,7 +50,7 @@ class TransferPolicyTest {
         assertFalse(policy.allows(FUNC_SFTP_A_ROOT, FUNC_SFTP_B_OUT, COPY));
     }
 
-    /** FR1.6：@temp を含む自動ルールは生成しない。 */
+    /** {@code @temp} を含む自動ルールは生成しない。 */
     @Test
     void noTempRulesAreGenerated() {
         assertFalse(policy.allows(TEMP_ID, TEMP_ID, COPY));

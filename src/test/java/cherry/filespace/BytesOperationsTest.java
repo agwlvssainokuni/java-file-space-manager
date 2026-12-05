@@ -37,7 +37,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** bytes-extension-api FR3、FR4：全部読む（readAllBytes）と全部書く（write）。 */
+/** 全部読む（readAllBytes）と全部書く（write）。 */
 class BytesOperationsTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
@@ -65,9 +65,9 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    // ---- 全部読む（FR3） ----
+    // ---- 全部読む ----
 
-    /** FR3.1：書いた内容（バイナリ）と同じバイト列が返る。 */
+    /** 書いた内容（バイナリ）と同じバイト列が返る。 */
     @Test
     void readAllBytesReturnsBinaryContent() throws IOException {
         byte[] data = allByteValues();
@@ -79,7 +79,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR3.4：空のファイルでは、長さ 0 の配列が返る。 */
+    /** 空のファイルでは、長さ 0 の配列が返る。 */
     @Test
     void readAllBytesOfEmptyFileReturnsEmptyArray() throws IOException {
         writeRaw(ingestDir().resolve("empty.txt"), "");
@@ -89,7 +89,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR3.2：他の機能ID領域のファイルは読めない（一覧できる領域でも）。 */
+    /** 他の機能ID領域のファイルは読めない（一覧できる領域でも）。 */
     @Test
     void readAllBytesRejectsOtherFunctionSpace() throws IOException {
         writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("a.txt"), "partner");
@@ -99,7 +99,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR3.2：領域外を指すシンボリックリンクは、実パスの検証で拒否する。 */
+    /** 領域外を指すシンボリックリンクは、実パスの検証で拒否する。 */
     @Test
     void readAllBytesRejectsSymlinkToOutside() throws IOException {
         Path secret = outside.resolve("secret.txt");
@@ -112,7 +112,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR3.2：通常のファイルでない（ディレクトリ）ものは読まない。 */
+    /** 通常のファイルでない（ディレクトリ）ものは読まない。 */
     @Test
     void readAllBytesRejectsDirectory() throws IOException {
         Files.createDirectories(ingestDir().resolve("dir"));
@@ -122,7 +122,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR3.2：存在しないファイルは SpaceIoException。 */
+    /** 存在しないファイルは SpaceIoException。 */
     @Test
     void readAllBytesOfMissingFileFails() {
         try (FileSpaceManager manager = spaces.openManager()) {
@@ -135,7 +135,7 @@ class BytesOperationsTest extends SpaceTestSupport {
     }
 
     /**
-     * FR3.3：上限を超えるファイルは、読まずに SpaceIoException（原因は IOException）。上限ちょうどは読める。
+     * 上限を超えるファイルは、読まずに SpaceIoException（原因は IOException）。上限ちょうどは読める。
      * あわせて、上限まで読む処理に上限より長いストリームを渡すと、打ち切って IOException になる
      * （大きさを見てから読み終わるまでに伸びた場合）。
      */
@@ -160,9 +160,9 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(10, DefaultFileSpaceManager.readUpTo(new ByteArrayInputStream(new byte[10]), 10).length);
     }
 
-    // ---- 全部書く（FR4） ----
+    // ---- 全部書く ----
 
-    /** FR4.1〜FR4.3：書いて読むと同じ内容になり、親ディレクトリが作られ、一時名が残らない。自一時領域でも同じ。 */
+    /** 書いて読むと同じ内容になり、親ディレクトリが作られ、一時名が残らない。自一時領域でも同じ。 */
     @Test
     void writeThenReadReturnsSameContent() throws IOException {
         byte[] data = allByteValues();
@@ -181,7 +181,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         }
     }
 
-    /** FR4.7：長さ 0 の配列を書くと、空のファイルになる。 */
+    /** 長さ 0 の配列を書くと、空のファイルになる。 */
     @Test
     void writeEmptyArrayCreatesEmptyFile() throws IOException {
         try (FileSpaceManager manager = spaces.openManager()) {
@@ -192,7 +192,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(0, Files.size(file));
     }
 
-    /** FR4.4：overwrite=false で既にあると SpaceIoException になり、既存の内容が残る。一時名も残らない。 */
+    /** overwrite=false で既にあると SpaceIoException になり、既存の内容が残る。一時名も残らない。 */
     @Test
     void writeWithoutOverwriteFailsWhenFileExists() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "existing");
@@ -207,7 +207,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(ingestDir()));
     }
 
-    /** FR4.4：overwrite=true で既存の内容が置き換わる。一時名は残らない。 */
+    /** overwrite=true で既存の内容が置き換わる。一時名は残らない。 */
     @Test
     void writeWithOverwriteReplacesContent() throws IOException {
         writeRaw(ingestDir().resolve("a.txt"), "existing and longer");
@@ -219,7 +219,7 @@ class BytesOperationsTest extends SpaceTestSupport {
     }
 
     /**
-     * FR4.2、design-notes 5.5：領域内のファイルを指すシンボリックリンクに overwrite=true で書くと、
+     * design-notes 5.5：領域内のファイルを指すシンボリックリンクに overwrite=true で書くと、
      * リンク先のファイルが置き換わり、リンク自体は残る（newOutputStream と同じ）。一時名は残らない。
      */
     @Test
@@ -237,7 +237,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(ingestDir().resolve("real")));
     }
 
-    /** FR4.2：他の機能ID領域には書けない。既存の対象がディレクトリなら書かない。 */
+    /** 他の機能ID領域には書けない。既存の対象がディレクトリなら書かない。 */
     @Test
     void writeRejectsOtherFunctionSpaceAndDirectory() throws IOException {
         Files.createDirectories(ingestDir().resolve("dir"));
@@ -254,7 +254,7 @@ class BytesOperationsTest extends SpaceTestSupport {
         assertEquals(List.of(), reservedEntries(ingestDir()));
     }
 
-    /** FR4.7、計画で決めたこと 3：data が null なら、権限のない領域を指していても NullPointerException。 */
+    /** data が null なら、権限のない領域を指していても NullPointerException。 */
     @Test
     void writeChecksNullDataBeforePermission() {
         try (FileSpaceManager manager = spaces.openManager()) {
@@ -267,7 +267,7 @@ class BytesOperationsTest extends SpaceTestSupport {
     }
 
     /**
-     * FR4.4、FR4.5、計画で決めたこと 1：置き換えの付け替えがアトミックにできない（AtomicMoveNotSupportedException）と
+     * 置き換えの付け替えがアトミックにできない（AtomicMoveNotSupportedException）と
      * SpaceIoException になり、既存の内容が残り、一時名も残らない。アトミックでない書き方には切り替えない。
      */
     @Test

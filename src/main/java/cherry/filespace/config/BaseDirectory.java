@@ -19,10 +19,10 @@ package cherry.filespace.config;
 import java.nio.file.Path;
 
 /**
- * 基底ディレクトリ（FR6.1）。アプリ単独用の {@code app} は必須で、連携用は任意個。
+ * 基底ディレクトリ。アプリ単独用の {@code app} は必須で、連携用は任意個。
  *
  * @param name 基底ディレクトリ名（領域定義から参照する名前）
- * @param path 実際のディレクトリ。初期化時に存在していなければならない（FR6.6）
+ * @param path 実際のディレクトリ。初期化時に存在していなければならない
  */
 public record BaseDirectory(String name, Path path) {
 

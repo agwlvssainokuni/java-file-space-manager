@@ -20,7 +20,7 @@ import cherry.filespace.InvalidSpacePathException;
 import cherry.filespace.SpacePathSupport;
 
 /**
- * 領域の定義（FR6.1, FR6.3）。
+ * 領域の定義。
  *
  * @param id 領域ID。一時領域は {@link #TEMP_ID}、それ以外は機能ID
  * @param baseDirectory 基底ディレクトリ名
@@ -37,7 +37,7 @@ public record SpaceDefinition(String id, String baseDirectory, String subPath, b
      *
      * @param id 領域ID（null・空文字不可。一時領域なら {@link #TEMP_ID} でなければならない）
      * @param baseDirectory 基底ディレクトリ名（null・空文字不可）
-     * @param subPath サブパス（null 不可。空文字以外は FR1.2 と同じ規則で検証する）
+     * @param subPath サブパス（null 不可。空文字以外は {@code SpacePath} の相対パスと同じ規則で検証する）
      * @param ephemeral 一時領域かどうか
      * @throws IllegalArgumentException 入力が不正な場合
      */

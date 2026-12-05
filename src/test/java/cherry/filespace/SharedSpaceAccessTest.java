@@ -47,7 +47,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.function.Executable;
 
 /**
- * shared-space BR4.1〜BR4.7、BR9.4：共用領域の直接の操作の判定（functional-spec.md WF3 の表の各行）。
+ * 共用領域の直接の操作の判定。
  *
  * <p>構成は {@link SharedSpaceTestConfigs}（共用領域 {@code s1} は {@code a}・{@code b}、{@code s2} は {@code a} に許可）。
  */
@@ -100,7 +100,7 @@ class SharedSpaceAccessTest {
         assertFalse(Files.exists(s1Dir().resolve("newdir")));
     }
 
-    // ---- 許可された機能ID（BR4.1、BR4.6） ----
+    // ---- 許可された機能ID ----
 
     /** 許可された a と b が、同じファイルを互いに読み書きでき、他方のファイルを上書き・削除できる。 */
     @Test
@@ -150,7 +150,7 @@ class SharedSpaceAccessTest {
         runAs(B, () -> assertThrows(SpaceAccessDeniedException.class, () -> manager.readAllBytes(s2.path("only-a.txt"))));
     }
 
-    /** FR2.3：手作りの new SharedSpace("s1") でも、許可された機能ID なら操作できる。 */
+    /** 手作りの new SharedSpace("s1") でも、許可された機能ID なら操作できる。 */
     @Test
     void handcraftedHandleWorksForMember() {
         runAs(A, () -> {
@@ -161,7 +161,7 @@ class SharedSpaceAccessTest {
         assertEquals("h", readRaw(s1Dir().resolve("handmade.txt")));
     }
 
-    // ---- 拒否（BR4.2、BR9.4） ----
+    // ---- 拒否 ----
 
     /** 許可されていない c は、一覧を含むすべての操作を拒否される（a -> c のルールがあっても一覧できない）。 */
     @Test
@@ -179,7 +179,7 @@ class SharedSpaceAccessTest {
     /** 束縛されているが設定にない機能ID は、すべての操作を拒否される。 */
     @Test
     void unknownFunctionIdIsDeniedEverything() {
-        // 拒否の理由まで確かめる（コードレビュー R-03）。設定にない機能ID は、許可されていない機能ID と同じ文になる
+        // 拒否の理由まで確かめる。設定にない機能ID は、許可されていない機能ID と同じ文になる
         runAs("zzz", () -> assertAllDenied(s1,
                 e -> assertEquals("共用領域 s1 の使用は許可されていません（機能ID: zzz）", e.getMessage())));
     }
@@ -207,7 +207,7 @@ class SharedSpaceAccessTest {
         });
     }
 
-    // ---- パスの検査と寿命（BR4.4、BR4.5） ----
+    // ---- パスの検査と寿命 ----
 
     /** 共用領域のルートは削除できない。close() の後も中身は残る。 */
     @Test
@@ -240,7 +240,7 @@ class SharedSpaceAccessTest {
         assertFalse(Files.exists(s1Dir().getParent().resolve("escaped.txt")));
     }
 
-    // ---- メッセージ（BR4.7） ----
+    // ---- メッセージ ----
 
     /** 拒否のメッセージに、使ってよい機能ID の一覧と実際のパスを含めない。 */
     @Test

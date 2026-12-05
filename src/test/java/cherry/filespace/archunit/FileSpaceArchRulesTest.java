@@ -45,16 +45,19 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * FR4.4、FR4.5：配る ArchUnit ルール {@link FileSpaceArchRules#NO_DIRECT_FILE_ACCESS} を確かめる。
+ * 配る ArchUnit ルール {@link FileSpaceArchRules#NO_DIRECT_FILE_ACCESS} を確かめる。
  *
- * <p>main・testFixtures・test は同じパッケージ名を共有するので、パッケージ名では取り込まない（WF4）。
+ * <p>main・testFixtures・test は同じパッケージ名を共有するので、パッケージ名では取り込まない。
  * クラスの場所（出力ディレクトリ）か、クラスそのもので絞る。サンプルは取り込むだけで、実行しない。
  */
 class FileSpaceArchRulesTest {
 
     private static final String DESCRIPTION = "基盤（cherry.filespace）の外のクラスはファイル API を直接使ってはならない";
 
-    /** 違反用サンプルと、違反の詳細に現れるはずの API の名前（FR4.2 の 5 分類をすべて含む）。 */
+    /**
+     * 違反用サンプルと、違反の詳細に現れるはずの API の名前。禁止する API の 5 つの分類（{@code Files}、{@code java.io} の
+     * ファイル系、ファイルのチャネル、{@code Path} の禁止メソッド、ファイルシステムの入口）をすべて含む。
+     */
     static Stream<Arguments> violatingSamples() {
         return Stream.of(
                 Arguments.of(UsesFiles.class, "java.nio.file.Files"),
@@ -79,7 +82,7 @@ class FileSpaceArchRulesTest {
         assertTrue(details.contains(forbiddenApi), details);
     }
 
-    /** 違反しないこと：Path.of と Path#resolve だけを使い、Path 型の引数を持つクラス（BR4.4）。 */
+    /** 違反しないこと：Path.of と Path#resolve だけを使い、Path 型の引数を持つクラス。 */
     @Test
     void allowsPathOnly() {
         EvaluationResult result = NO_DIRECT_FILE_ACCESS.evaluate(
@@ -88,7 +91,7 @@ class FileSpaceArchRulesTest {
         assertFalse(result.hasViolation(), () -> String.join("\n", result.getFailureReport().getDetails()));
     }
 
-    /** メッセージ：説明文、違反したクラスの名前、使った API の名前を含む（BR4.5）。 */
+    /** メッセージ：説明文、違反したクラスの名前、使った API の名前を含む。 */
     @Test
     void messageContainsDescriptionClassAndApi() {
         JavaClasses classes = new ClassFileImporter().importClasses(UsesFiles.class);
@@ -102,7 +105,7 @@ class FileSpaceArchRulesTest {
     }
 
     /**
-     * 回帰の見張り：本体（main）のクラスだけを取り込み、違反 0 件で合格する（BR4.7）。
+     * 回帰の見張り：本体（main）のクラスだけを取り込み、違反 0 件で合格する。
      *
      * <p>本体のクラスはすべて許可するパッケージにあるので、現時点では検査対象が 0 件である。
      * 基盤の外のパッケージが本体に加わったときの見張りである。
@@ -115,7 +118,7 @@ class FileSpaceArchRulesTest {
         NO_DIRECT_FILE_ACCESS.check(classes);
     }
 
-    /** ルールのクラス自身：testFixtures の出力のクラスだけを取り込み、違反 0 件である（BR4.8）。 */
+    /** ルールのクラス自身：testFixtures の出力のクラスだけを取り込み、違反 0 件である。 */
     @Test
     void ruleClassesHaveNoViolation() throws URISyntaxException {
         JavaClasses classes = importLocationOf(FileSpaceArchRules.class);

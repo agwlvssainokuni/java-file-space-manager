@@ -48,7 +48,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * FR9.1, FR9.3：Web での機能ID伝播の検証。
+ * Web での機能ID伝播の検証。
  *
  * <p>フレームワークを使わず、JDK 標準の {@link HttpServer} を仮想スレッドで動かす。リクエストのパス
  * {@code /fn/{機能ID}/{リクエストID}} から機能IDを取り出し、{@code ScopedValue} に束縛して基盤を呼ぶ。

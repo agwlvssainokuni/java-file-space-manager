@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * shared-space BR5.1〜BR5.5、BR9.4：共用領域が絡む copy / move の判定（functional-spec.md WF4 の表の各行）。
+ * 共用領域が絡む copy / move の判定。
  *
  * <p>構成は {@link SharedSpaceTestConfigs}。許可された共用領域は、現在の機能ID の領域として判定する。
  */
@@ -233,9 +233,9 @@ class SharedSpaceTransferTest {
         assertFalse(Files.exists(dir(c).resolve("x.txt")));
     }
 
-    // ---- 拒否（そのほかの経路。設計レビュー R-03） ----
+    // ---- 拒否（そのほかの経路） ----
 
-    /** S ⇔ 他の機能（他のマネージャ）の一時領域：どちらの向きも手順 ① で拒否する（コードレビュー R-02）。 */
+    /** S ⇔ 他の機能（他のマネージャ）の一時領域：どちらの向きも手順 ① で拒否する。 */
     @Test
     void otherManagersTempIsDenied() throws IOException {
         FileSpaces spaces = spacesWith(SharedSpaceTestConfigs.defaultRules());
@@ -256,7 +256,7 @@ class SharedSpaceTransferTest {
     }
 
     /**
-     * 転送の拒否のメッセージに、使ってよい機能ID の一覧と実際のパスが含まれないこと（BR4.7。コードレビュー R-02）。
+     * 転送の拒否のメッセージに、使ってよい機能ID の一覧と実際のパスが含まれないこと。
      * s1 は a と b、s2 は a に許可しているので、「a, b」などの一覧の形と、一時ディレクトリの絶対パスを調べる。
      */
     private void assertNoMembersOrRealPath(SpaceAccessDeniedException e) {

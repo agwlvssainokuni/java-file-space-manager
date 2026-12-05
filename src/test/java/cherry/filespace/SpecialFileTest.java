@@ -35,7 +35,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * レビュー指摘 R-02 の回帰テスト：{@code newInputStream} / {@code newOutputStream} は、通常のファイル以外
+ * {@code newInputStream} / {@code newOutputStream} は、通常のファイル以外
  * （ディレクトリ・FIFO）を開かずに {@link SpaceAccessDeniedException} で拒否する。FIFO を開くとブロックしうるため、
  * 拒否がすぐ返ることも確かめる。
  */

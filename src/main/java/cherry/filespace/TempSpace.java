@@ -19,11 +19,12 @@ package cherry.filespace;
 import java.util.Objects;
 
 /**
- * 処理単位ごとに払い出される一時領域（FR2.4）。
+ * 処理単位ごとに払い出される一時領域。
  *
  * <p>{@link FileSpaceManager#createTempSpace()} で作る。{@link #id()} は {@code @temp} 領域の
- * ルート配下に作られた一意なディレクトリ名である。払い出したインスタンス以外からは操作できず、
- * 同じ ID で手作りした {@code TempSpace} も自領域とはみなされない（FR3）。
+ * ルート配下に作られた一意なディレクトリ名である。自領域かどうかは ID で決まり、その ID を払い出したインスタンスの
+ * 中では、同じ ID で作った {@code TempSpace} も自領域として扱う。ほかのインスタンスは、自分が払い出していない ID の
+ * 一時領域を自領域とみなさず、操作を拒否する。
  *
  * @param id 一時領域の一意な名前
  */

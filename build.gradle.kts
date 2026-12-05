@@ -38,7 +38,7 @@ repositories {
     mavenCentral()
 }
 
-// 本体（main）は JDK 以外のライブラリに依存しない（NFR4）。ただし、null 注釈の JSpecify だけを例外とする。
+// 本体（main）は JDK 以外のライブラリに依存しない。ただし、null 注釈の JSpecify だけを例外とする。
 // JSpecify は注釈だけのライブラリで、利用者にも注釈を見せるため api で依存する。
 // ArchUnit は testFixtures（利用側に配るルール）でのみ使い、本体の実行時の依存には入れない。
 // Error Prone と NullAway はコンパイル時にだけ使う。
@@ -127,7 +127,7 @@ tasks.jacocoTestReport {
     }
 }
 
-// オーバーヘッドの計測（NFR2）。テストではない。結果は docs/design-notes.md に記録する。
+// オーバーヘッドの計測。テストではない。結果は docs/design-notes.md に記録する。
 tasks.register<JavaExec>("benchmark") {
     description = "基盤経由と素の Files の処理時間を比べる"
     group = "verification"

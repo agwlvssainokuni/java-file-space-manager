@@ -17,10 +17,10 @@
 package cherry.filespace;
 
 /**
- * ファイル操作基盤が投げる非チェック例外の共通基底クラス（FR7.1）。
+ * ファイル操作基盤が投げる非チェック例外の共通基底クラス。
  *
  * <p>実行時のファイル操作の失敗はすべてこの系統で表す。設定の不正（起動時の設定ミス）は
- * この系統ではなく {@link IllegalArgumentException} で表す（FR7.5）。
+ * この系統ではなく {@link IllegalArgumentException} で表す。
  */
 public class SpaceException extends RuntimeException {
 

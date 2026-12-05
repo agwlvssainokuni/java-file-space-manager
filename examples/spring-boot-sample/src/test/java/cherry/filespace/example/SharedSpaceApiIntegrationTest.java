@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * 共用領域の 3 つのエンドポイントを、MockMvc で通しで確かめる（shared-space BR7.1〜BR7.4、FR6.4）。
+ * 共用領域の 3 つのエンドポイントを、MockMvc で通しで確かめる。
  *
  * <p>設定は {@code application.yml} のもの（共用領域 {@code exchange} は {@code func-ingest} だけに許可。
  * 接頭辞 {@code ingest} → {@code func-ingest}、{@code report} → {@code func-report}）を使う。基底ディレクトリは
@@ -155,7 +155,7 @@ class SharedSpaceApiIntegrationTest {
 
     /**
      * 状態コードと、本文が {@code ProblemDetail} であることを確かめる。
-     * あわせて、本文に基底ディレクトリ（一時ディレクトリ）のパスが含まれないことを確かめる（BR7.3）。
+     * あわせて、本文に基底ディレクトリ（一時ディレクトリ）のパスが含まれないことを確かめる。
      */
     private static void expectProblem(ResultActions actions, int expectedStatus) throws Exception {
         MvcResult result = actions

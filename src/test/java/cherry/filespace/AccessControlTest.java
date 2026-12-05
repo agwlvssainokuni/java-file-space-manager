@@ -28,7 +28,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import org.junit.jupiter.api.Test;
 
-/** FR3.1〜FR3.5：アクセス制御。 */
+/** アクセス制御。 */
 class AccessControlTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
@@ -124,7 +124,7 @@ class AccessControlTest extends SpaceTestSupport {
                 manager.copy(temp.path("t.txt"), ingest.path("t.txt"));
                 manager.move(ingest.path("t.txt"), temp2.path("t.txt"));
                 manager.copy(temp2.path("t.txt"), temp.path("t2.txt"));
-                // 一時領域 ⇔ 他の機能ID領域 は、現在の機能IDのルールで判定する（FR1.3）。
+                // 一時領域 ⇔ 他の機能ID領域 は、現在の機能IDのルールで判定する。
                 // FUNC_INGEST -> FUNC_SFTP_B_OUT は copy だけなので、move は拒否される
                 assertThrows(SpaceAccessDeniedException.class,
                         () -> manager.move(temp.path("t.txt"), sftpB.path("t.txt")));
@@ -138,7 +138,7 @@ class AccessControlTest extends SpaceTestSupport {
     void listFilesOnOtherSpaceWithoutFunctionIdIsDeniedEvenWithTemp() {
         try (FileSpaceManager manager = spaces.openManager()) {
             manager.createTempSpace();
-            // 機能IDなし：一時領域を払い出していても、他の機能ID領域は一覧できない（FR1.5）
+            // 機能IDなし：一時領域を払い出していても、他の機能ID領域は一覧できない
             assertThrows(SpaceAccessDeniedException.class, () -> manager.listFiles(ingest.rootPath()));
         }
     }

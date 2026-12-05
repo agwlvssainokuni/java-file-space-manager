@@ -34,7 +34,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** FR2.4, FR2.5：一時領域の払い出しと close による一括削除。 */
+/** 一時領域の払い出しと close による一括削除。 */
 class TempSpaceLifecycleTest extends SpaceTestSupport {
 
     @Test

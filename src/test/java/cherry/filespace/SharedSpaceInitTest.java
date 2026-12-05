@@ -34,7 +34,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** shared-space BR2.1、BR2.2、BR3.1〜BR3.3：共用領域の初期化とハンドルの取得。 */
+/** 共用領域の初期化とハンドルの取得。 */
 class SharedSpaceInitTest {
 
     @TempDir
@@ -53,7 +53,7 @@ class SharedSpaceInitTest {
         assumeTrue(created, "シンボリックリンクを作れない環境");
     }
 
-    /** BR2.1：初期化で共用領域のルートを作る。別の基底ディレクトリにも置ける。 */
+    /** 初期化で共用領域のルートを作る。別の基底ディレクトリにも置ける。 */
     @Test
     void createsSharedSpaceRoots() throws IOException {
         SharedSpaceTestConfigs.initialize(tempDir);
@@ -62,7 +62,7 @@ class SharedSpaceInitTest {
         assertTrue(Files.isDirectory(SharedSpaceTestConfigs.sharedDir(tempDir, S2)));
     }
 
-    /** BR2.1：リンクで実パスが他の領域のルートと重なる共用領域は、初期化で拒否する。 */
+    /** リンクで実パスが他の領域のルートと重なる共用領域は、初期化で拒否する。 */
     @Test
     void rejectsSharedRootOverlappingAnotherRootThroughSymlink() throws IOException {
         SharedSpaceTestConfigs.createBases(tempDir);
@@ -74,7 +74,7 @@ class SharedSpaceInitTest {
         assertTrue(e.getMessage().contains(S1));
     }
 
-    /** BR2.1：リンクで基底ディレクトリの外に出る共用領域は、初期化で拒否する。 */
+    /** リンクで基底ディレクトリの外に出る共用領域は、初期化で拒否する。 */
     @Test
     void rejectsSharedRootEscapingBaseDirectoryThroughSymlink() throws IOException {
         SharedSpaceTestConfigs.createBases(tempDir);
@@ -85,7 +85,7 @@ class SharedSpaceInitTest {
                 () -> FileSpaces.initialize(SharedSpaceTestConfigs.config(tempDir, SharedSpaceTestConfigs.defaultRules())));
     }
 
-    /** BR3.2：設定にある ID ならハンドルを返す。許可されていない機能ID や、束縛なしでも返す。 */
+    /** 設定にある ID ならハンドルを返す。許可されていない機能ID や、束縛なしでも返す。 */
     @Test
     void sharedSpaceReturnsHandleRegardlessOfPermission() throws IOException {
         FileSpaces spaces = SharedSpaceTestConfigs.initialize(tempDir);
@@ -96,7 +96,7 @@ class SharedSpaceInitTest {
         }
     }
 
-    /** BR3.2、BR3.3：未定義の ID・機能ID・@temp・null は sharedSpace で、共用領域の ID は space で拒否する。 */
+    /** 未定義の ID・機能ID・@temp・null は sharedSpace で、共用領域の ID は space で拒否する。 */
     @Test
     void rejectsUndefinedIdsAndCrossKindLookups() throws IOException {
         FileSpaces spaces = SharedSpaceTestConfigs.initialize(tempDir);
@@ -113,7 +113,7 @@ class SharedSpaceInitTest {
         }
     }
 
-    /** BR3.1：ハンドルは null と空文字だけを拒否し、同じ文字列の機能ID領域とは等しくない。 */
+    /** ハンドルは null と空文字だけを拒否し、同じ文字列の機能ID領域とは等しくない。 */
     @Test
     void handleValidatesIdAndDiffersFromFunctionSpace() {
         assertThrows(NullPointerException.class, () -> new SharedSpace(null));

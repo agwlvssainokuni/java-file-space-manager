@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * 共用領域のテスト用の設定（shared-space functional-spec.md §7）。既存の {@link TestConfigs} は変えずに、別の構成を作る。
+ * 共用領域のテスト用の設定。{@link TestConfigs} の標準の構成とは別の構成を作る。
  *
  * <p>構成は次のとおり。
  * <ul>

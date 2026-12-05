@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 領域間の copy / move の許可ルール（FR6.1）。向きを持つ（送信元 → 送信先）。
+ * 領域間の copy / move の許可ルール。向きを持つ（送信元 → 送信先）。
  *
  * @param from 送信元の領域ID
  * @param to 送信先の領域ID

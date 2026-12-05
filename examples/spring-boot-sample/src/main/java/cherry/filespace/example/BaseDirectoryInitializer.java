@@ -22,13 +22,13 @@ import java.nio.file.Path;
 import org.springframework.stereotype.Component;
 
 /**
- * 基底ディレクトリを、なければ作る（FR2.3）。
+ * 基底ディレクトリを、なければ作る。
  *
  * <p>基盤の {@code FileSpaces#initialize} は、基底ディレクトリが既にあることを求める。そのディレクトリを起動時に用意するため、
  * この事例の中でこのクラスだけがファイル API（{@link Files}）を直接使う。
  *
- * <p>ArchUnit のテスト（{@code FileAccessArchTest}）では、独自の {@code ImportOption} でこのクラスだけを検査の対象から外す
- * （ADR-004）。除外したクラスにファイル操作を足してもルールでは検出されないので、このクラスは小さく保ち、
+ * <p>ArchUnit のテスト（{@code FileAccessArchTest}）では、独自の {@code ImportOption} でこのクラスだけを検査の対象から外す。
+ * 除外したクラスにファイル操作を足してもルールでは検出されないので、このクラスは小さく保ち、
  * ネストした型やラムダを持たせない。
  */
 @Component

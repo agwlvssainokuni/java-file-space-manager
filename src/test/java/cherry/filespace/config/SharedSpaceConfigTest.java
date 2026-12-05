@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** shared-space BR1.1〜BR1.9：共用領域の定義と、設定の構築時の検証。 */
+/** 共用領域の定義と、設定の構築時の検証。 */
 class SharedSpaceConfigTest {
 
     private static final Path ROOT = Path.of("/data");
@@ -75,7 +75,7 @@ class SharedSpaceConfigTest {
         assertThrows(UnsupportedOperationException.class, () -> config.sharedSpaces().clear());
     }
 
-    /** BR1.9：3 引数のコンストラクタでは、共用領域なしの設定になる。 */
+    /** 3 引数のコンストラクタでは、共用領域なしの設定になる。 */
     @Test
     void threeArgConstructorHasNoSharedSpaces() {
         FileSpacesConfig config = new FileSpacesConfig(bases(), spaces(), List.of());
@@ -84,9 +84,9 @@ class SharedSpaceConfigTest {
         assertEquals(new FileSpacesConfig(bases(), spaces(), List.of(), List.of()), config);
     }
 
-    // ---- SharedSpaceDefinition（BR1.1〜BR1.3） ----
+    // ---- SharedSpaceDefinition ----
 
-    /** BR1.1：空、/ を含む、@ で始まる ID は拒否する（@temp もここで拒否される）。 */
+    /** 空、/ を含む、@ で始まる ID は拒否する（@temp もここで拒否される）。 */
     @ParameterizedTest
     @ValueSource(strings = {"", "s/1", "/s1", "@s1", SpaceDefinition.TEMP_ID})
     void definitionRejectsInvalidId(String id) {
@@ -102,7 +102,7 @@ class SharedSpaceConfigTest {
                 () -> new SharedSpaceDefinition("s1", "app", "shared", null));
     }
 
-    /** BR1.2：基底ディレクトリ名とサブパスは SpaceDefinition と同じ規則で検証する。 */
+    /** 基底ディレクトリ名とサブパスは SpaceDefinition と同じ規則で検証する。 */
     @ParameterizedTest
     @ValueSource(strings = {"../escape", "a/../b", "/abs", "a//b", "a/", "./a", "a\\b", ".filespace-tmp-x"})
     void definitionRejectsInvalidSubPath(String subPath) {
@@ -116,7 +116,7 @@ class SharedSpaceConfigTest {
                 () -> new SharedSpaceDefinition("s1", "", "shared", Set.of("a")));
     }
 
-    /** BR1.3：空の集合と、null の要素を含む集合は拒否する。 */
+    /** 空の集合と、null の要素を含む集合は拒否する。 */
     @Test
     void definitionRejectsEmptySetAndNullElement() {
         Set<String> withNull = new HashSet<>();
@@ -129,7 +129,7 @@ class SharedSpaceConfigTest {
                 () -> new SharedSpaceDefinition("s1", "app", "shared", withNull));
     }
 
-    /** BR1.3：集合は写しを不変で持つ。 */
+    /** 集合は写しを不変で持つ。 */
     @Test
     void definitionCopiesFunctionIds() {
         Set<String> ids = new HashSet<>(Set.of("a", "b"));
@@ -140,22 +140,22 @@ class SharedSpaceConfigTest {
         assertThrows(UnsupportedOperationException.class, () -> definition.functionIds().clear());
     }
 
-    // ---- FileSpacesConfig（BR1.4〜BR1.8） ----
+    // ---- FileSpacesConfig ----
 
-    /** BR1.4：共用領域の ID は、機能ID・他の共用領域の ID と重ならない。 */
+    /** 共用領域の ID は、機能ID・他の共用領域の ID と重ならない。 */
     @Test
     void rejectsSharedIdOverlappingOtherIds() {
         assertRejected(new SharedSpaceDefinition("a", "app", "shared/a", Set.of("b")));
         assertRejected(s1(), new SharedSpaceDefinition("s1", "partner", "other", Set.of("a")));
     }
 
-    /** BR1.6：未定義の基底ディレクトリを参照する共用領域は拒否する。 */
+    /** 未定義の基底ディレクトリを参照する共用領域は拒否する。 */
     @Test
     void rejectsUndefinedBaseDirectory() {
         assertRejected(new SharedSpaceDefinition("s1", "no-such-base", "shared", Set.of("a")));
     }
 
-    /** BR1.5：使ってよい機能ID は、一時領域でない定義の ID でなければならない。 */
+    /** 使ってよい機能ID は、一時領域でない定義の ID でなければならない。 */
     @ParameterizedTest
     @ValueSource(strings = {"unknown", SpaceDefinition.TEMP_ID, "s2"})
     void rejectsFunctionIdsThatAreNotDefinedFunctions(String functionId) {
@@ -164,7 +164,7 @@ class SharedSpaceConfigTest {
         assertTrue(e.getMessage().contains(functionId));
     }
 
-    /** BR1.7：同じ基底ディレクトリで、共用領域どうしが重なる定義は拒否する。 */
+    /** 同じ基底ディレクトリで、共用領域どうしが重なる定義は拒否する。 */
     @Test
     void rejectsOverlappingSharedSpaces() {
         assertRejected(s1(), new SharedSpaceDefinition("s2", "app", "shared/s1/inner", Set.of("a")));
@@ -172,7 +172,7 @@ class SharedSpaceConfigTest {
         assertRejected(s1(), new SharedSpaceDefinition("s2", "app", "shared/s1", Set.of("a")));
     }
 
-    /** BR1.7：共用領域と機能ID・一時領域の領域が重なる定義は拒否する。名前の接頭辞が同じだけの兄弟は重ならない。 */
+    /** 共用領域と機能ID・一時領域の領域が重なる定義は拒否する。名前の接頭辞が同じだけの兄弟は重ならない。 */
     @Test
     void rejectsSharedSpaceOverlappingFunctionOrTempSpace() {
         assertRejected(new SharedSpaceDefinition("s1", "app", "functions", Set.of("a")));
@@ -184,7 +184,7 @@ class SharedSpaceConfigTest {
         assertEquals(1, config.sharedSpaces().size());
     }
 
-    /** BR1.8：許可ルールの送信元・送信先に、共用領域の ID は書けない。 */
+    /** 許可ルールの送信元・送信先に、共用領域の ID は書けない。 */
     @Test
     void rejectsRuleWithSharedId() {
         IllegalArgumentException asSource = assertThrows(IllegalArgumentException.class,

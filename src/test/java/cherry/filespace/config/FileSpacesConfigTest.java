@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** FR6.1〜FR6.4, FR7.5：設定の組み立てと構築時の検証。 */
+/** 設定の組み立てと構築時の検証。 */
 class FileSpacesConfigTest {
 
     private static final Path ROOT = Path.of("/data");
@@ -112,7 +112,7 @@ class FileSpacesConfigTest {
                 () -> new FileSpacesConfig(TestConfigs.baseDirectories(ROOT), TestConfigs.specSpaces(), rules));
     }
 
-    /** FR1.7：送信元に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
+    /** 送信元に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
     @Test
     void rejectsRuleWithTempAsSource() {
         List<TransferRule> rules = new ArrayList<>(TestConfigs.specTransfers());
@@ -123,7 +123,7 @@ class FileSpacesConfigTest {
         assertTrue(e.getMessage().contains(SpaceDefinition.TEMP_ID));
     }
 
-    /** FR1.7：送信先に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
+    /** 送信先に @temp を書いた許可ルールは、設定の構築時に拒否する。 */
     @Test
     void rejectsRuleWithTempAsTarget() {
         List<TransferRule> rules = new ArrayList<>(TestConfigs.specTransfers());

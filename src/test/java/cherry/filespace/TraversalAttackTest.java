@@ -38,7 +38,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * NFR1, FR8：トラバーサル攻撃パターンがすべて拒否されること。
+ * トラバーサル攻撃パターンがすべて拒否されること。
  *
  * <p>領域外の置き場 {@code outside} に置いた秘密のファイルが読まれず、書き換えられず、
  * 領域外に新しいファイルが作られないことを、パターンごとに確かめる。
@@ -259,7 +259,7 @@ class TraversalAttackTest extends SpaceTestSupport {
         return functionDir(sftpB.functionId());
     }
 
-    // ---- R-07：領域内に置かれた、領域外を指すリンクの delete ----
+    // ---- 領域内に置かれた、領域外を指すリンクの delete ----
 
     @Test
     void deletingSymlinkToOutsideRemovesOnlyTheLink() throws IOException {

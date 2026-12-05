@@ -32,20 +32,20 @@ import java.nio.file.Files;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** FR1.1〜FR1.8：自分の一時領域を現在の機能IDとして扱う権限判定。 */
+/** 自分の一時領域を現在の機能IDとして扱う権限判定。 */
 class TempSpacePermissionTest extends SpaceTestSupport {
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
     private final FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
     private final FunctionSpace sftpB = new FunctionSpace(FUNC_SFTP_B_OUT);
 
-    /** 仕様書 4.2 と同じ領域で、許可ルールを差し替えた基盤（基底ディレクトリは setUp で作り済み）。 */
+    /** 標準の構成と同じ領域で、許可ルールを差し替えた基盤（基底ディレクトリは setUp で作り済み）。 */
     private FileSpaces spacesWith(List<TransferRule> rules) {
         return FileSpaces.initialize(
                 new FileSpacesConfig(TestConfigs.baseDirectories(tempDir), TestConfigs.specSpaces(), rules));
     }
 
-    /** FR1.3 の受け入れ条件：FUNC_INGEST -> FUNC_SFTP_A_ROOT : copy だけがあるとき。 */
+    /** FUNC_INGEST -> FUNC_SFTP_A_ROOT : copy だけがあるとき。 */
     @Test
     void tempToOtherFunctionUsesCurrentFunctionRule() {
         FileSpaces copyOnly = spacesWith(List.of(TransferRule.of(FUNC_INGEST, FUNC_SFTP_A_ROOT, COPY)));
@@ -69,7 +69,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("by-b.txt")));
     }
 
-    /** FR1.3：一時領域が送信先なら (X, 現在の機能ID) のルールで判定する。逆向きのルールは使わない。 */
+    /** 一時領域が送信先なら (X, 現在の機能ID) のルールで判定する。逆向きのルールは使わない。 */
     @Test
     void otherFunctionToTempUsesReverseRule() throws IOException {
         writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("a.txt"), "a");
@@ -89,7 +89,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         assertTrue(Files.exists(functionDir(FUNC_SFTP_B_OUT).resolve("b.txt")));
     }
 
-    /** FR1.2：一時領域どうし、一時領域 ⇔ 自機能ID領域 は、許可ルールがなくても許可する。 */
+    /** 一時領域どうし、一時領域 ⇔ 自機能ID領域 は、許可ルールがなくても許可する。 */
     @Test
     void tempAndOwnFunctionNeedNoRule() {
         FileSpaces noRules = spacesWith(List.of());
@@ -112,7 +112,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("t.txt")));
     }
 
-    /** FR1.4 の受け入れ条件：機能IDが未束縛なら、一時領域どうしだけを許可する。 */
+    /** 機能IDが未束縛なら、一時領域どうしだけを許可する。 */
     @Test
     void withoutFunctionIdOnlyTempToTempIsAllowed() throws IOException {
         writeRaw(functionDir(FUNC_INGEST).resolve("in.txt"), "in");
@@ -134,7 +134,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("t.txt")));
     }
 
-    /** FR1.5 の受け入れ条件 1：現在の機能IDとの間にルールがある機能ID領域は一覧できる。 */
+    /** 現在の機能IDとの間にルールがある機能ID領域は一覧できる。 */
     @Test
     void listFilesAllowedWhenCurrentFunctionHasRule() throws IOException {
         writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("a.txt"), "a");
@@ -149,7 +149,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         }
     }
 
-    /** FR1.5 の受け入れ条件 2：ルールがなければ、一時領域を払い出した後でも一覧できない。 */
+    /** ルールがなければ、一時領域を払い出した後でも一覧できない。 */
     @Test
     void listFilesDeniedWithoutRuleEvenAfterTempIssued() {
         try (FileSpaceManager manager = spaces.openManager()) {
@@ -161,7 +161,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         }
     }
 
-    /** FR1.5 の受け入れ条件 3：機能IDが未束縛なら、一時領域を払い出していても一覧できない。 */
+    /** 機能IDが未束縛なら、一時領域を払い出していても一覧できない。 */
     @Test
     void listFilesDeniedWithoutFunctionId() {
         try (FileSpaceManager manager = spaces.openManager()) {
@@ -175,7 +175,7 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         }
     }
 
-    /** FR1.8：他インスタンスの一時領域が絡む転送は、ルールや機能IDによらず拒否する。 */
+    /** 他インスタンスの一時領域が絡む転送は、ルールや機能IDによらず拒否する。 */
     @Test
     void otherInstancesTempIsDeniedBeforePolicy() {
         try (FileSpaceManager owner = spaces.openManager(); FileSpaceManager other = spaces.openManager()) {

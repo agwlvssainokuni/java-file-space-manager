@@ -17,7 +17,7 @@
 package cherry.filespace;
 
 /**
- * 実行コンテキスト。現在の機能IDを {@link ScopedValue} で保持する（FR2.1）。
+ * 実行コンテキスト。現在の機能IDを {@link ScopedValue} で保持する。
  *
  * <p>Web ではリクエストごと、バッチでは処理ごとに
  * {@code ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_X").run(...)} のように束縛してから

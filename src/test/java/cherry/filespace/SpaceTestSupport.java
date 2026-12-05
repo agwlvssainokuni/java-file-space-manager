@@ -37,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * 基盤のテストの共通部分。
  *
  * <p>各テストは {@code @TempDir} の下に {@code app}、{@code sftp-partner-a}、{@code sftp-partner-b} の
- * 3 つの基底ディレクトリと、領域外の置き場 {@code outside} を作り、仕様書 4.2 と同じ構成で初期化する。
+ * 3 つの基底ディレクトリと、領域外の置き場 {@code outside} を作り、{@link TestConfigs} の標準の構成で初期化する。
  */
 abstract class SpaceTestSupport {
 

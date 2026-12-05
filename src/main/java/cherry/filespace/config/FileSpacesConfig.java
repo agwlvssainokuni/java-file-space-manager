@@ -27,28 +27,28 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * ファイル操作基盤の設定全体（FR6）。Java コードで組み立て、構築時に検証する。
+ * ファイル操作基盤の設定全体。Java コードで組み立て、構築時に検証する。
  *
- * <p>設定は不変で、アプリ全体で共有できる。不正な設定は {@link IllegalArgumentException} で拒否する（FR7.5）。
+ * <p>設定は不変で、アプリ全体で共有できる。不正な設定は {@link IllegalArgumentException} で拒否する。
  * 検証内容は次のとおり。
  * <ul>
- *   <li>基底ディレクトリ {@code app} が必須（FR6.2）。基底ディレクトリ名の重複は不可</li>
- *   <li>一時領域 {@code @temp} は 1 つまで、領域ID の重複は不可（FR6.4）</li>
- *   <li>未定義の基底ディレクトリを参照する領域、未定義の領域IDを参照する許可ルールは不可（FR6.4）</li>
+ *   <li>基底ディレクトリ {@code app} が必須。基底ディレクトリ名の重複は不可</li>
+ *   <li>一時領域 {@code @temp} は 1 つまで、領域ID の重複は不可</li>
+ *   <li>未定義の基底ディレクトリを参照する領域、未定義の領域IDを参照する許可ルールは不可</li>
  *   <li>送信元または送信先に一時領域 {@code @temp} を書いた許可ルールは不可。一時領域は、許可判定では
  *       現在の機能IDの領域として扱うため、{@code @temp} のルールは意味を持たない</li>
  *   <li>同じ基底ディレクトリの中で、ある領域のルートが別の領域のルートの配下（または同じ）になる定義は不可。
  *       領域どうしが重なると、一方の領域の操作で他方の領域に到達できてしまうため。共用領域も対象にする</li>
- *   <li>共用領域の ID は、機能ID・{@code @temp}・他の共用領域の ID と重なってはならない（shared-space BR1.4）</li>
- *   <li>共用領域の使ってよい機能ID は、どれも定義済みの機能ID（一時領域でない領域の定義の ID）でなければならない
- *       （BR1.5）。未定義の ID、{@code @temp}、共用領域の ID は不可</li>
- *   <li>未定義の基底ディレクトリを参照する共用領域は不可（BR1.6）</li>
- *   <li>送信元または送信先に共用領域の ID を書いた許可ルールは不可（BR1.8）。共用領域は、許可判定では
+ *   <li>共用領域の ID は、機能ID・{@code @temp}・他の共用領域の ID と重なってはならない</li>
+ *   <li>共用領域の使ってよい機能ID は、どれも定義済みの機能ID（一時領域でない領域の定義の ID）でなければならない。
+ *       未定義の ID、{@code @temp}、共用領域の ID は不可</li>
+ *   <li>未定義の基底ディレクトリを参照する共用領域は不可</li>
+ *   <li>送信元または送信先に共用領域の ID を書いた許可ルールは不可。共用領域は、許可判定では
  *       現在の機能IDの領域として扱うため、共用領域の ID のルールは意味を持たない</li>
  * </ul>
  *
- * <p>要素 {@code sharedSpaces} を加えたため、正準コンストラクタは 4 引数である。共用領域を使わない設定は、
- * これまでどおり 3 引数のコンストラクタで作れる。
+ * <p>正準コンストラクタは、要素 {@code sharedSpaces} を含む 4 引数である。共用領域を使わない設定は、
+ * 3 引数のコンストラクタでも作れる。
  *
  * @param baseDirectories 基底ディレクトリ
  * @param spaces 領域の定義
@@ -113,23 +113,23 @@ public record FileSpacesConfig(
 
         Set<String> sharedIds = new HashSet<>();
         for (SharedSpaceDefinition shared : sharedSpaces) {
-            // BR1.4：領域の ID は 1 つの名前空間（機能ID、@temp、共用領域の ID）
+            // 領域の ID は 1 つの名前空間（機能ID、@temp、共用領域の ID）
             if (spaceIds.contains(shared.id()) || !sharedIds.add(shared.id())) {
                 throw new IllegalArgumentException("領域ID が重複しています: " + shared.id());
             }
-            // BR1.6
+            // 共用領域が参照する基底ディレクトリは定義済みでなければならない
             if (!baseNames.contains(shared.baseDirectory())) {
                 throw new IllegalArgumentException("共用領域 " + shared.id() + " が未定義の基底ディレクトリを参照しています: "
                         + shared.baseDirectory());
             }
-            // BR1.5：未定義の ID、@temp、共用領域の ID は、どれも functionIds にないのでここで拒否される
+            // 未定義の ID、@temp、共用領域の ID は、どれも functionIds にないのでここで拒否される
             for (String functionId : shared.functionIds()) {
                 if (!functionIds.contains(functionId)) {
                     throw new IllegalArgumentException("共用領域 " + shared.id()
                             + " の使ってよい機能ID が、定義済みの機能ID ではありません: " + functionId);
                 }
             }
-            // BR1.7：共用領域も、同じ基底ディレクトリの重なりの検査に加える
+            // 共用領域も、同じ基底ディレクトリの重なりの検査に加える
             byBase.computeIfAbsent(shared.baseDirectory(), k -> new ArrayList<>())
                     .add(new Placement(shared.id(), shared.baseDirectory(), shared.subPath()));
         }
@@ -142,7 +142,7 @@ public record FileSpacesConfig(
                 throw new IllegalArgumentException("許可ルールに一時領域 " + SpaceDefinition.TEMP_ID
                         + " は書けません（一時領域は現在の機能IDとして判定します）: " + rule.from() + " -> " + rule.to());
             }
-            // BR1.8：共用領域も、許可判定では現在の機能IDとして扱う
+            // 共用領域も、許可判定では現在の機能IDとして扱う
             if (sharedIds.contains(rule.from()) || sharedIds.contains(rule.to())) {
                 throw new IllegalArgumentException("許可ルールに共用領域の ID は書けません（共用領域は現在の機能IDとして"
                         + "判定します）: " + rule.from() + " -> " + rule.to());
@@ -157,7 +157,7 @@ public record FileSpacesConfig(
     }
 
     /**
-     * 共用領域なしの設定を作る（shared-space BR1.9）。{@code sharedSpaces} を空にして、4 引数のコンストラクタと
+     * 共用領域なしの設定を作る。{@code sharedSpaces} を空にして、4 引数のコンストラクタと
      * 同じ検証を行う。
      *
      * @param baseDirectories 基底ディレクトリ（null 不可）

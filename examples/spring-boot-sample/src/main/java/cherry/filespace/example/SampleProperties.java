@@ -25,8 +25,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * 事例の設定（{@code application.yml} の {@code sample.*}）。
  *
- * <p>省略された値には既定値を入れ、{@code null} を作らない（FR2.2）。基盤の設定の record（{@code FileSpacesConfig} など）は
- * {@code null} を拒否するため、Spring のプロパティを直接割り当てずに、この record から組み立てる（ADR-003）。
+ * <p>省略された値には既定値を入れ、{@code null} を作らない。基盤の設定の record（{@code FileSpacesConfig} など）は
+ * {@code null} を拒否するため、Spring のプロパティを直接割り当てずに、この record から組み立てる。
  * 値の整合（接頭辞の対応先の機能ID が領域にあるか、一時領域があるか）は、ここでは見ずに
  * {@link FileSpacesConfiguration} が起動時に検査する。
  *
@@ -34,14 +34,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * 既定値では、機能ID の領域（{@code spaces}）を空にし、一時領域を {@code temp} に置くので、領域どうしは重ならない。
  *
  * @param baseDirectory 基底ディレクトリ {@code app} の実際のディレクトリ（既定は {@code build/sample-data/app}。
- *     相対パスは起動したときの作業ディレクトリから解決する）。なければ起動時に作る（FR2.3）
+ *     相対パスは起動したときの作業ディレクトリから解決する）。なければ起動時に作る
  * @param spaces 機能ID の領域。キーは機能ID、値は基底ディレクトリからのサブパス（既定は空）
  * @param tempSpace 一時領域のサブパス（既定は {@code temp}）。空文字は「一時領域なし」とみなし、起動時の検査で失敗させる
- * @param prefixes URL の接頭辞と機能ID の対応。キーは接頭辞、値は機能ID（既定は空。FR3.1）
- * @param allowedExtensions 一時領域の例（{@code POST /{p}/imports/{name}}）で許す拡張子（既定は {@code csv} と {@code txt}。FR4.4）。
+ * @param prefixes URL の接頭辞と機能ID の対応。キーは接頭辞、値は機能ID（既定は空）
+ * @param allowedExtensions 一時領域の例（{@code POST /{p}/imports/{name}}）で許す拡張子（既定は {@code csv} と {@code txt}）。
  *     比べるときに大文字と小文字を区別しないよう、受け取るときに小文字にそろえ、先頭のドットを取る
  *     （{@code CSV} や {@code .csv} と書いても {@code csv} として扱う）
- * @param sharedSpaces 共用領域。キーは共用領域の ID、値はサブパスと使ってよい機能ID（既定は空。shared-space FR6.1）。
+ * @param sharedSpaces 共用領域。キーは共用領域の ID、値はサブパスと使ってよい機能ID（既定は空）。
  *     基底ディレクトリはいつも {@code app}。値の検証は基盤の設定の構築時の検査に任せる
  */
 @ConfigurationProperties("sample")
@@ -72,7 +72,7 @@ public record SampleProperties(
     }
 
     /**
-     * 共用領域の 1 つ分の設定（{@code sample.shared-spaces.<id>.*}。shared-space FR6.1）。
+     * 共用領域の 1 つ分の設定（{@code sample.shared-spaces.<id>.*}）。
      *
      * <p>{@code function-ids} には、URL の接頭辞（{@code ingest}）ではなく機能ID（{@code func-ingest}）を書く。
      * {@code sub-path} を省いた場合と {@code function-ids} を空にした場合は、基盤の設定の検査で起動が失敗する。

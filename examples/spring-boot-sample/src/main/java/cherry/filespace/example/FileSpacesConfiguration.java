@@ -32,13 +32,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 事例の設定（{@link SampleProperties}）から基盤の設定を組み立て、{@link FileSpaces} の Bean を作る（FR2、ADR-003）。
+ * 事例の設定（{@link SampleProperties}）から基盤の設定を組み立て、{@link FileSpaces} の Bean を作る。
  *
  * <p>起動時に次の順で処理し、どこかで失敗すれば理由が分かるメッセージで起動を失敗させる。
  * <ol>
- *   <li>事例の設定を検査する（一時領域があること、接頭辞の対応先の機能ID が領域にあること。FR2.5）
+ *   <li>事例の設定を検査する（一時領域があること、接頭辞の対応先の機能ID が領域にあること）
  *   <li>基盤の {@link FileSpacesConfig} を組み立てる（基盤の検査に反すれば {@link IllegalArgumentException}）
- *   <li>{@link BaseDirectoryInitializer} で基底ディレクトリを用意する（FR2.3）
+ *   <li>{@link BaseDirectoryInitializer} で基底ディレクトリを用意する
  *   <li>{@link FileSpaces#initialize(FileSpacesConfig)} で {@link FileSpaces} を作る
  * </ol>
  *
@@ -47,7 +47,7 @@ import org.springframework.context.annotation.Configuration;
  * （基盤は、一時領域と現在の機能ID の領域とのあいだを許可ルールなしで認める）。
  *
  * <p>共用領域（{@code sample.shared-spaces}）は、基底ディレクトリ {@code app} の中に置く基盤の
- * {@link SharedSpaceDefinition} に変換する（shared-space BR7.1）。
+ * {@link SharedSpaceDefinition} に変換する。
  */
 @Configuration(proxyBeanMethods = false)
 public class FileSpacesConfiguration {
@@ -72,7 +72,7 @@ public class FileSpacesConfiguration {
     }
 
     /**
-     * 事例の設定の整合を検査する（FR2.5、計画で決めること 6）。
+     * 事例の設定の整合を検査する。
      *
      * <p>複数の接頭辞が同じ機能ID を指すことは認める。接頭辞の重複は、YAML の対応表（キー）では起きないので検査しない。
      */

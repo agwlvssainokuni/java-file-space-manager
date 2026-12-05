@@ -41,9 +41,9 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * 4 つのエンドポイントと、機能ID の束縛・例外の変換を、MockMvc で通しで確かめる（FR3〜FR6.1）。
+ * 4 つのエンドポイントと、機能ID の束縛・例外の変換を、MockMvc で通しで確かめる。
  *
- * <p>基底ディレクトリは JUnit の一時ディレクトリの中に置き（FR2.4）、まだない状態から起動させる（FR2.3）。
+ * <p>基底ディレクトリは JUnit の一時ディレクトリの中に置き、まだない状態から起動させる。
  * 設定は {@code application.yml} のもの（接頭辞 {@code ingest} → {@code func-ingest}、{@code report} → {@code func-report}、
  * 拡張子 {@code csv}・{@code txt}）を使う。テストどうしが干渉しないよう、テストごとに別のパスを使う。
  */
@@ -66,7 +66,7 @@ class FileApiIntegrationTest {
         return tempDir.resolve("not-yet-created/app");
     }
 
-    // ---- 正常な動き（FR4） ----
+    // ---- 正常な動き ----
 
     @Test
     void writesAndReadsNestedPath() throws Exception {
@@ -131,7 +131,7 @@ class FileApiIntegrationTest {
         mockMvc.perform(get("/ingest/files/ow/file.txt")).andExpect(content().bytes(bytes("new")));
     }
 
-    // ---- 機能ID ごとの分離（FR3） ----
+    // ---- 機能ID ごとの分離 ----
 
     @Test
     void prefixesAreIsolatedByFunctionId() throws Exception {
@@ -235,7 +235,7 @@ class FileApiIntegrationTest {
 
     /**
      * 状態コードと、本文が {@code ProblemDetail} であることを確かめる。
-     * あわせて、本文に基底ディレクトリ（一時ディレクトリ）のパスが含まれないことを確かめる（FR5.2）。
+     * あわせて、本文に基底ディレクトリ（一時ディレクトリ）のパスが含まれないことを確かめる。
      */
     private static void expectProblem(ResultActions actions, int expectedStatus) throws Exception {
         MvcResult result = actions
