@@ -77,12 +77,14 @@ jobs:
         working-directory: build/libs
         run: sha256sum *.jar > SHA256SUMS
 
-      # 変更点は前のタグからの差分で自動に作る。0.x の間はプレリリースとして出す。
+      # 説明文は .github/release-notes.md のひな形から作り、その後ろに前のタグからの変更点を自動で付ける。
+      # 0.x の間はプレリリースとして出す。
       - name: リリースの作成
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          sed -e "s/@TAG@/${TAG}/g" -e "s/@VERSION@/${TAG#v}/g" .github/release-notes.md > "${RUNNER_TEMP}/release-notes.md"
           prerelease=()
           case "${TAG}" in
             v0.*) prerelease=(--prerelease) ;;
@@ -90,6 +92,7 @@ jobs:
           gh release create "${TAG}" \
             --verify-tag \
             --title "${TAG}" \
+            --notes-file "${RUNNER_TEMP}/release-notes.md" \
             --generate-notes \
             "${prerelease[@]}" \
             build/libs/*.jar build/libs/SHA256SUMS
