@@ -18,6 +18,7 @@ package cherry.filespace;
 
 import cherry.filespace.config.BaseDirectory;
 import cherry.filespace.config.FileSpacesConfig;
+import cherry.filespace.config.SharedSpaceDefinition;
 import cherry.filespace.config.SpaceDefinition;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -53,21 +55,32 @@ public final class FileSpaces {
     private final Map<String, Path> functionRoots;
     /** 一時領域（{@code @temp}）のルートの実パス。定義されていなければ null。 */
     private final @Nullable Path tempRoot;
+    /** 共用領域の ID → ルートの実パス（shared-space BR2.2）。 */
+    private final Map<String, Path> sharedRoots;
+    /** 共用領域の ID → 使ってよい機能ID の集合（BR2.2）。集合は {@link SharedSpaceDefinition} が不変にしている。 */
+    private final Map<String, Set<String>> sharedMembers;
 
-    private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, @Nullable Path tempRoot) {
+    private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, @Nullable Path tempRoot,
+            Map<String, Path> sharedRoots, Map<String, Set<String>> sharedMembers) {
         this.config = config;
         this.policy = TransferPolicy.from(config);
         this.functionRoots = Map.copyOf(functionRoots);
         this.tempRoot = tempRoot;
+        this.sharedRoots = Map.copyOf(sharedRoots);
+        this.sharedMembers = Map.copyOf(sharedMembers);
     }
 
     /**
      * 設定に従って領域ルートを初期化する。存在しない領域ルートは作る（FR6.6）。
      *
+     * <p>共用領域のルートも、領域の定義に続けて同じ手順で作り、検査する（shared-space BR2.1）。重なりの検査は、
+     * 共用領域を含むすべての領域のルートについて、基底ディレクトリをまたいで実パスで行う。
+     *
      * @param config 設定
      * @return 初期化済みの基盤
      * @throws IllegalArgumentException 基底ディレクトリが存在しない・ディレクトリでない場合、
-     *     領域ルートがシンボリックリンクなどで基底ディレクトリの外に出る場合、領域ルートどうしが重なる場合
+     *     領域ルート（共用領域を含む）がシンボリックリンクなどで基底ディレクトリの外に出る場合、領域ルートどうしが
+     *     重なる場合
      * @throws SpaceIoException 領域ルートを作れなかった、または実パスを解決できなかった場合
      */
     public static FileSpaces initialize(FileSpacesConfig config) {
@@ -87,31 +100,58 @@ public final class FileSpaces {
         for (SpaceDefinition space : config.spaces()) {
             // FileSpacesConfig が、領域の参照する基底ディレクトリが定義済みであることを確かめているので、null にならない
             Path baseReal = Objects.requireNonNull(baseReals.get(space.baseDirectory()), "baseReal");
-            Path root = space.subPath().isEmpty() ? baseReal : baseReal.resolve(space.subPath());
-            try {
-                Files.createDirectories(root);
-            } catch (IOException e) {
-                throw new SpaceIoException("領域 " + space.id() + " のルートを作れません: " + root, e);
-            }
-            Path rootReal = toRealPath(root);
-            if (!rootReal.startsWith(baseReal)) {
-                throw new IllegalArgumentException(
-                        "領域 " + space.id() + " のルートが基底ディレクトリの外にあります: " + rootReal);
-            }
-            for (Map.Entry<String, Path> other : allRoots) {
-                if (rootReal.startsWith(other.getValue()) || other.getValue().startsWith(rootReal)) {
-                    throw new IllegalArgumentException(
-                            "領域 " + space.id() + " と " + other.getKey() + " のルートが重なっています: " + rootReal);
-                }
-            }
-            allRoots.add(Map.entry(space.id(), rootReal));
+            Path rootReal = createRoot("領域 " + space.id(), space.id(), baseReal, space.subPath(), allRoots);
             if (space.ephemeral()) {
                 tempRoot = rootReal;
             } else {
                 functionRoots.put(space.id(), rootReal);
             }
         }
-        return new FileSpaces(config, functionRoots, tempRoot);
+
+        // 共用領域も同じ手順で作り、それまでのすべての領域のルートと重ならないことを確かめる（BR2.1）
+        Map<String, Path> sharedRoots = new HashMap<>();
+        Map<String, Set<String>> sharedMembers = new HashMap<>();
+        for (SharedSpaceDefinition shared : config.sharedSpaces()) {
+            // FileSpacesConfig が、基底ディレクトリが定義済みであることを確かめているので、null にならない
+            Path baseReal = Objects.requireNonNull(baseReals.get(shared.baseDirectory()), "baseReal");
+            Path rootReal = createRoot("共用領域 " + shared.id(), shared.id(), baseReal, shared.subPath(), allRoots);
+            sharedRoots.put(shared.id(), rootReal);
+            sharedMembers.put(shared.id(), shared.functionIds());
+        }
+        return new FileSpaces(config, functionRoots, tempRoot, sharedRoots, sharedMembers);
+    }
+
+    /**
+     * 領域ルートを作り、実パスに解決し、基底ディレクトリの配下であることと、それまでのすべての領域のルートと
+     * （どちらの向きでも）重ならないことを確かめる。確かめたルートは {@code allRoots} に加える。
+     *
+     * @param label メッセージ用の領域の名前（例：「領域 FUNC_A」「共用領域 shared-a」）
+     * @param id 領域ID（重なりのメッセージ用）
+     * @param baseReal 基底ディレクトリの実パス
+     * @param subPath サブパス（空文字なら基底ディレクトリ自体）
+     * @param allRoots それまでに確かめた領域のルート（ID → 実パス）
+     * @return 領域ルートの実パス
+     */
+    private static Path createRoot(String label, String id, Path baseReal, String subPath,
+            List<Map.Entry<String, Path>> allRoots) {
+        Path root = subPath.isEmpty() ? baseReal : baseReal.resolve(subPath);
+        try {
+            Files.createDirectories(root);
+        } catch (IOException e) {
+            throw new SpaceIoException(label + " のルートを作れません: " + root, e);
+        }
+        Path rootReal = toRealPath(root);
+        if (!rootReal.startsWith(baseReal)) {
+            throw new IllegalArgumentException(label + " のルートが基底ディレクトリの外にあります: " + rootReal);
+        }
+        for (Map.Entry<String, Path> other : allRoots) {
+            if (rootReal.startsWith(other.getValue()) || other.getValue().startsWith(rootReal)) {
+                throw new IllegalArgumentException(
+                        label + " と " + other.getKey() + " のルートが重なっています: " + rootReal);
+            }
+        }
+        allRoots.add(Map.entry(id, rootReal));
+        return rootReal;
     }
 
     /**
@@ -159,6 +199,17 @@ public final class FileSpaces {
     /** 一時領域（{@code @temp}）のルートの実パス。定義されていなければ空。 */
     Optional<Path> tempRoot() {
         return Optional.ofNullable(tempRoot);
+    }
+
+    /** 共用領域のルートの実パス。未定義なら空（shared-space BR2.2）。 */
+    Optional<Path> sharedRoot(String sharedSpaceId) {
+        return Optional.ofNullable(sharedRoots.get(sharedSpaceId));
+    }
+
+    /** 機能ID が、共用領域の使ってよい機能ID に含まれるか。未定義の共用領域なら false（BR2.2）。 */
+    boolean isSharedMember(String sharedSpaceId, String functionId) {
+        Set<String> members = sharedMembers.get(sharedSpaceId);
+        return members != null && members.contains(functionId);
     }
 
     private static Path toRealPath(Path path) {

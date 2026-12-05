@@ -27,7 +27,8 @@ import java.util.List;
  * 処理の終わりに {@link #close()} する。1 つのインスタンスは 1 スレッドから使う前提で、スレッドセーフではない。
  *
  * <p>「自領域」とは、現在の機能ID（{@link ExecutionContext#FUNCTION_ID}）の機能ID領域と、
- * このインスタンスが払い出した一時領域である。直接操作は自領域に対してのみ許可する（FR3）。
+ * このインスタンスが払い出した一時領域と、現在の機能ID に使用を許可した共用領域である。直接操作は自領域に対してのみ
+ * 許可する（FR3、shared-space FR3）。
  * すべての操作で、対象の実パスが領域ルートの実パス配下にあることを検証する（FR8）。
  */
 public interface FileSpaceManager extends AutoCloseable {
@@ -57,6 +58,20 @@ public interface FileSpaceManager extends AutoCloseable {
      * @throws SpaceAccessDeniedException 設定にない機能IDの場合
      */
     FunctionSpace space(String functionId);
+
+    /**
+     * 指定した ID の共用領域のハンドルを取得する（shared-space FR2.2）。ハンドルの取得自体は権限を与えない。
+     *
+     * <p>設定にない ID（機能ID・{@code @temp} を含む）だけを拒否する。現在の機能ID がその共用領域の使用を
+     * 許可されているかは、ここでは見ず、操作のときに判定する（{@link #space(String)} と同じ考え方）。
+     * 許可された機能ID は、共用領域を自分の機能ID領域と同じように操作でき、copy / move の判定でも共用領域を
+     * 現在の機能ID の領域として扱う。
+     *
+     * @param id 共用領域の ID
+     * @return 共用領域のハンドル
+     * @throws SpaceAccessDeniedException 設定にない共用領域の ID の場合、または閉じた後の場合
+     */
+    SharedSpace sharedSpace(String id);
 
     /**
      * ディレクトリ直下の一覧を名前の昇順で取得する。シンボリックリンクは含めない。
@@ -169,6 +184,8 @@ public interface FileSpaceManager extends AutoCloseable {
      *
      * <p>自分の一時領域は、許可判定では現在の機能IDの領域として扱う。一時領域どうし、一時領域と自機能ID領域の
      * 間はルールなしで許可し、一時領域と他の機能ID領域の間は現在の機能IDのルールで判定する。
+     * 現在の機能ID に使用を許可した共用領域も同じく現在の機能IDの領域として扱う。許可されていない共用領域が
+     * 絡む場合は、ルールを見る前に拒否する（shared-space FR4）。
      *
      * <p>コピー先と同じディレクトリに予約接頭辞 {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから
      * コピー先の名前に付け替える。コピー中、コピー先の名前には何も現れない。失敗した場合は自分が作った一時名の

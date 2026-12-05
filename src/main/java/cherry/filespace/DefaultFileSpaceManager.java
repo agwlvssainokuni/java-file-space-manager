@@ -46,8 +46,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * {@link FileSpaceManager} の実装（FR2〜FR5）。スレッドセーフではない。
  *
- * <p>自領域は「現在の機能IDの機能ID領域」と「このインスタンスが払い出した一時領域」。
- * 一時領域は ID からルートの実パスへの対応表で管理し、表にない {@code TempSpace} は自領域とみなさない。
+ * <p>自領域は「現在の機能IDの機能ID領域」と「このインスタンスが払い出した一時領域」と「現在の機能ID に使用を
+ * 許可した共用領域」。一時領域は ID からルートの実パスへの対応表で管理し、表にない {@code TempSpace} は自領域と
+ * みなさない。共用領域は、機能ID が束縛され、設定にあり、その共用領域の使ってよい機能ID に含まれるときだけ
+ * 自領域とみなす（shared-space BR4.1）。
  *
  * <p>copy（と move の別ファイルシステム用フォールバック）は、送信先と同じディレクトリに予約接頭辞
  * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える（FR2.1〜FR2.5）。
@@ -112,6 +114,16 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         return new FunctionSpace(functionId);
     }
 
+    @Override
+    public SharedSpace sharedSpace(String id) {
+        ensureOpen();
+        // shared-space BR3.2：設定にない ID だけを拒否する。許可は操作のときに判定する
+        if (id == null || spaces.sharedRoot(id).isEmpty()) {
+            throw new SpaceAccessDeniedException("設定にない共用領域です: " + id);
+        }
+        return new SharedSpace(id);
+    }
+
     // ---- 一覧 ----
 
     @Override
@@ -119,8 +131,14 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         ensureOpen();
         revalidate(directory, "directory");
         Space space = directory.space();
-        if (!isOwn(space) && !isListableOther(space)) {
-            throw new SpaceAccessDeniedException("一覧する権限がありません: " + directory);
+        if (!isOwn(space)) {
+            // shared-space BR4.2：許可されていない共用領域には、一覧の例外もない
+            if (space instanceof SharedSpace shared) {
+                throw new SpaceAccessDeniedException(deniedShared(shared));
+            }
+            if (!isListableOther(space)) {
+                throw new SpaceAccessDeniedException("一覧する権限がありません: " + directory);
+            }
         }
         Path dir = PathGuard.resolveFollowing(rootOf(space), directory.relativePath());
         if (!Files.exists(dir)) {
@@ -443,12 +461,31 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         return switch (space) {
             case TempSpace temp -> issuedTemps.containsKey(temp.id());
             case FunctionSpace function -> function.functionId().equals(ownFunctionId());
+            case SharedSpace shared -> {
+                // shared-space BR4.1：束縛され、設定にあり、その共用領域の使ってよい機能ID に含まれるときだけ
+                String current = ownFunctionId();
+                yield current != null && spaces.isSharedMember(shared.id(), current);
+            }
         };
+    }
+
+    /**
+     * 共用領域の拒否の文（shared-space BR4.7）。共用領域の ID と現在の機能ID だけを書き、使ってよい機能ID の一覧と
+     * 実際のパスは書かない。{@link #requireDirect}、{@link #listFiles}、{@link #checkTransfer} の手順 ①' で使う。
+     */
+    private static String deniedShared(SharedSpace shared) {
+        if (!ExecutionContext.FUNCTION_ID.isBound()) {
+            return "機能ID が束縛されていないため、共用領域 " + shared.id() + " は使えません";
+        }
+        return "共用領域 " + shared.id() + " の使用は許可されていません（機能ID: " + ExecutionContext.FUNCTION_ID.get() + "）";
     }
 
     /**
      * FR1.5：現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か。
      * 一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ false。
+     *
+     * <p>{@link FunctionSpace} だけを対象にする。共用領域は「他の機能ID領域」ではないので常に false で、許可されて
+     * いない共用領域を、許可ルールを理由に一覧させることはない（shared-space BR4.2）。
      */
     private boolean isListableOther(Space space) {
         if (!(space instanceof FunctionSpace function) || spaces.functionRoot(function.functionId()).isEmpty()) {
@@ -458,7 +495,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         return current != null && spaces.policy().hasAnyRule(current, function.functionId(), current);
     }
 
-    /** 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID は拒否する。 */
+    /** 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID・設定にない共用領域は拒否する。 */
     private Path rootOf(Space space) {
         return switch (space) {
             case TempSpace temp -> {
@@ -470,6 +507,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             }
             case FunctionSpace function -> spaces.functionRoot(function.functionId())
                     .orElseThrow(() -> new SpaceAccessDeniedException("設定にない機能ID です: " + function.functionId()));
+            // shared-space BR4.3
+            case SharedSpace shared -> spaces.sharedRoot(shared.id())
+                    .orElseThrow(() -> new SpaceAccessDeniedException("設定にない共用領域です: " + shared.id()));
         };
     }
 
@@ -478,18 +518,34 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         ensureOpen();
         revalidate(path, "path");
         if (!isOwn(path.space())) {
+            if (path.space() instanceof SharedSpace shared) {
+                throw new SpaceAccessDeniedException(deniedShared(shared));
+            }
             throw new SpaceAccessDeniedException("自領域ではないため操作できません: " + path);
         }
         return rootOf(path.space());
     }
 
     /**
-     * copy / move の権限判定（PoC 要件 FR3.3、FR1.1〜FR1.4、FR1.8）。
+     * copy / move の権限判定（PoC 要件 FR3.3、FR1.1〜FR1.4、FR1.8、shared-space BR5.1〜BR5.4）。
      *
-     * <p>自分の一時領域は「現在の機能ID」の領域として判定する（FR1.1）。一時領域どうし、一時領域と自機能ID領域の
-     * 間は許可テーブルを見ずに許可し（FR1.2）、一時領域と他の機能ID領域 X の間は {@code (現在の機能ID, X)}
-     * または {@code (X, 現在の機能ID)} のルールで判定する（FR1.3）。機能IDが束縛されていなければ、一時領域と
-     * 機能ID領域の間は拒否する（FR1.4）。
+     * <p>自分の一時領域と、自領域の共用領域（現在の機能ID に使用を許可した共用領域）は、「現在の機能ID」の領域と
+     * して判定する（FR1.1、BR5.2）。これらどうし、これらと自機能ID領域の間は許可テーブルを見ずに許可し
+     * （FR1.2、BR5.3）、これらと他の機能ID領域 X の間は {@code (現在の機能ID, X)} または
+     * {@code (X, 現在の機能ID)} のルールで判定する（FR1.3、BR5.4）。機能IDが束縛されていなければ、一時領域と
+     * 機能ID領域の間は拒否する（FR1.4）。自領域でない共用領域が絡む場合は、許可テーブルを見る前に拒否する（BR5.1）。
+     *
+     * <p>手順は次のとおり。
+     * <ol>
+     *   <li>① 自領域でない一時領域が絡めば拒否</li>
+     *   <li>①' 自領域でない共用領域が絡めば拒否</li>
+     *   <li>② どちらも自領域でなければ拒否。続けて両方のルートを引く（設定にないものはここで拒否）</li>
+     *   <li>③ 両方が自分の一時領域なら許可（機能IDの束縛を問わない。一時領域どうしに限る）</li>
+     *   <li>④ 置き換える領域（自分の一時領域、自領域の共用領域）が絡み、機能IDが束縛されていなければ拒否。
+     *       束縛されていれば、置き換える領域の ID を現在の機能ID に置き換える</li>
+     *   <li>⑤ 置き換えた ID が同じなら許可</li>
+     *   <li>⑥ 許可テーブルで判定</li>
+     * </ol>
      */
     private void checkTransfer(SpacePath source, SpacePath target, TransferAction action) {
         ensureOpen();
@@ -500,6 +556,15 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         // ① 自領域でない一時領域が絡めば、許可テーブルを見る前に拒否する
         if ((from instanceof TempSpace && !isOwn(from)) || (to instanceof TempSpace && !isOwn(to))) {
             throw new SpaceAccessDeniedException("このインスタンスが払い出した一時領域ではありません: " + source + " -> " + target);
+        }
+        // ①' 自領域でない共用領域が絡めば、許可テーブルを見る前に拒否する（shared-space BR5.1）。
+        // ② より前に置くのは、自領域でない共用領域と自機能ID領域の組み合わせが ② を通り、⑥ で共用領域の ID の
+        // まま許可テーブルを引くことを防ぐため（設定の検査 BR1.8 に頼らない多重の防御）
+        if (from instanceof SharedSpace shared && !isOwn(from)) {
+            throw new SpaceAccessDeniedException(deniedShared(shared) + ": " + source + " -> " + target);
+        }
+        if (to instanceof SharedSpace shared && !isOwn(to)) {
+            throw new SpaceAccessDeniedException(deniedShared(shared) + ": " + source + " -> " + target);
         }
         // ② どちらも自領域でなければ拒否する（無関係な第3領域どうし）
         if (!isOwn(from) && !isOwn(to)) {
@@ -513,26 +578,29 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         if (fromTemp && toTemp) {
             return;
         }
-        // ④ 自分の一時領域を、判定用の機能IDに置き換える（FR1.1）
+        // ④ 自分の一時領域と自領域の共用領域を、判定用の機能IDに置き換える（FR1.1、shared-space BR5.2）。
+        // ここに来る共用領域は ①' により自領域なので、機能IDは束縛されている。null になるのは一時領域が絡む場合だけ
+        boolean fromMapped = fromTemp || from instanceof SharedSpace;
+        boolean toMapped = toTemp || to instanceof SharedSpace;
         String current = ownFunctionId();
         String fromId;
         String toId;
-        if (fromTemp || toTemp) {
+        if (fromMapped || toMapped) {
             if (current == null) {
                 throw new SpaceAccessDeniedException(
                         "機能ID が束縛されていないため、一時領域と機能ID領域の間では転送できません: " + source + " -> " + target);
             }
-            fromId = fromTemp ? current : from.id();
-            toId = toTemp ? current : to.id();
+            fromId = fromMapped ? current : from.id();
+            toId = toMapped ? current : to.id();
         } else {
             fromId = from.id();
             toId = to.id();
         }
-        // ⑤ 同じ領域の中、一時領域 ⇔ 自機能ID領域 は許可する（FR1.2）
+        // ⑤ 同じ領域の中、一時領域・自領域の共用領域 ⇔ 自機能ID領域 は許可する（FR1.2、BR5.3）
         if (fromId.equals(toId)) {
             return;
         }
-        // ⑥ 許可テーブルで判定する（FR1.3）
+        // ⑥ 許可テーブルで判定する（FR1.3、BR5.4）
         if (!spaces.policy().allows(fromId, toId, action, current)) {
             throw new SpaceAccessDeniedException(
                     action + " の許可ルールがありません: " + fromId + " -> " + toId + "（" + source + " -> " + target + "）");

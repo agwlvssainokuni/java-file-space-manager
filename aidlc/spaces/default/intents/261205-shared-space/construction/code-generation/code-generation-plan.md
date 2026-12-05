@@ -56,23 +56,23 @@
 
 ### Step 4: 型と初期化を実装する（BR2.1、BR2.2、BR3.1）
 
-- [ ] `SharedSpace` を作る（record：`sharedSpaceId`。`id()`、`rootPath()`、`path(String)` は `FunctionSpace` と同じ作り。null と空文字を拒否）。
-- [ ] `Space` の permits に `SharedSpace` を加え、Javadoc に 3 つの種類を書く。
-- [ ] `FileSpaces.initialize` で、共用領域のルートを作り、実パスに解決し、基底ディレクトリの配下かと、すべての領域のルートとの重なりを確かめる（既存の手順と同じ）。`sharedRoots` と `sharedMembers` を不変の表として持つ。パッケージ内の取得口 `sharedRoot(String)`（`Optional<Path>`）と `isSharedMember(String, String)` を作る。
-- [ ] この時点で `isOwn` と `rootOf` の `switch` がコンパイルエラーになるので、Step 5 と一緒にコミットする（コンパイルの通らない状態ではコミットしない）。
+- [x] `SharedSpace` を作る（record：`sharedSpaceId`。`id()`、`rootPath()`、`path(String)` は `FunctionSpace` と同じ作り。null と空文字を拒否）。
+- [x] `Space` の permits に `SharedSpace` を加え、Javadoc に 3 つの種類を書く。
+- [x] `FileSpaces.initialize` で、共用領域のルートを作り、実パスに解決し、基底ディレクトリの配下かと、すべての領域のルートとの重なりを確かめる（既存の手順と同じ）。`sharedRoots` と `sharedMembers` を不変の表として持つ。パッケージ内の取得口 `sharedRoot(String)`（`Optional<Path>`）と `isSharedMember(String, String)` を作る。
+- [x] この時点で `isOwn` と `rootOf` の `switch` がコンパイルエラーになるので、Step 5 と一緒にコミットする（コンパイルの通らない状態ではコミットしない）。
 
 ### Step 5: 判定を実装する（BR3.2、BR4.1〜BR4.7、BR5.1〜BR5.5）
 
-- [ ] `FileSpaceManager` に `SharedSpace sharedSpace(String id)` を加える。Javadoc に、未定義の ID だけを拒否し、許可は操作のときに判定することを書く。
-- [ ] `DefaultFileSpaceManager`：
+- [x] `FileSpaceManager` に `SharedSpace sharedSpace(String id)` を加える。Javadoc に、未定義の ID だけを拒否し、許可は操作のときに判定することを書く。
+- [x] `DefaultFileSpaceManager`：
   - `sharedSpace`：`ensureOpen`、null または `sharedRoot` が空なら拒否（「設定にない共用領域です: <id>」）、`new SharedSpace(id)` を返す（BR3.2）。
   - `isOwn`：`SharedSpace` の分岐を加える（`ownFunctionId()` が null でなく、`isSharedMember` が true）（BR4.1）。
   - `rootOf`：`SharedSpace` の分岐を加える（BR4.3）。
   - 共用領域の拒否の文を作る補助メソッドを作り、`requireDirect`、`listFiles`、`checkTransfer` の手順 ①' で使う（BR4.7、WF3 の表）。
   - `isListableOther` は変えず、共用領域には一覧の例外がないことをコメントに書く（BR4.2）。
   - `checkTransfer`：手順 ① の直後に ①' を加え、`fromTemp` / `toTemp` を「現在の機能ID に置き換える領域か」に一般化する。手順 ③ は一時領域どうしに限ったまま残す。Javadoc の手順の説明を更新する（BR5.1〜BR5.4）。
-- [ ] コンパイルが通ることを確かめる。
-- [ ] コミットする（Step 4 と一緒に）。
+- [x] コンパイルが通ることを確かめる。
+- [x] コミットする（Step 4 と一緒に）。
 
 ### Step 6: 判定のテストを書いて動かす（BR3.x、BR4.x、BR5.x、BR9.4、BR9.5）
 
