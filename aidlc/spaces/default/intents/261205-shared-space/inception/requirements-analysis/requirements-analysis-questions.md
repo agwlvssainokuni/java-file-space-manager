@@ -13,7 +13,7 @@ A. 機能ID と同じ名前空間にする。共用領域の ID は、機能ID�
 B. 別の名前空間にし、予約した接頭辞（例：`shared:`）で区別する。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [アーキテクト] 設定の形
 
@@ -21,7 +21,7 @@ A. 共用領域の定義を、新しい record `SharedSpaceDefinition(id, baseDi
 B. `SpaceDefinition` の種類を列挙型（機能ID・一時・共用）にし、許可する機能ID の集合を足す（公開の正準コンストラクタが変わり、既存のコードに影響する）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [アーキテクト] 許可する機能ID の検査
 
@@ -29,7 +29,7 @@ A. 許可する機能ID は 1 つ以上とし、どれも定義済みの機能ID
 B. 空も認める（使う機能ID がない共用領域を定義できる）。ほかは A と同じ。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [アーキテクト] 許可ルール（転送のルール）に共用領域の ID を書けるか
 
@@ -37,7 +37,7 @@ A. 書けないようにする（`@temp` と同じく、設定の構築時に拒
 B. 書けるようにする（共用領域を送り元・送り先とするルールを別に持つ）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [アーキテクト] 共用領域の中身を他の機能ID の領域へ渡せること
 
@@ -47,7 +47,7 @@ A. これを仕様として認め、要件と文書に明記する。 — (Recom
 B. 認めない。共用領域から他の機能ID の領域への転送には、別のルール（共用領域ごと）を要求する。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [アーキテクト] 許可されていない場合と、機能ID が束縛されていない場合
 
@@ -55,7 +55,7 @@ A. 許可されていない機能ID は、その共用領域のすべての操�
 B. 許可されていない機能ID にも、一覧だけは認める（他の機能ID の領域と同じ扱い）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [開発者] 共用領域のハンドルの取得
 
@@ -63,7 +63,7 @@ A. `FileSpaceManager` に `SharedSpace sharedSpace(String id)` を足す（抽�
 B. ハンドルの取得メソッドは足さず、`new SharedSpace(id)` だけで使う。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q8. [開発者] 同時の書き込み
 
@@ -71,12 +71,20 @@ A. 基盤ではロックを持たない。`write` とコピーはアトミック
 B. 共用領域にはロックの仕組みを用意する。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q9. [プロダクト] Spring Boot の事例アプリ
 
 A. 今回は変えない（基盤の変更だけ）。共用領域の使い方は、基盤の README と design-notes で示す。 — (Recommended) 事例は「最小限」と決めて作ったため。基盤の変更が終わってから、必要なら別の作業で足せるため。
 B. 事例にも、共用領域を使うエンドポイントを足す。
+X. Other (please specify)
+
+[Answer]: B
+
+## Q10. [プロダクト] 事例に足す共用領域のエンドポイントの形（Q9 = B の追加の確認）
+
+A. 既存のファイル API と同じ形で、共用領域用のエンドポイントを足す：`PUT` / `GET /{p}/shared/{sharedId}/files/{*path}`（書き込み・読み込み）と `GET /{p}/shared/{sharedId}/files?dir=`（一覧）。設定（`application.yml`）に共用領域を 1 つ定義し、2 つの接頭辞のうち片方だけを許可する。テストで、許可された機能は読み書きでき、許可されていない機能は 403 になること、未定義の共用領域は 404 になることを確かめる。 — (Recommended) 既存の API の形に揃うので、事例の読み手が「自分の領域と同じように使える」ことをそのまま見られるため。許可と拒否の両方を見せられるため。
+B. A に加えて、共用領域と自分の領域の間のコピー・移動のエンドポイントも足す。
 X. Other (please specify)
 
 [Answer]:
