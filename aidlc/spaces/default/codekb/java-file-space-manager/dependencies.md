@@ -1,60 +1,29 @@
 # Dependencies — java-file-space-manager
 
-## 外部依存
+## 外部の依存（`build.gradle.kts` L46-57）
 
-バージョンと用途は `technology-stack.md` の「ライブラリ」に一覧がある。構成ごとの要点：
+| 構成 | 依存 | 利用側への見え方 |
+|------|------|----------------|
+| `api` | `org.jspecify:jspecify:1.0.0` | 利用側のコンパイルクラスパスにも載る |
+| `errorprone` | `com.google.errorprone:error_prone_core:2.53.0`、`com.uber.nullaway:nullaway:0.14.4` | 載らない（コンパイル時だけ） |
+| `testFixturesApi` | `com.tngtech.archunit:archunit-junit5:1.5.1` | `testFixtures(...)` を取り込むと一緒に入る |
+| `testImplementation` / `testRuntimeOnly` | JUnit BOM 5.13.4、`junit-jupiter`、`junit-platform-launcher` | 載らない |
 
-| 構成 | 依存 |
-|------|------|
-| `api`（main） | JSpecify 1.0.0 だけ（NFR4 の例外。`build.gradle.kts:41-45` のコメント） |
-| `errorprone`（コンパイル時のみ） | Error Prone 2.53.0、NullAway 0.14.4 |
-| `nullawayProbe`（`errorprone` を継承） | `NullAwayProbeTest` に渡す Error Prone のクラスパス |
-| `testFixturesApi` | ArchUnit（`archunit-junit5`）1.5.1 |
-| `testImplementation` / `testRuntimeOnly` | JUnit BOM 5.13.4、`junit-jupiter`、`junit-platform-launcher` |
-| Gradle プラグイン | Error Prone 5.2.0、Spotless 8.12.0、`jacoco`（ツール 0.8.16） |
+独自の構成 `nullawayProbe`（L69-73）は `errorprone` を引き継ぐテスト用で、公開されない（`isCanBeConsumed = false`）。
 
-JDK のモジュール：`java.base`。テストは `jdk.httpserver`、`java.net.http`、`java.compiler`／`jdk.compiler`（`tasks.test` の `--add-exports`／`--add-opens` で内部パッケージを開く）も使う。`module-info.java` はない。
+## 内部の依存（パッケージ間）
 
-このワークフローの 2 メソッドは JDK の API（`Files`、`InputStream`、`StandardOpenOption`）だけで作れ、外部依存は増えない見込みである。
-
-## 内部依存（ソースセット間）
-
-```mermaid
-flowchart LR
-    main["main"] --> tf["testFixtures"]
-    main --> test["test"]
-    tf --> test
+```
+cherry.filespace.config  ──→ cherry.filespace（SpacePathSupport.validate、InvalidSpacePathException）
+cherry.filespace         ──→ cherry.filespace.config（FileSpacesConfig ほか）
+cherry.filespace.archunit（testFixtures）──→ ArchUnit のみ（本体の型は参照しない）
 ```
 
-テキストによる代替：testFixtures は main に依存し（`java-test-fixtures` の既定）、test は main と testFixtures の両方に依存する。`benchmark` タスクは test の実行時クラスパスを使う。
+`config` と本体は互いに参照する（`SpaceDefinition.java` L19-20 が `SpacePathSupport` を使い、`FileSpaces`・`TransferPolicy` が設定を読む）。同じライブラリの中の 2 パッケージなので、実害はない。
 
-## 内部依存（パッケージ間）
+## 利用側からの取り込み（README L165-190）
 
-```mermaid
-flowchart LR
-    core["cherry.filespace"] --> cfg["cherry.filespace.config"]
-    cfg --> core
-    arch["cherry.filespace.archunit（testFixtures）"] -.文字列で参照.-> core
-```
-
-テキストによる代替：`cherry.filespace` → `cherry.filespace.config`（`FileSpaces`・`TransferPolicy`・`DefaultFileSpaceManager` が設定の型を使う）。`cherry.filespace.config` → `cherry.filespace`（`SpaceDefinition` が `SpacePathSupport.validate` と `InvalidSpacePathException` を使う）。パッケージ単位の相互参照がある（クラス単位の循環ではない）。`FileSpaceArchRules` は基盤のパッケージ名を文字列で持つだけで、型としては依存しない。
-
-## 内部依存（クラス間の主なもの）
-
-| 依存元 | 依存先 |
-|--------|--------|
-| `FileSpaces` | `FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`LinkCreator` |
-| `DefaultFileSpaceManager` | `FileSpaces`、`PathGuard`、`SpacePathSupport`、`TransferPolicy`、`AtomicMover`、`LinkCreator`、`ExecutionContext`、`Space` 系、`SpaceEntry`、例外 3 種、`TransferAction` |
-| `PathGuard` | 例外 3 種 |
-| `SpacePath` ⇔ `SpacePathSupport` | 同じパッケージ内の相互参照（`permits` と `create`） |
-| `TransferPolicy` | `FileSpacesConfig`、`TransferRule`、`TransferAction` |
-| `SpaceDefinition` | `SpacePathSupport`、`InvalidSpacePathException` |
-| テスト | `SpaceTestSupport` ← 多くのテストクラス。`TestConfigs` ← ほぼすべてのテストと `OverheadBenchmark`。`FileSpaceArchRulesTest` ← `FileSpaceArchRules`、`samples/*` |
-
-## このワークフローの変更の波及
-
-| 変更 | 影響を受けるもの |
-|------|-----------------|
-| `SpacePath` に抽象メソッドを足す | 実装は `DefaultSpacePath` だけ（sealed）なので、利用側の実装を壊さない。default メソッドにすれば `DefaultSpacePath` の変更も要らない |
-| `FileSpaceManager` に抽象メソッドを足す | 実装は `DefaultFileSpaceManager` だけ（パッケージ内）。ただし公開 interface なので、利用側がテスト用に独自実装していれば壊れる（default メソッドにするかは設計で決める） |
-| `DefaultFileSpaceManager` の private メソッドの再利用 | `copyAtomically`・`installFile`・`installByMove` を共有する。copy / move の既存テスト（`AtomicCopyTest`、`CopyMoveTest`）が回帰の確認になる |
+- 座標：`cherry.filespace:java-file-space-manager:0.0.0`（`group` L28、`version` L29、`rootProject.name` は `settings.gradle.kts` L17）。
+- 複合ビルド：利用側の `settings.gradle.kts` で `includeBuild("<このリポジトリへのパス>")`。Gradle は `group:name` が一致する依存を、含めたビルドのプロジェクトに置き換える。
+- testFixtures：`testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.0.0"))` で、ArchUnit も一緒に入る。
+- 公開（Maven Central など）はしていない（README L212）。
