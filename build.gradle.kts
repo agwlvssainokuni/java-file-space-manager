@@ -47,7 +47,7 @@ val nullAwayArgs = listOf(
 
 // NullAway の効き目の確認（NullAwayProbeTest）で、Error Prone と NullAway を動かすためのクラスパス。
 // バージョンを二重に書かないよう、errorprone の構成を引き継ぐ。
-val nullawayProbe: Configuration by configurations.creating {
+val nullawayProbe: Configuration = configurations.create("nullawayProbe") {
     isCanBeConsumed = false
     isCanBeResolved = true
     extendsFrom(configurations["errorprone"])

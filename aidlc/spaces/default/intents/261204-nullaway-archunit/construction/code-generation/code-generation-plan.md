@@ -148,9 +148,9 @@
 
 ### Step 8: 全体のビルドと依存を確かめる（NFR1、NFR2）
 
-- [ ] `./gradlew clean build` が警告なしで成功し、テストが 203 件（既存 190 件＋新規 13 件）合格することを確かめる。
-- [ ] `./gradlew dependencies --configuration runtimeClasspath` の結果が JSpecify だけであることを確かめる（NFR2）。
-- [ ] コミットする（変更がある場合）。
+- [x] `./gradlew clean build` が警告なしで成功し、テストが 203 件（既存 190 件＋新規 13 件）合格することを確かめる。
+- [x] `./gradlew dependencies --configuration runtimeClasspath` の結果が JSpecify だけであることを確かめる（NFR2）。
+- [x] コミットする（変更がある場合）。
 
 ## FR と ステップの対応
 
