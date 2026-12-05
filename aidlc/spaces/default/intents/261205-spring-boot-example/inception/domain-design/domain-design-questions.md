@@ -9,7 +9,7 @@ B. `HandlerInterceptor` にする。ただし、`ScopedValue` は「この処理
 C. コントローラの各メソッドの中で、その都度束縛する。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [アーキテクト] `FileSpaceManager` の開き方と閉じ方
 
@@ -20,7 +20,7 @@ B. リクエストスコープの Bean（`@RequestScope`）にし、リクエス
 C. Filter で開いてリクエストの属性に入れ、Filter の終わりに閉じる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [アーキテクト] 設定から Bean を作る方法
 
@@ -28,7 +28,7 @@ A. 事例の側に、既定値付きのプロパティの record（`@Configurati
 B. 基盤の record（`FileSpacesConfig` など）に、Spring のプロパティを直接割り当てる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [アーキテクト] 起動時のディレクトリ作成と ArchUnit のルール（要件定義 §5）
 
@@ -39,7 +39,7 @@ B. ArchUnit の無視の仕組み（`archunit_ignore_patterns.txt`）で、そ�
 C. ディレクトリは、アプリの外（Gradle のタスクや起動の手順）で作る。要件 FR2.3（起動時になければ作る）を変えることになる。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [アーキテクト] 機能ID が束縛されていないときの扱い（要件定義 §5）
 
@@ -47,7 +47,7 @@ A. 例外の変換で、機能ID が束縛されていない（`ExecutionContext
 B. 403 のままにする（基盤の例外どおり）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [アーキテクト] クラスとパッケージの分け方
 
@@ -62,4 +62,20 @@ A. 1 つのパッケージ（`cherry.filespace.example`）に、役割ごとの�
 B. 層ごとにパッケージを分ける（`config`、`web`、`filter` など）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 束縛（Q1）：`OncePerRequestFilter` が URL の接頭辞から機能ID を決め、`ScopedValue.where(...)` の中で残りの処理を呼ぶ。チェック例外は包んでから取り出し直す。
+- `FileSpaceManager`（Q2）：コントローラの各メソッドで `openManager()` し、try-with-resources で閉じる。
+- 設定（Q3）：事例側の既定値付きプロパティの record から、`@Configuration` で `FileSpacesConfig` を組み立てる。基底ディレクトリの作成、接頭辞の対応の検査、`FileSpaces` の Bean の作成も同じクラスで行う。
+- ArchUnit の例外（Q4）：ディレクトリの作成を `BaseDirectoryInitializer` にまとめ、ArchUnit のテストでは独自の `ImportOption` でそのクラスだけを外す。理由はテストのコメントに書く。
+- 未束縛（Q5）：機能ID が束縛されていないときの `SpaceAccessDeniedException` は 500 にする。
+- 構成（Q6）：`cherry.filespace.example` の 1 パッケージに 7 クラス（`SampleApplication`、`SampleProperties`、`FileSpacesConfiguration`、`BaseDirectoryInitializer`、`FunctionIdFilter`、`FileController`、`ApiExceptionHandler`）。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct

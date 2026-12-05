@@ -2092,3 +2092,175 @@
 **Context**: inception > domain-design > domain-design-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T02:11:28Z
+**Event**: DECISION_RECORDED
+**Stage**: domain-design
+**Decision**: Q1-Q6
+**Options**: Q1: A. OncePerRequestFilter で ScopedValue (Recommended),Q2: A. コントローラで try-with-resources (Recommended),Q3: A. 事例側の properties record から組み立て (Recommended),Q4: A. 1 クラスにまとめ ImportOption で除外 (Recommended),Q5: A. 未束縛は 500 (Recommended),Q6: A. cherry.filespace.example の 1 パッケージ (Recommended)
+**Recommended**: Q1: A. OncePerRequestFilter で ScopedValue,Q2: A. コントローラで try-with-resources,Q3: A. 事例側の properties record から組み立て,Q4: A. 1 クラスにまとめ ImportOption で除外,Q5: A. 未束縛は 500,Q6: A. cherry.filespace.example の 1 パッケージ
+**Question Id**: 49f61d2a
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:8f12942fafbc63dc897d293185785ddeaf949748735b4266c7a911734cacea4c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:12:05Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)","A (Recommended)","A (Recommended)"]
+**Message Id**: a1f7e1e6
+**Open Questions**: 49f61d2a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/domain-design/domain-design-questions.md","entries":{"Q1":"1703e5b4bb379d54","Q2":"17a94d40cabbb694","Q3":"cf84d70825e589bf","Q4":"7544c336411f25b1","Q5":"0cf964614a304664","Q6":"76471986907bfca2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. 機能ID を束縛する仕組みは？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q2. FileSpaceManager の開き方と閉じ方は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:06Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q3. 設定から Bean を作る方法は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:12:37Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)","A (Recommended)","A (Recommended)"]
+**Message Id**: 40f6d351
+**Open Questions**: 49f61d2a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/domain-design/domain-design-questions.md","entries":{"Q1":"1703e5b4bb379d54","Q2":"17a94d40cabbb694","Q3":"cf84d70825e589bf","Q4":"7544c336411f25b1","Q5":"0cf964614a304664","Q6":"76471986907bfca2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:38Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q4. 起動時のディレクトリ作成と ArchUnit のルール（ファイル API が要るのでルールに違反する）をどうしますか？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B","C"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:38Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q5. 機能ID が束縛されていないときの SpaceAccessDeniedException は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:12:38Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q6. クラスとパッケージの分け方は？
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T02:12:47Z
+**Event**: QUESTION_ANSWERED
+**Stage**: domain-design
+**Details**: Q1-Q6: A
+**Message Id**: 40f6d351
+**Person Reply**: A (Recommended)\nA (Recommended)\nA (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T02:12:47Z
+**Event**: DECISION_RECORDED
+**Stage**: domain-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/inception/domain-design/domain-design-questions.md
+**Question Id**: 82d39084
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:bf4a8d651c28ed7940bd44a116085dda9e270f799ff3846944419763b3e64f01
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T02:13:02Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 109ee2a3
+**Open Questions**: 49f61d2a, 82d39084
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-spring-boot-example/inception/domain-design/domain-design-questions.md","entries":{"Q1":"1703e5b4bb379d54","Q2":"17a94d40cabbb694","Q3":"cf84d70825e589bf","Q4":"7544c336411f25b1","Q5":"0cf964614a304664","Q6":"76471986907bfca2","Consolidated Summary Confirmation":"6c6e220410adf73f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T02:13:03Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 82d39084
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T02:13:07Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: domain-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-spring-boot-example/inception/domain-design/domain-design-questions.md
+**Questions SHA-256**: c3efddd234e115bae473e2f1b00f9e945ff2b23a5858e810b607bb31280b86de
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 109ee2a3
+**Message Ids**: a1f7e1e6,109ee2a3
+**Person Reply**: A (Recommended)\nA (Recommended)\nA (Recommended)\nLooks correct
+**Summary Authorization Id**: 82c2ff3c5589ed371cee3e4407a137b26029c4bac5b6014c62816f1d955b0055
+**Git Name**: agwlvssainokuni
+
+---
