@@ -4,6 +4,7 @@ plugins {
     `java-library`
     `java-test-fixtures`
     id("net.ltgt.errorprone") version "5.2.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "cherry.filespace"
@@ -102,6 +103,53 @@ tasks.register<JavaExec>("benchmark") {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+}
+
+// ライセンスヘッダ（LICENSE の付録の定型文）。ここだけで定義し、すべての対象で同じものを使う。
+// $YEAR は Spotless が年に置き換える（Kotlin の文字列のテンプレートにならないよう \$ と書く）。
+// Spotless は空行を足さず「ヘッダ + 区切りの行から後ろ」を組み立てるので、
+// ヘッダと本文の間の空行 1 行は、この定数の末尾（" */" の行のあと）に含める。
+val licenseHeader = listOf(
+    "/*",
+    " * Copyright \$YEAR agwlvssainokuni",
+    " *",
+    " * Licensed under the Apache License, Version 2.0 (the \"License\");",
+    " * you may not use this file except in compliance with the License.",
+    " * You may obtain a copy of the License at",
+    " *",
+    " *     http://www.apache.org/licenses/LICENSE-2.0",
+    " *",
+    " * Unless required by applicable law or agreed to in writing, software",
+    " * distributed under the License is distributed on an \"AS IS\" BASIS,",
+    " * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+    " * See the License for the specific language governing permissions and",
+    " * limitations under the License.",
+    " */",
+    "",
+).joinToString("\n", postfix = "\n")
+
+// Java の区切り：ヘッダの後ろに残す最初の行。Spotless は先頭に行頭の記号（^）を足すだけなので、
+// 選択肢は 1 つのかっこでまとめる。package-info.java の Javadoc（/**）と @NullMarked を残すため、
+// package と import に加えて /** と @ も区切りに含める。
+val javaHeaderDelimiter = """(package |import |/\*\*|@)"""
+
+// ライセンスヘッダの付与（spotlessApply）と確認（spotlessCheck。check に含まれる）。
+// licenseHeader だけを置き、コードの整形の手順は加えない。
+// 年を最新の年に書き換える設定（updateYearWithLatest）は使わない（作った年のまま残す）。
+spotless {
+    // Gradle のすべての Java のソースセット（Spotless の既定の対象）
+    java {
+        licenseHeader(licenseHeader, javaHeaderDelimiter)
+    }
+    // NullAway の効き目の確認用のソース（リソースなので、Java のソースセットに入らない）
+    format("javaProbe") {
+        target("src/test/resources/nullaway-probe/**/*.java")
+        licenseHeader(licenseHeader, javaHeaderDelimiter)
+    }
+    // ルートの *.gradle.kts（Spotless の既定の対象）。区切りは、空白で始まらず /* でもない最初の行。
+    kotlinGradle {
+        licenseHeader(licenseHeader, """(?!/\*)\S""")
+    }
 }
 
 // NullAway は本体（main）だけで有効にする。
