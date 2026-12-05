@@ -121,10 +121,10 @@
 
 ### Step 8: 全体を確かめる（NFR1〜NFR5）
 
-- [ ] `./gradlew clean build --offline --warning-mode all` が警告なしで成功し、テストが 219 件（既存 203 件＋新規 16 件）合格することを確かめる。Spotless と ArchUnit も含む。
-- [ ] `./gradlew dependencies --offline --configuration runtimeClasspath -q` の結果が JSpecify だけであることを確かめる（NFR3）。
-- [ ] 既存の公開メソッドのシグネチャが変わっていないことを、`git diff` で確かめる（NFR2）。
-- [ ] コミットする（変更がある場合）。
+- [x] `./gradlew clean build --offline --warning-mode all` が警告なしで成功し、テストが 219 件（既存 203 件＋新規 16 件）合格することを確かめる。Spotless と ArchUnit も含む。
+- [x] `./gradlew dependencies --offline --configuration runtimeClasspath -q` の結果が JSpecify だけであることを確かめる（NFR3）。
+- [x] 既存の公開メソッドのシグネチャが変わっていないことを、`git diff` で確かめる（NFR2）。
+- [x] コミットする（変更がある場合）。
 
 ## FR とステップの対応
 
