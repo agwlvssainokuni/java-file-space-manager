@@ -47,12 +47,12 @@
 
 ### Step 3: 設定のテストを書いて動かす（BR1.1〜BR1.9）
 
-- [ ] 新しいテスト `config/SharedSpaceConfigTest` を書く（約 14 件）。
+- [x] 新しいテスト `config/SharedSpaceConfigTest` を書く（約 14 件）。
   - 正しい設定で構築できる。3 引数の構築では `sharedSpaces()` が空。
   - `SharedSpaceDefinition`：ID が空・`/` を含む・`@` で始まる、サブパスの違反、集合が空、null の要素で、それぞれ `IllegalArgumentException`。集合は不変。
   - `FileSpacesConfig`：ID が機能ID・`@temp`・他の共用領域と重なる、未定義の基底ディレクトリ、使ってよい機能ID が未定義・`@temp`・共用領域の ID、同じ基底ディレクトリでの重なり（共用領域どうし、共用領域と機能ID の領域）、ルールの送り元・送り先に共用領域の ID、でそれぞれ `IllegalArgumentException`。
-- [ ] ルートで `./gradlew test --offline` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
-- [ ] コミットする。
+- [x] ルートで `./gradlew test --offline` を実行し、新しいテストと既存のテストがすべて合格することを確かめる。
+- [x] コミットする。
 
 ### Step 4: 型と初期化を実装する（BR2.1、BR2.2、BR3.1）
 
