@@ -5,6 +5,8 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.main.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.test.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.test.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/java-file-space-manager.testFixtures.iml" filepath="$PROJECT_DIR$/.idea/modules/java-file-space-manager.testFixtures.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/spring-boot-sample.main.iml" filepath="$PROJECT_DIR$/.idea/modules/spring-boot-sample.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/spring-boot-sample.test.iml" filepath="$PROJECT_DIR$/.idea/modules/spring-boot-sample.test.iml" />
     </modules>
   </component>
 </project>

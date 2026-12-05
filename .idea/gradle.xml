@@ -10,6 +10,26 @@
           </set>
         </option>
       </GradleProjectSettings>
+      <GradleProjectSettings>
+        <compositeConfiguration>
+          <compositeBuild compositeDefinitionSource="SCRIPT">
+            <builds>
+              <build path="$PROJECT_DIR$" name="java-file-space-manager">
+                <projects>
+                  <project path="$PROJECT_DIR$" />
+                </projects>
+              </build>
+            </builds>
+          </compositeBuild>
+        </compositeConfiguration>
+        <option name="externalProjectPath" value="$PROJECT_DIR$/examples/spring-boot-sample" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/examples/spring-boot-sample" />
+          </set>
+        </option>
+      </GradleProjectSettings>
     </option>
   </component>
 </project>

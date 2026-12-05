@@ -12,11 +12,11 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 |----|------|
 | `FileSpaces` | 設定から領域ルートを初期化し、`FileSpaceManager` を払い出す入口。アプリ全体で 1 つ |
 | `FileSpaceManager` | 処理単位（1 リクエスト、1 バッチ処理）ごとのファイル操作の窓口。`close()` で一時領域を消す |
-| `Space` / `FunctionSpace` / `TempSpace` | 領域。機能ID領域と、処理ごとに払い出す一時領域 |
+| `Space` / `FunctionSpace` / `TempSpace` / `SharedSpace` | 領域。機能ID領域、処理ごとに払い出す一時領域、許可した複数の機能IDが使う共用領域 |
 | `SpacePath` | 領域と、検証済みの相対パスの組 |
 | `ExecutionContext.FUNCTION_ID` | 現在の機能ID（`ScopedValue<String>`） |
 | `SpaceException` ほか | `InvalidSpacePathException`（パス不正）、`SpaceAccessDeniedException`（権限違反・領域外）、`SpaceIoException`（I/O エラー） |
-| `config.*` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`TransferRule`）と `TransferAction` |
+| `config.*` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`SharedSpaceDefinition`、`TransferRule`）と `TransferAction` |
 
 ## 設定の組み立て方
 
@@ -58,15 +58,85 @@ FileSpaces spaces = FileSpaces.initialize(config);
 
 上の設定の例では、`FUNC_INGEST` の処理なら、一時領域から `FUNC_SFTP_A_ROOT` へ copy / move でき、`FUNC_SFTP_B_OUT` へは copy だけできます。`FUNC_SFTP_B_OUT` の処理では、一時領域から `FUNC_SFTP_A_ROOT` へは転送できません。
 
+## 共用領域
+
+共用領域は、設定で許可した複数の機能IDが、自分の機能ID領域と同じように読み書きできる領域です。共用領域は ID で区別し、いくつでも定義できます。許可していない機能IDと、機能IDが束縛されていない処理は、一覧を含めて一切使えません。既定では、どの機能IDも共用領域を使えません。
+
+### 設定の例
+
+`FileSpacesConfig` の 4 つ目の引数に、共用領域の定義（`SharedSpaceDefinition`）を並べます。共用領域を使わない設定は、これまでどおり 3 引数で作れます。
+
+```java
+FileSpacesConfig config = new FileSpacesConfig(
+        List.of(new BaseDirectory("app", Path.of("/var/app/data"))),
+        List.of(
+                SpaceDefinition.temp("app", "temp"),
+                SpaceDefinition.function("FUNC_INGEST", "app", "functions/FUNC_INGEST"),
+                SpaceDefinition.function("FUNC_REPORT", "app", "functions/FUNC_REPORT"),
+                SpaceDefinition.function("FUNC_EXPORT", "app", "functions/FUNC_EXPORT")),
+        List.of(TransferRule.of("FUNC_REPORT", "FUNC_EXPORT", COPY)), // 共用領域の ID は書けない
+        // 共用領域：ID、基底ディレクトリ、サブパス、使ってよい機能ID
+        List.of(new SharedSpaceDefinition("exchange", "app", "shared/exchange", Set.of("FUNC_INGEST", "FUNC_REPORT"))));
+```
+
+設定の構築時に、次のものは `IllegalArgumentException` になります。
+
+- 共用領域の ID が空、`/` を含む、`@` で始まる（`@` は `@temp` のような特別な ID のために予約しています）。
+- 共用領域の ID が、機能ID、`@temp`、ほかの共用領域の ID と重なる（領域の ID は 1 つの名前空間です）。
+- 使ってよい機能ID が空、または定義済みの機能ID でないもの（未定義の ID、`@temp`、共用領域の ID）を含む。
+- 未定義の基底ディレクトリを参照する。同じ基底ディレクトリの中で、ほかの領域（機能ID・一時・共用）とサブパスが重なる。
+- 許可ルールの送信元または送信先に、共用領域の ID を書く（共用領域は、許可判定では現在の機能IDとして扱うため）。
+
+初期化（`FileSpaces.initialize`）では、ほかの領域と同じく共用領域のディレクトリを作り、シンボリックリンクなどで実パスが基底ディレクトリの外に出るもの、ほかの領域のルートと重なるものを拒否します。
+
+### ハンドルの取得と操作
+
+ハンドルは `FileSpaceManager#sharedSpace(id)` で取ります。設定にない ID（機能ID・`@temp` を含む）だけが `SpaceAccessDeniedException` になり、許可されているかは操作のときに判定します（`space(functionId)` と同じ考え方です）。`new SharedSpace("exchange")` と手で作ったハンドルでも、同じく操作のときに判定します。
+
+```java
+ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
+    try (FileSpaceManager manager = spaces.openManager()) {
+        SharedSpace exchange = manager.sharedSpace("exchange");
+        manager.write(exchange.path("daily/summary.csv"), bytes, false); // 自分の機能ID領域と同じように書ける
+        for (SpaceEntry entry : manager.listFiles(exchange.path("daily"))) {
+            ...
+        }
+        // 共用領域 ⇔ 自分の機能ID領域 は許可ルールなしで転送できる
+        manager.copy(exchange.path("daily/summary.csv"), manager.currentSpace().path("archive/summary.csv"));
+    }
+});
+```
+
+- **共用領域の中では、ファイルの持ち主を区別しません。** 使ってよい機能ID は、ほかの機能IDが置いたファイルも読み、上書きし、削除できます。
+- `close()` は共用領域を消しません。中身は機能ID領域と同じく残り続けます。
+- パスの検査（`..` などの拒否、実パスでの領域外の拒否、領域ルートの削除の拒否）は、ほかの領域と同じです。
+- 基盤は共用領域にロックを持ちません。`write` と copy はアトミックに確定し、同じファイルに同時に書けば最後に確定したものが残ります。排他が必要なら、アプリで行ってください。
+
+### 転送の判定
+
+使ってよい共用領域は、copy / move の判定では「現在の機能ID」の領域として扱います（一時領域と同じ考え方です）。現在の機能IDを X、X に許可された共用領域を S・S2、許可されていない共用領域を N、ほかの機能IDを Y とします。
+
+| 送信元 | 送信先 | 結果 |
+|------|------|------|
+| S | X の機能ID領域、自分の一時領域、S2、S の中 | 許可（ルールなし） |
+| X の機能ID領域、自分の一時領域、S2 | S | 許可（ルールなし） |
+| S | Y の機能ID領域 | `X → Y` のルールがあれば許可 |
+| Y の機能ID領域 | S | `Y → X` のルールがあれば許可 |
+| N | どこでも | 拒否（ルールを見る前） |
+| どこでも | N | 拒否（ルールを見る前） |
+| S（機能IDが束縛されていない） | どこでも | 拒否 |
+
+**共用領域の中身は、許可ルールの範囲で外へ渡せます。** たとえば上の設定で、`FUNC_REPORT` の処理は、共用領域 `exchange` のファイルを `FUNC_REPORT → FUNC_EXPORT` のルールで `FUNC_EXPORT` の領域へ copy できます。`FUNC_INGEST` が置いたファイルも同じです。共用領域を使ってよい機能ID には、それぞれの転送ルールの範囲で、共用領域の中身を外へ出せることを踏まえて許可してください。
+
 ## 使い方
 
 ### 操作の許可
 
-| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 他の機能ID領域 | 他のインスタンスの一時領域 |
-|------|:---:|:---:|:---:|:---:|
-| `listFiles` | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
-| 読み書き・ディレクトリ作成・削除 | 可 | 可 | 不可 | 不可 |
-| `copy` / `move` | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域は現在の機能IDとして判定） | 不可 |
+| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 使ってよい共用領域 | 他の機能ID領域 | 他のインスタンスの一時領域・使ってよくない共用領域 |
+|------|:---:|:---:|:---:|:---:|:---:|
+| `listFiles` | 可 | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
+| 読み書き・ディレクトリ作成・削除 | 可 | 可 | 可 | 不可 | 不可 |
+| `copy` / `move` | 可 | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域と使ってよい共用領域は現在の機能IDとして判定） | 不可 |
 
 `copy`（と、別ファイルシステム間の `move`）は、送信先と同じディレクトリに `.filespace-tmp-` で始まる一時名でコピーし、完成してから送信先の名前に付け替えます。コピー中に送信先の名前で書きかけのものが見えることはありません。
 

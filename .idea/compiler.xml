@@ -33,9 +33,9 @@
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/3.1/a892ca9507839bbdb900d64310ac98256cab992f/j2objc-annotations-3.1.jar" />
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/4.3.1/8b1bfef251673914ec50768d5131077a83de0c84/checker-qual-4.3.1.jar" />
         </processorPath>
+        <module name="java-file-space-manager.test" />
         <module name="java-file-space-manager.testFixtures" />
         <module name="java-file-space-manager.main" />
-        <module name="java-file-space-manager.test" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="25" />
@@ -45,6 +45,9 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="java-file-space-manager.test" options="-Xlint:all -Werror &quot;-Xplugin:ErrorProne -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
       <module name="java-file-space-manager.testFixtures" options="-Xlint:all -Werror &quot;-Xplugin:ErrorProne -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+      <module name="spring-boot-sample" options="-parameters -Xlint:all -Werror &quot;-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+      <module name="spring-boot-sample.main" options="-parameters -Xlint:all -Werror &quot;-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
+      <module name="spring-boot-sample.test" options="-parameters -Xlint:all -Werror &quot;-Xplugin:ErrorProne -XepCompilingTestOnlyCode -Xep:NullAway:OFF&quot; -XDcompilePolicy=simple --should-stop=ifError=FLOW -XDaddTypeAnnotationsToSymbol=true" />
     </option>
   </component>
 </project>

@@ -35,7 +35,7 @@ dependencies {
 | `BaseDirectoryInitializer` | 基底ディレクトリを、なければ作る |
 | `FileSpacesConfiguration` | 設定の検査、基盤の設定の組み立て、`FileSpaces` の Bean |
 | `FunctionIdFilter` | URL の接頭辞から機能ID を決めて束縛する |
-| `FileController` | 4 つのエンドポイント |
+| `FileController` | 4 つのエンドポイントと、共用領域の 3 つのエンドポイント |
 | `ApiExceptionHandler` | 例外を `ProblemDetail` に変える |
 
 ## 動かし方
@@ -65,9 +65,14 @@ sample:
     ingest: func-ingest
     report: func-report
   allowed-extensions: [csv, txt]          # 取り込み（imports）で許す拡張子
+  shared-spaces:                          # 共用領域（共用領域の ID: サブパスと使ってよい機能ID）
+    exchange:
+      sub-path: shared/exchange
+      function-ids: [func-ingest]         # URL の接頭辞（ingest）ではなく機能ID を書く
 ```
 
-- 省略した値には既定値が入ります。`base-directory` は `build/sample-data/app`、`temp-space` は `temp`、`allowed-extensions` は `csv` と `txt`、`spaces` と `prefixes` は空です。
+- 省略した値には既定値が入ります。`base-directory` は `build/sample-data/app`、`temp-space` は `temp`、`allowed-extensions` は `csv` と `txt`、`spaces`、`prefixes`、`shared-spaces` は空です。
+- 共用領域（`shared-spaces`）は、基底ディレクトリ `app` の中に置きます。`function-ids` に書いた機能ID の処理だけが使えます。この事例では `func-ingest` だけに許可しているので、`/ingest/shared/exchange/...` は使え、`/report/shared/exchange/...` は 403 になります。`sub-path` を省いた場合、`function-ids` が空の場合、`function-ids` に `spaces` にない機能ID を書いた場合は、基盤の設定の検査で起動に失敗します。
 - `allowed-extensions` は、大文字や先頭のドットを含めて書いても（`CSV`、`.txt`）、小文字・ドットなしにそろえて扱います。取り込みの拡張子も、大文字と小文字を区別せずに比べます。
 - 領域はすべて基底ディレクトリ `app`（基盤が必須とするもの）の中に置きます。領域どうしのサブパスは重ならないようにします。
 - 起動時に次のことを検査します。満たさなければ、理由が分かるメッセージで起動に失敗します。
@@ -87,6 +92,9 @@ sample:
 | `GET /{p}/files/{path}` | 読む（`application/octet-stream`） | 200 |
 | `GET /{p}/files?dir=...` | 一覧する（名前と種別の JSON。`dir` を省略すると領域のルート） | 200 |
 | `POST /{p}/imports/{name}` | 一時領域に書き、拡張子を確かめてから `imports/{name}` へ移す | 201 |
+| `PUT /{p}/shared/{sharedId}/files/{path}?overwrite=false` | 共用領域に本文を書く | 204 |
+| `GET /{p}/shared/{sharedId}/files/{path}` | 共用領域のファイルを読む | 200 |
+| `GET /{p}/shared/{sharedId}/files?dir=...` | 共用領域の中を一覧する | 200 |
 
 ```bash
 # 書く・読む・一覧する
@@ -105,7 +113,26 @@ curl http://localhost:8080/ingest/files/imports/data.csv
 # 機能ID ごとに領域が分かれている（report からは見えない → 404）
 curl http://localhost:8080/report/files/a/b/c.txt
 # → {"detail":"ファイルがありません","status":404,"title":"Not Found"}
+
+# 共用領域 exchange に書く・読む・一覧する（func-ingest に許可しているので ingest から使える）
+curl -X PUT -H 'Content-Type: application/octet-stream' --data-binary 'shared' http://localhost:8080/ingest/shared/exchange/files/daily/x.txt
+curl http://localhost:8080/ingest/shared/exchange/files/daily/x.txt
+curl 'http://localhost:8080/ingest/shared/exchange/files?dir=daily'
+# → [{"name":"x.txt","type":"FILE"}]
+
+# func-report には許可していないので、書く・読む・一覧するのどれも 403
+curl http://localhost:8080/report/shared/exchange/files/daily/x.txt
+# → {"detail":"この操作は許可されていません","status":403,"title":"Forbidden"}
+
+# 設定にない共用領域は 404
+curl http://localhost:8080/ingest/shared/unknown/files
 ```
+
+### 共用領域の 404 と 403
+
+共用領域のエンドポイントでは、まず基盤の `FileSpaceManager#sharedSpace(sharedId)` で共用領域のハンドルを取り、設定にない共用領域なら 404 にします（`FileController` が `SpaceAccessDeniedException` を 404 の `ResponseStatusException` に変えます）。ハンドルを取った後の操作で、現在の機能ID が使ってよくない場合は、基盤の拒否を `ApiExceptionHandler` が 403 にします。そのほか（400、404、409）は、既存のファイル API と同じです。
+
+**注意**：このため、使ってよくない機能ID にも、共用領域の ID があるかどうか（404 か 403 か）は分かります。ID は秘密の情報ではなく、共用領域の中身と構成は見えないので、この事例では受け入れています。ID の有無も隠したいアプリでは、両方を同じ状態コード（たとえば 404）にしてください。
 
 ### 失敗したときの応答
 
@@ -115,7 +142,8 @@ curl http://localhost:8080/report/files/a/b/c.txt
 |---|---|
 | `InvalidSpacePathException`（`..` を含むパスなど） | 400 |
 | 許していない拡張子、拡張子がない（取り込み） | 400 |
-| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合など） | 403 |
+| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合、使ってよくない共用領域を操作した場合など） | 403 |
+| 設定にない共用領域（共用領域のエンドポイント） | 404 |
 | `SpaceIoException` のうち、原因が「ファイルがない」 | 404 |
 | `SpaceIoException` のうち、原因が「既にある」 | 409 |
 | `SpaceIoException` のうち、原因が「ディレクトリでない」（一覧の対象がファイル） | 400 |
@@ -160,6 +188,7 @@ curl http://localhost:8080/report/files/a/b/c.txt
 | テスト | 確かめること |
 |---|---|
 | `FileApiIntegrationTest` | 4 つのエンドポイント、機能ID ごとの分離、400・403・404・409、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
+| `SharedSpaceApiIntegrationTest` | 共用領域の 3 つのエンドポイント、許可された側の読み書きと一覧、許可されていない側の 403、設定にない共用領域の 404、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
 | `StartupValidationTest` | 起動時の検査、既定値、基底ディレクトリの作成（`ApplicationContextRunner`） |
 | `ApiExceptionHandlerTest` | 例外の変換の単独のテスト（403、束縛がないときの 500） |
 | `FileAccessArchTest` | ArchUnit のルールと、その例外 |
