@@ -1,0 +1,80 @@
+# v* のタグを push すると、バージョンを照合し、3 つの OS でテストしてから GitHub Release を作る。
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify-version:
+    name: タグとバージョンの照合
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # バージョンの正本は build.gradle.kts。タグ（v<バージョン>）と一致しなければ止める。
+      - name: 照合
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(./gradlew -q properties --property version | sed -n 's/^version: //p')
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::タグ ${TAG} と build.gradle.kts のバージョン ${version} が一致しません"
+            exit 1
+          fi
+          echo "バージョン ${version} を確認しました"
+
+  build:
+    needs: verify-version
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: GitHub Release の作成
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # 本体・ソース・Javadoc・testFixtures（ArchUnit のルール）の jar を作る。
+      - name: jar の作成
+        run: ./gradlew assemble --console=plain
+
+      - name: チェックサムの作成
+        working-directory: build/libs
+        run: sha256sum *.jar > SHA256SUMS
+
+      # 変更点は前のタグからの差分で自動に作る。0.x の間はプレリリースとして出す。
+      - name: リリースの作成
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          case "${TAG}" in
+            v0.*) prerelease=(--prerelease) ;;
+          esac
+          gh release create "${TAG}" \
+            --verify-tag \
+            --title "${TAG}" \
+            --generate-notes \
+            "${prerelease[@]}" \
+            build/libs/*.jar build/libs/SHA256SUMS
