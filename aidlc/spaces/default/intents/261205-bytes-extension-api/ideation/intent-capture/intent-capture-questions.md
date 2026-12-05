@@ -15,7 +15,7 @@ B. 既存の API に不具合があり、それを直す。
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [プロダクト] 誰のためか
 
@@ -24,7 +24,7 @@ B. 基盤そのものの開発者（内部の整理）。
 C. Not identified
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [プロダクト] 成功の基準
 
@@ -32,7 +32,7 @@ A. 4 つのメソッドが追加され、既存のテストがすべて合格し
 B. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [プロダクト] きっかけ
 
@@ -41,7 +41,7 @@ B. 不具合や技術的負債への対応。
 C. Not applicable
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [プロダクト] 関係者と、決める人
 
@@ -50,7 +50,7 @@ B. ほかの関係者がいる（Other に書いてください）。
 C. Not identified
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [プロダクト] 報告の決まり
 
@@ -58,7 +58,7 @@ A. None（承認の段階ごとの確認だけ）。 — (Recommended) これま
 B. 定期的な報告が要る。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [プロダクト] 今回入れないもの
 
@@ -67,4 +67,21 @@ B. None（入れないものは特にない）
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 問題（Q1）：呼び出し側の定型のコード（ストリームの開閉、拡張子の切り出し）を減らす。
+- 対象（Q2）：この基盤を使うアプリの開発者。
+- 成功の基準（Q3）：4 つのメソッドが追加され、既存のテストがすべて合格し、新しいメソッドの振る舞い（拡張子の切り方、全部読む・全部書く、権限と領域外への到達の拒否）がテストで確かめられていること。
+- きっかけ（Q4）：使い勝手の改善。
+- 関係者（Q5）：依頼者本人だけで、本人が範囲と優先度を決める。
+- 報告（Q6）：なし（段階ごとの承認だけ）。
+- 入れないもの（Q7）：`readString` / `writeString`、読み込みのサイズ上限の引数、既存のストリームのメソッドの変更。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
