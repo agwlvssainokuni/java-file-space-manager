@@ -1,0 +1,29 @@
+# 依存の更新を pull request で知らせる。週に 1 回確かめる。
+version: 2
+updates:
+  # GitHub Actions（コミットの SHA で固定しているものも、SHA と版のコメントをあわせて更新する）
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  # 基盤の Gradle の依存・プラグイン・Gradle Wrapper
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns: ['*']
+
+  # 事例の Gradle の依存・プラグイン・Gradle Wrapper
+  - package-ecosystem: gradle
+    directory: /examples/spring-boot-sample
+    schedule:
+      interval: weekly
+    groups:
+      gradle-sample:
+        patterns: ['*']
