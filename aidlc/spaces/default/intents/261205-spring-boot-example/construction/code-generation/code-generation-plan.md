@@ -99,21 +99,21 @@
 
 ### Step 6: テストを書いて動かす（FR6、FR2.4、FR2.5）
 
-- [ ] 結合テスト（`@SpringBootTest` と MockMvc）を書く。基底ディレクトリには、JUnit の一時ディレクトリを `@DynamicPropertySource` で渡す。確かめることは次のとおり。
+- [x] 結合テスト（`@SpringBootTest` と MockMvc）を書く。基底ディレクトリには、JUnit の一時ディレクトリを `@DynamicPropertySource` で渡す。確かめることは次のとおり。
   - 4 つのエンドポイントの正常な動き（複数階層のパスを含む）
   - 機能ID ごとの分離：`/ingest/files/x` に書いたファイルは、`/report/files/x` では 404 になる。
   - 400：エンコードした `%2e%2e` を含むパス、拡張子がない、または許していない場合の import、ファイルの一覧
   - 404：ないファイル、設定にない接頭辞、接頭辞のない URL
   - 409：`overwrite=false` で既にある場合と、import 先が既にある場合
   - 本文に基底ディレクトリのパスが含まれないこと
-- [ ] 起動時の検査のテストを書く（`ApplicationContextRunner` などで、起動に失敗することを確かめる）。確かめる場合は次のとおり。
+- [x] 起動時の検査のテストを書く（`ApplicationContextRunner` などで、起動に失敗することを確かめる）。確かめる場合は次のとおり。
   - 対応先の機能ID が領域にない
   - 一時領域がない
   - 基盤の設定の誤り（`app` がない、など）
-- [ ] 例外の変換を単独で確かめるテストを書く。403 になる場合と、束縛されていないときに 500 になる場合（FR6.1 の注）。
-- [ ] ArchUnit のテストを書く。`FileSpaceArchRules.NO_DIRECT_FILE_ACCESS` を、事例の本体のクラス（テストを除く）に当てる。独自の `ImportOption` で、`BaseDirectoryInitializer` とその内部クラスを外す。外す理由はコメントに書く（FR6.2、ADR-004）。
-- [ ] `examples/spring-boot-sample` で `./gradlew test` を動かし、合格することを確かめる。
-- [ ] コミットする。
+- [x] 例外の変換を単独で確かめるテストを書く。403 になる場合と、束縛されていないときに 500 になる場合（FR6.1 の注）。
+- [x] ArchUnit のテストを書く。`FileSpaceArchRules.NO_DIRECT_FILE_ACCESS` を、事例の本体のクラス（テストを除く）に当てる。独自の `ImportOption` で、`BaseDirectoryInitializer` とその内部クラスを外す。外す理由はコメントに書く（FR6.2、ADR-004）。
+- [x] `examples/spring-boot-sample` で `./gradlew test` を動かし、合格することを確かめる。
+- [x] コミットする。
 
 ### Step 7: 文書を書く（FR7）
 
