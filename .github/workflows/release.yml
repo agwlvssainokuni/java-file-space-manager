@@ -58,6 +58,21 @@ jobs:
       - name: jar の作成
         run: ./gradlew assemble --console=plain
 
+      # 4 つの jar がそろっていなければ、リリースを作らずに止める。
+      - name: jar の確認
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          missing=0
+          for suffix in "" -sources -javadoc -test-fixtures; do
+            jar="build/libs/java-file-space-manager-${TAG#v}${suffix}.jar"
+            if [ ! -f "${jar}" ]; then
+              echo "::error::${jar} がありません"
+              missing=1
+            fi
+          done
+          exit "${missing}"
+
       - name: チェックサムの作成
         working-directory: build/libs
         run: sha256sum *.jar > SHA256SUMS

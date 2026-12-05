@@ -37,6 +37,11 @@ java {
     withJavadocJar()
 }
 
+// assemble は testFixtures の jar を作らないので、配布物として作るように加える。
+tasks.assemble {
+    dependsOn(tasks.named("testFixturesJar"))
+}
+
 repositories {
     mavenCentral()
 }
