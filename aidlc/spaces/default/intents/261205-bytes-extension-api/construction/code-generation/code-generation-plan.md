@@ -53,14 +53,14 @@
 
 ### Step 4: `readAllBytes` を足す（FR3）
 
-- [ ] `FileSpaceManager` に、抽象メソッド `byte[] readAllBytes(SpacePath file)` を足す。日本語の Javadoc に、権限・上限・例外を書く（FR3.1、FR5.1）。
-- [ ] `DefaultFileSpaceManager` に実装する。
+- [x] `FileSpaceManager` に、抽象メソッド `byte[] readAllBytes(SpacePath file)` を足す。日本語の Javadoc に、権限・上限・例外を書く（FR3.1、FR5.1）。
+- [x] `DefaultFileSpaceManager` に実装する。
   - `newInputStream` と同じ検査（閉じていないか、自領域か、実パスで領域内か、通常のファイルか）を行う。検査と属性の読み込みは private メソッドにまとめ、`newInputStream` と共有してよい（外から見た振る舞いは変えない。要件 §4）。
   - 属性の大きさが上限を超えていれば、読まずに `SpaceIoException` にする。原因には、理由を書いた `IOException` を付ける（FR3.3）。
   - 読むときは、上限 + 1 バイトまでしか読まない。上限を超えたら打ち切って `SpaceIoException` にする（読む途中で伸びた場合。FR3.3）。
   - 上限は `Integer.MAX_VALUE - 8` の定数とする。テスト用に、上限を引数で受け取るパッケージ内のメソッドを用意し、公開メソッドはそれに定数を渡す（計画で決めること 4）。上限まで読む処理は、パッケージ内の static メソッドとして単独で試せるようにする。
-- [ ] `./gradlew compileJava --offline` が警告なしで通ることを確かめる（NullAway 0 件）。
-- [ ] コミットする。
+- [x] `./gradlew compileJava --offline` が警告なしで通ることを確かめる（NullAway 0 件）。
+- [x] コミットする。
 
 ### Step 5: `write` を足す（FR4）
 

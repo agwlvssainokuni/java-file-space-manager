@@ -56,6 +56,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     private static final LinkOption NOFOLLOW = LinkOption.NOFOLLOW_LINKS;
 
+    /** {@link #readAllBytes} で読み込める大きさの上限（バイト）。JDK の配列の実質の上限に合わせる（FR3.3）。 */
+    static final int MAX_READ_BYTES = Integer.MAX_VALUE - 8;
+
     private final FileSpaces spaces;
     private final AtomicMover mover;
     private final LinkCreator linkCreator;
@@ -156,8 +159,79 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
 
     @Override
     public InputStream newInputStream(SpacePath file) {
+        Path real = resolveReadable(file);
+        requireRegularFile(file, real);
+        try {
+            return Files.newInputStream(real, NOFOLLOW);
+        } catch (IOException e) {
+            throw new SpaceIoException("ファイルを開けません: " + file, e);
+        }
+    }
+
+    @Override
+    public byte[] readAllBytes(SpacePath file) {
+        return readAllBytesUpTo(file, MAX_READ_BYTES);
+    }
+
+    /**
+     * {@link #readAllBytes(SpacePath)} の本体。上限を引数で受け取る（テストで小さな上限を渡すため。公開しない）。
+     *
+     * @param file 対象ファイル
+     * @param limit 読み込める大きさの上限（バイト）
+     * @return ファイルの内容
+     */
+    byte[] readAllBytesUpTo(SpacePath file, int limit) {
+        Path real = resolveReadable(file);
+        long size = requireRegularFile(file, real).size();
+        // 読む前に大きさを見る（FR3.3）。上限を超えていれば読まない
+        if (size > limit) {
+            throw new SpaceIoException("ファイルが大きすぎるため読み込めません（上限 " + limit + " バイト）: " + file,
+                    new IOException("ファイルの大きさ " + size + " バイトが上限 " + limit + " バイトを超えています: " + real));
+        }
+        try (InputStream in = Files.newInputStream(real, NOFOLLOW)) {
+            return readUpTo(in, limit);
+        } catch (IOException e) {
+            throw new SpaceIoException("ファイルを読み込めません: " + file, e);
+        }
+    }
+
+    /**
+     * ストリームを最後まで読む。ただし、上限 + 1 バイトまでしか読まず、上限を超えたら打ち切って失敗する
+     * （FR3.3。大きさを見てから読み終わるまでにファイルが伸びた場合に、{@link OutOfMemoryError} を避けるため）。
+     *
+     * @param in 読み込むストリーム（閉じない）
+     * @param limit 読み込める大きさの上限（バイト。0 以上）
+     * @return 読み込んだ内容（上限以下の長さ）
+     * @throws IOException 読み込みに失敗した、または上限を超えた場合
+     */
+    static byte[] readUpTo(InputStream in, int limit) throws IOException {
+        if (limit < 0) {
+            throw new IllegalArgumentException("上限は 0 以上にしてください: " + limit);
+        }
+        byte[] data = in.readNBytes(limit);
+        if (in.read() != -1) {
+            throw new IOException("読み込みの途中で大きさが上限 " + limit + " バイトを超えました");
+        }
+        return data;
+    }
+
+    /**
+     * 読み込みの共通の検査（{@link #newInputStream} と {@link #readAllBytes}）の前半。自領域か、実パスで領域内かを
+     * 確かめ、対象の実パスを返す。
+     */
+    private Path resolveReadable(SpacePath file) {
         Path root = requireDirect(file);
-        Path real = PathGuard.resolveFollowing(root, file.relativePath());
+        return PathGuard.resolveFollowing(root, file.relativePath());
+    }
+
+    /**
+     * 読み込みの共通の検査の後半。対象の属性を（リンクをたどらずに）読み、通常のファイルであることを確かめる。
+     *
+     * @param file 対象ファイル（メッセージ用）
+     * @param real {@link #resolveReadable} で解決した実パス
+     * @return 対象の属性
+     */
+    private static BasicFileAttributes requireRegularFile(SpacePath file, Path real) {
         // R-02：通常のファイル以外（ディレクトリ・FIFO・デバイスなど）は開かない。FIFO は開くとブロックしうる
         BasicFileAttributes attrs;
         try {
@@ -168,11 +242,7 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         if (!attrs.isRegularFile()) {
             throw new SpaceAccessDeniedException("通常のファイルではないため読み込めません: " + file);
         }
-        try {
-            return Files.newInputStream(real, NOFOLLOW);
-        } catch (IOException e) {
-            throw new SpaceIoException("ファイルを開けません: " + file, e);
-        }
+        return attrs;
     }
 
     @Override

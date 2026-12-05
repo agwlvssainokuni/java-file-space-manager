@@ -85,6 +85,23 @@ public interface FileSpaceManager extends AutoCloseable {
     InputStream newInputStream(SpacePath file);
 
     /**
+     * 領域内ファイルの内容をすべて読み込む（自機能ID領域 / 自一時領域のみ）。
+     *
+     * <p>権限と検査は {@link #newInputStream(SpacePath)} と同じ。対象の実パスが領域内にあり、通常のファイルで
+     * あることを確かめてから読む。空のファイルでは長さ 0 の配列を返す。
+     *
+     * <p>読み込める大きさには上限（{@code Integer.MAX_VALUE - 8} バイト。JDK の配列の実質の上限）がある。
+     * 読む前に大きさを見て、上限を超えていれば読まずに {@link SpaceIoException} にする。読む途中でファイルが
+     * 伸びて上限を超えた場合も、そこで打ち切って {@link SpaceIoException} にする（{@link OutOfMemoryError} にはしない）。
+     *
+     * @param file 対象ファイル
+     * @return ファイルの内容（新しい配列）
+     * @throws SpaceAccessDeniedException 権限がない、領域外に到達する、または通常のファイルでない場合
+     * @throws SpaceIoException ファイルが存在しない・読めない、または大きさが上限を超える場合
+     */
+    byte[] readAllBytes(SpacePath file);
+
+    /**
      * 領域内ファイルの書き込み・作成（自機能ID領域 / 自一時領域のみ）。親ディレクトリがなければ作る。
      *
      * @param file 対象ファイル
