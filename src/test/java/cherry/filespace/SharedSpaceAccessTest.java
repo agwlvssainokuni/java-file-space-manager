@@ -179,7 +179,9 @@ class SharedSpaceAccessTest {
     /** 束縛されているが設定にない機能ID は、すべての操作を拒否される。 */
     @Test
     void unknownFunctionIdIsDeniedEverything() {
-        runAs("zzz", () -> assertAllDenied(s1, e -> assertTrue(e.getMessage().contains("s1"))));
+        // 拒否の理由まで確かめる（コードレビュー R-03）。設定にない機能ID は、許可されていない機能ID と同じ文になる
+        runAs("zzz", () -> assertAllDenied(s1,
+                e -> assertEquals("共用領域 s1 の使用は許可されていません（機能ID: zzz）", e.getMessage())));
     }
 
     /** 設定にない ID で手作りした SharedSpace は、許可された機能ID でも拒否される。 */

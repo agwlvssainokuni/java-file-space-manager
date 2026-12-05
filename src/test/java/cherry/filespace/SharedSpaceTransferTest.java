@@ -187,7 +187,11 @@ class SharedSpaceTransferTest {
                 SpaceAccessDeniedException e = assertThrows(SpaceAccessDeniedException.class,
                         () -> manager.copy(s2.path("s2.txt"), b.path("s2.txt")));
                 assertTrue(e.getMessage().startsWith("共用領域 s2 の使用は許可されていません（機能ID: b）"));
-                assertThrows(SpaceAccessDeniedException.class, () -> manager.move(b.path("b.txt"), s2.path("b.txt")));
+                assertNoMembersOrRealPath(e);
+                SpaceAccessDeniedException reverse = assertThrows(SpaceAccessDeniedException.class,
+                        () -> manager.move(b.path("b.txt"), s2.path("b.txt")));
+                assertTrue(reverse.getMessage().startsWith("共用領域 s2 の使用は許可されていません（機能ID: b）"));
+                assertNoMembersOrRealPath(reverse);
             });
             // c は s1 を許可されていない。自分の機能ID領域との間でも拒否する
             runAs(C, () -> {
@@ -231,17 +235,37 @@ class SharedSpaceTransferTest {
 
     // ---- 拒否（そのほかの経路。設計レビュー R-03） ----
 
-    /** S → 他の機能（他のマネージャ）の一時領域：手順 ① で拒否する。 */
+    /** S ⇔ 他の機能（他のマネージャ）の一時領域：どちらの向きも手順 ① で拒否する（コードレビュー R-02）。 */
     @Test
     void otherManagersTempIsDenied() throws IOException {
         FileSpaces spaces = spacesWith(SharedSpaceTestConfigs.defaultRules());
         try (FileSpaceManager owner = spaces.openManager(); FileSpaceManager manager = spaces.openManager()) {
             TempSpace foreign = callAs(A, owner::createTempSpace);
             runAs(A, () -> {
+                writeText(owner, foreign.path("f.txt"), "f", false);
                 writeText(manager, s1.path("x.txt"), "x", false);
-                assertThrows(SpaceAccessDeniedException.class, () -> manager.copy(s1.path("x.txt"), foreign.path("x.txt")));
+                SpaceAccessDeniedException toForeign = assertThrows(SpaceAccessDeniedException.class,
+                        () -> manager.copy(s1.path("x.txt"), foreign.path("x.txt")));
+                assertNoMembersOrRealPath(toForeign);
+                SpaceAccessDeniedException fromForeign = assertThrows(SpaceAccessDeniedException.class,
+                        () -> manager.move(foreign.path("f.txt"), s1.path("f.txt")));
+                assertNoMembersOrRealPath(fromForeign);
             });
         }
+        assertFalse(Files.exists(dir(s1).resolve("f.txt")));
+    }
+
+    /**
+     * 転送の拒否のメッセージに、使ってよい機能ID の一覧と実際のパスが含まれないこと（BR4.7。コードレビュー R-02）。
+     * s1 は a と b、s2 は a に許可しているので、「a, b」などの一覧の形と、一時ディレクトリの絶対パスを調べる。
+     */
+    private void assertNoMembersOrRealPath(SpaceAccessDeniedException e) {
+        String message = e.getMessage();
+        assertFalse(message.contains("[a"), message);
+        assertFalse(message.contains("a, b"), message);
+        assertFalse(message.contains("b, a"), message);
+        assertFalse(message.contains(tempDir.toString()), message);
+        assertFalse(message.contains(tempDir.toAbsolutePath().toString()), message);
     }
 
     /** S → 設定にない機能ID の FunctionSpace：rootOf で拒否する。 */
