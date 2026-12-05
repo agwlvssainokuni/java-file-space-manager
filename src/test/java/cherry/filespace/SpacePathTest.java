@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** FR1.1〜FR1.5：SpacePath の検証と操作。 */
@@ -121,5 +122,43 @@ class SpacePathTest {
     void allowsNamesSimilarToReservedPrefix() {
         assertEquals("x.filespace-tmp-a/.filespace-tmpa/.filespace",
                 SPACE.path("x.filespace-tmp-a/.filespace-tmpa/.filespace").relativePath());
+    }
+
+    /**
+     * bytes-extension-api FR1、FR2：要件 FR1 の表（領域ルート以外）のとおりの拡張子と、拡張子を除いた名前を返す。
+     * 拡張子があるときは {@code baseName() + "." + extension()} が {@code fileName()} と等しい（FR2.2）。
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            report.csv     | csv | report
+            archive.tar.gz | gz  | archive.tar
+            IMAGE.PNG      | PNG | IMAGE
+            README         | ''  | README
+            .hidden        | ''  | .hidden
+            .hidden.txt    | txt | .hidden
+            a.             | ''  | a.
+            c...           | ''  | c...
+            a..b           | b   | a.
+            dir/report.csv | csv | report
+            """)
+    void extensionAndBaseNameFollowTheRules(String relativePath, String extension, String baseName) {
+        SpacePath path = SPACE.path(relativePath);
+
+        assertEquals(extension, path.extension());
+        assertEquals(baseName, path.baseName());
+        if (extension.isEmpty()) {
+            assertEquals(path.fileName(), path.baseName());
+        } else {
+            assertEquals(path.fileName(), path.baseName() + "." + path.extension());
+        }
+    }
+
+    /** bytes-extension-api FR1.2、FR2：領域ルートでは、拡張子も拡張子を除いた名前も空文字。 */
+    @Test
+    void extensionAndBaseNameOfRootAreEmpty() {
+        SpacePath root = SPACE.rootPath();
+
+        assertEquals("", root.extension());
+        assertEquals("", root.baseName());
     }
 }

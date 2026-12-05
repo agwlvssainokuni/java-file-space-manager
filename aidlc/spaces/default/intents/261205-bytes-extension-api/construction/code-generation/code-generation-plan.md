@@ -45,11 +45,11 @@
 
 ### Step 3: `SpacePath` のテストを書いて動かす（FR1、FR2）
 
-- [ ] `SpacePathTest` に、次の 2 件を足す。
+- [x] `SpacePathTest` に、次の 2 件を足す。
   - 要件 FR1 の表（10 行。領域ルート以外）を使う `@ParameterizedTest` 1 件。`extension()` と `baseName()` の値に加えて、拡張子があるときに `baseName() + "." + extension()` が `fileName()` と等しいことも確かめる（FR2.2）。
   - 領域ルートで、どちらも空文字を返すことを確かめるテスト 1 件。
-- [ ] `./gradlew test --offline --tests 'cherry.filespace.SpacePathTest'` を動かし、合格することを確かめる。
-- [ ] コミットする。
+- [x] `./gradlew test --offline --tests 'cherry.filespace.SpacePathTest'` を動かし、合格することを確かめる。
+- [x] コミットする。
 
 ### Step 4: `readAllBytes` を足す（FR3）
 
