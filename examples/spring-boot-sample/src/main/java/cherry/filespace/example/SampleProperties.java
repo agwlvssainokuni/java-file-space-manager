@@ -17,6 +17,7 @@
 package cherry.filespace.example;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -37,8 +38,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param spaces 機能ID の領域。キーは機能ID、値は基底ディレクトリからのサブパス（既定は空）
  * @param tempSpace 一時領域のサブパス（既定は {@code temp}）。空文字は「一時領域なし」とみなし、起動時の検査で失敗させる
  * @param prefixes URL の接頭辞と機能ID の対応。キーは接頭辞、値は機能ID（既定は空。FR3.1）
- * @param allowedExtensions 一時領域の例（{@code POST /{p}/imports/{name}}）で許す拡張子。ドットを含めず、小文字で書く
- *     （既定は {@code csv} と {@code txt}。FR4.4）
+ * @param allowedExtensions 一時領域の例（{@code POST /{p}/imports/{name}}）で許す拡張子（既定は {@code csv} と {@code txt}。FR4.4）。
+ *     比べるときに大文字と小文字を区別しないよう、受け取るときに小文字にそろえ、先頭のドットを取る
+ *     （{@code CSV} や {@code .csv} と書いても {@code csv} として扱う）
  */
 @ConfigurationProperties("sample")
 public record SampleProperties(
@@ -61,6 +63,20 @@ public record SampleProperties(
     public SampleProperties {
         spaces = Map.copyOf(spaces);
         prefixes = Map.copyOf(prefixes);
-        allowedExtensions = List.copyOf(allowedExtensions);
+        allowedExtensions = allowedExtensions.stream().map(SampleProperties::normalizeExtension).toList();
+    }
+
+    /**
+     * 拡張子の書き方をそろえる。前後の空白と先頭のドットを取り、小文字にする。
+     *
+     * @param extension 設定に書かれた拡張子
+     * @return そろえた拡張子
+     */
+    static String normalizeExtension(String extension) {
+        String trimmed = extension.strip();
+        if (trimmed.startsWith(".")) {
+            trimmed = trimmed.substring(1);
+        }
+        return trimmed.toLowerCase(Locale.ROOT);
     }
 }

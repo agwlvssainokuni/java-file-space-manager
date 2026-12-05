@@ -68,6 +68,7 @@ sample:
 ```
 
 - 省略した値には既定値が入ります。`base-directory` は `build/sample-data/app`、`temp-space` は `temp`、`allowed-extensions` は `csv` と `txt`、`spaces` と `prefixes` は空です。
+- `allowed-extensions` は、大文字や先頭のドットを含めて書いても（`CSV`、`.txt`）、小文字・ドットなしにそろえて扱います。取り込みの拡張子も、大文字と小文字を区別せずに比べます。
 - 領域はすべて基底ディレクトリ `app`（基盤が必須とするもの）の中に置きます。領域どうしのサブパスは重ならないようにします。
 - 起動時に次のことを検査します。満たさなければ、理由が分かるメッセージで起動に失敗します。
   - 一時領域が定義されていること（`temp-space` が空でない）

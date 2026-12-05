@@ -87,6 +87,18 @@ class StartupValidationTest {
         });
     }
 
+    /** 許す拡張子は、大文字や先頭のドットを含めて書いても、小文字・ドットなしにそろえて受け取る（コードレビュー指摘 R-02）。 */
+    @Test
+    void allowedExtensionsAreNormalized() {
+        withValidSettings(tempDir.resolve("app"))
+                .withPropertyValues("sample.allowed-extensions=CSV, .Txt ,json")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context.getBean(SampleProperties.class).allowedExtensions())
+                            .containsExactly("csv", "txt", "json");
+                });
+    }
+
     @Test
     void defaultBaseDirectoryIsAppUnderBuild() {
         // 既定値のディレクトリを作らないよう、Bean の組み立ては読み込まずに設定の値だけを確かめる
