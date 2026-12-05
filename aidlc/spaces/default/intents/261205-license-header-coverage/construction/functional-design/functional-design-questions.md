@@ -15,4 +15,19 @@ A. 最初から、計測の対象を `cherry.filespace` のパッケージ（サ
 B. 既定のまま（すべてのクラスに仕掛けを入れる）にする。所要時間が 2 倍を超えたときだけ絞る（NFR4）。
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- 計測の対象（Q1）：JaCoCo のエージェントが仕掛けを入れるクラスを、最初から `cherry.filespace` のパッケージ（サブパッケージを含む）に絞る。報告は main だけ（要件 FR3.2）なので、数値には影響しない。
+- 設計で決める技術的な点（本人の判断は不要）：
+  - `package-info.java` の Javadoc と `@NullMarked` を残すように、ヘッダの区切りを設定する。
+  - 年は Spotless の `$YEAR` で照合し、どの 4 桁の年でも受け入れる。
+  - ヘッダの文面は `build.gradle.kts` の 1 か所で定義し、Java と Kotlin スクリプトで共有する。
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct

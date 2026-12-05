@@ -1501,3 +1501,105 @@
 **Context**: construction > functional-design > functional-design-questions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T00:32:51Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1
+**Options**: Q1: A. cherry.filespace に絞る (Recommended) / B. 既定のまま、遅ければ絞る
+**Question Id**: e0324dcb
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:4b95051c3d61165c2533edc05c9d8977438e83684d97bf4cfcd07a1628d3ea23
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T00:33:14Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A (Recommended)"]
+**Message Id**: 9d963c30
+**Open Questions**: e0324dcb
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md","entries":{"Q1":"0bac82f88e50eb3a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T00:33:15Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Q1. カバレッジの計測の対象（JaCoCo のエージェントが仕掛けを入れるクラス）をどうしますか？報告に載るのは main だけなので、どちらでも数値は変わりません。
+**Reply**: A (Recommended)
+**Options**: ["A (Recommended)","B"]
+**Recommended**: ["A"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T00:33:22Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A
+**Message Id**: 9d963c30
+**Person Reply**: A (Recommended)
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T00:33:22Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md
+**Question Id**: 91ad538d
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:a3c79ad58e4edda2e39d7ff0b321d1a650b0c7701e7dcd6f40d24a14e9977f12
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T00:33:34Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 962b8b5f
+**Open Questions**: e0324dcb, 91ad538d
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md","entries":{"Q1":"0bac82f88e50eb3a","Consolidated Summary Confirmation":"8fa95b006a09ee1f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T00:33:34Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Does this all look correct before I generate the artifact?
+**Question Id**: 91ad538d
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T00:33:39Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-license-header-coverage/construction/functional-design/functional-design-questions.md
+**Questions SHA-256**: 6482e7eb83e05933ea6110fe318a97a0aa0807945722fd358a1107408220eb9d
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 962b8b5f
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 97f9b02fb2151ef32454e0967aff82686d365039e75887e092b8a6bb0fe60b0b
+**Git Name**: agwlvssainokuni
+
+---
