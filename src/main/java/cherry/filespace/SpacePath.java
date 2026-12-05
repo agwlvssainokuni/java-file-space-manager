@@ -52,6 +52,51 @@ public sealed interface SpacePath permits SpacePathSupport.DefaultSpacePath {
     String fileName();
 
     /**
+     * 末尾の要素名（{@link #fileName()}）の拡張子を、ドットを含めずに返す。拡張子がなければ空文字。
+     *
+     * <p>拡張子は、要素名の最後のドットより後ろの文字列とする。ただし、次の場合は拡張子なし（空文字）とする。
+     * <ul>
+     *   <li>ドットがない（{@code README}）
+     *   <li>最後のドットが先頭にある（{@code .hidden}）
+     *   <li>最後のドットが末尾にある（{@code a.}、{@code c...}）
+     *   <li>領域ルート（要素名が空文字）
+     * </ul>
+     *
+     * <p>大文字と小文字は変えずに返す。例：{@code report.csv} → {@code csv}、{@code archive.tar.gz} → {@code gz}、
+     * {@code IMAGE.PNG} → {@code PNG}、{@code .hidden.txt} → {@code txt}、{@code a..b} → {@code b}。
+     *
+     * @return 拡張子（ドットを含まない）。拡張子がなければ空文字
+     */
+    default String extension() {
+        String name = fileName();
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) {
+            return "";
+        }
+        return name.substring(dot + 1);
+    }
+
+    /**
+     * 末尾の要素名（{@link #fileName()}）から、拡張子とその前のドットを除いた文字列を返す。
+     *
+     * <p>拡張子（{@link #extension()}）が空文字なら、{@link #fileName()} と同じ値を返す。拡張子があるときは、
+     * {@code baseName() + "." + extension()} が {@link #fileName()} と等しい。
+     * 例：{@code report.csv} → {@code report}、{@code archive.tar.gz} → {@code archive.tar}、
+     * {@code .hidden} → {@code .hidden}、{@code .hidden.txt} → {@code .hidden}、{@code a.} → {@code a.}、
+     * {@code a..b} → {@code a.}。領域ルートでは空文字。
+     *
+     * @return 拡張子を除いた要素名
+     */
+    default String baseName() {
+        String name = fileName();
+        String extension = extension();
+        if (extension.isEmpty()) {
+            return name;
+        }
+        return name.substring(0, name.length() - extension.length() - 1);
+    }
+
+    /**
      * 1 つ上のパスを返す。領域ルートでは空。
      *
      * @return 親パス

@@ -31,17 +31,17 @@
 
 ### Step 1: 既存のテストの仕組みを確かめる（NFR1）
 
-- [ ] `./gradlew test --offline` を実行し、既存の 203 件が合格することを確かめる。
-- [ ] この作業のテストのコマンド（`unit-test-instructions.md`）が動く前提を確かめる。コミットはしない（変更がないため）。
+- [x] `./gradlew test --offline` を実行し、既存の 203 件が合格することを確かめる。
+- [x] この作業のテストのコマンド（`unit-test-instructions.md`）が動く前提を確かめる。コミットはしない（変更がないため）。
 
 ### Step 2: `SpacePath` に `extension()` と `baseName()` を足す（FR1、FR2）
 
-- [ ] `SpacePath` に、`fileName()` から計算する default メソッドとして、次の 2 つを足す。`SpacePath` は sealed なので、利用側への影響はない。
+- [x] `SpacePath` に、`fileName()` から計算する default メソッドとして、次の 2 つを足す。`SpacePath` は sealed なので、利用側への影響はない。
   - `String extension()`：最後のドットの位置を求める。ドットがない、先頭にある、または末尾にある場合は空文字を返す。それ以外は、ドットより後ろを返す（大文字と小文字はそのまま）。
   - `String baseName()`：拡張子が空なら `fileName()` を返す。そうでなければ、最後のドットより前を返す。
-- [ ] 日本語の Javadoc を書く（規則と例を含む）（FR5.1）。
-- [ ] `./gradlew compileJava --offline` が警告なしで通ることを確かめる。
-- [ ] コミットする。
+- [x] 日本語の Javadoc を書く（規則と例を含む）（FR5.1）。
+- [x] `./gradlew compileJava --offline` が警告なしで通ることを確かめる。
+- [x] コミットする。
 
 ### Step 3: `SpacePath` のテストを書いて動かす（FR1、FR2）
 
@@ -137,3 +137,66 @@
 | FR5.2、FR5.3 | Step 7 |
 | NFR1 | Step 1、Step 8 |
 | NFR2〜NFR5 | Step 8（NFR4 は各ステップのコンパイルでも） |
+
+## Testing Contract
+
+```json
+{
+  "version": 1,
+  "methodology": "test-after",
+  "source": "org",
+  "ordering": "implement each applicable testable layer, then write and run that layer's tests.",
+  "scope": "poc",
+  "test_strategy": "minimal",
+  "project_type": "brownfield",
+  "applicable_notes": [
+    {
+      "layer": "org",
+      "text": "We treat tests as a first-class deliverable in every Bolt. The specific\nmethodology (TDD, BDD, ATDD, or classic test-after) is affirmed at\npractices-discovery and recorded in `team.md` under this heading with explicit\n`Methodology` and `Ordering` fields; Code Generation resolves those fields\nindependently from coverage, tooling, and scope notes.\n\nWhen no posture has been affirmed, our default per scope is:\n- **Methodology**: test-after\n- **Ordering**: implement each applicable testable layer, then write and run\n  that layer's tests.\n- `mvp`, `enterprise`, `feature`, `infra` add an 80% line-coverage\n  floor and CI execution before merge.\n- `bugfix`, `security-patch` add a targeted regression for the specific\n  bug/vulnerability and require the existing suite to remain green.\n- `express` uses the Minimal strategy: requirement-driven unit tests (one per\n  requirement, with a happy-path floor per component); existing tests remain\n  green.\n- `poc`, `refactor`, `workshop`, `classic` add no extra new-test floor and require the\n  existing suite to remain green.\n\nThe active `Test Strategy` still applies in every scope and determines test\nvolume/types. Scope floors are additive; they never reduce or replace the\nselected strategy.\n\nBuild and Test verifies defined coverage floors and affirmed quality targets;\nthey may not be weakened to make a step pass.\n\nAffirm a stricter posture in `team.md` if the team commits to one."
+    }
+  ],
+  "obligations": {
+    "strategy": "minimal",
+    "strategy_volume": [
+      "One verifiable test per requirement at the narrowest effective level.",
+      "At least one happy-path unit test per component.",
+      "Unit tests are the default; a bugfix/security scope floor may require an integration or E2E regression when that is the narrowest level that reproduces the defect."
+    ],
+    "scope_floor": [
+      "Keep the existing test suite green.",
+      "This scope adds no extra new-test floor beyond the selected test strategy."
+    ],
+    "combination_rule": "Apply every selected-strategy obligation and every scope-floor obligation; neither replaces the other, and a targeted scope regression may add the narrowest necessary test type beyond the strategy default."
+  },
+  "plan_profile": {
+    "methodology": "test-after",
+    "runner_step": "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+    "runner_ready_before_first_test": true,
+    "testable_layers": [
+      "Data model / database behavior",
+      "Repository / data access",
+      "Business logic",
+      "API / endpoint",
+      "Frontend behavior"
+    ],
+    "steps": [
+      "Project structure and production configuration skeleton.",
+      "Verify the existing test runner/configuration and record the exact unit-scoped command.",
+      "Data model / database behavior - implement.",
+      "Data model / database behavior - write and run its tests after implementation.",
+      "Repository / data access - implement.",
+      "Repository / data access - write and run its tests after implementation.",
+      "Business logic - implement.",
+      "Business logic - write and run its tests after implementation.",
+      "API / endpoint - implement.",
+      "API / endpoint - write and run its tests after implementation.",
+      "Frontend behavior - implement.",
+      "Frontend behavior - write and run its tests after implementation.",
+      "Environment/build configuration.",
+      "Documentation and traceability."
+    ]
+  },
+  "input_sha256": "sha256:b5e4d65f5800aa1399d2f9bd6bc2f805885840bf8f9faf9397d3fe5807088af1",
+  "contract_sha256": "sha256:db464c3ba9d9d91b12bad902bab117a688bd6f9f9ca4d69ca7e8e7dba450b71d"
+}
+```
