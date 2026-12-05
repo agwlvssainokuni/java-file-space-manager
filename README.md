@@ -279,7 +279,7 @@ class FileAccessArchTest {
 }
 ```
 
-- ルールは網羅を目指していません。対象外の経路（`java.util.zip.ZipFile`、`Scanner(File)` など）と、検出の限界は [docs/design-notes.md](docs/design-notes.md) の 12 章にまとめています。
+- ルールは網羅を目指していません。対象外の経路（`java.util.zip.ZipFile`、`Scanner(File)` など）と、検出の限界は [docs/design-notes.md](docs/design-notes.md) の 9.5 にまとめています。
 - 成果物をパッケージリポジトリ（Maven Central など）へ公開することは、別の作業です。今は上の `includeBuild` かプロジェクト依存で取り込んでください。
 
 ## ビルド・テスト・計測

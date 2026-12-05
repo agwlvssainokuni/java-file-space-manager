@@ -219,7 +219,7 @@ class BytesOperationsTest extends SpaceTestSupport {
     }
 
     /**
-     * FR4.2、design-notes 14.3：領域内のファイルを指すシンボリックリンクに overwrite=true で書くと、
+     * FR4.2、design-notes 5.5：領域内のファイルを指すシンボリックリンクに overwrite=true で書くと、
      * リンク先のファイルが置き換わり、リンク自体は残る（newOutputStream と同じ）。一時名は残らない。
      */
     @Test
