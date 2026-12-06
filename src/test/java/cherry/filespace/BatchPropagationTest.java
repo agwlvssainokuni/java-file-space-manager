@@ -20,6 +20,7 @@ import static cherry.filespace.TestConfigs.FUNC_INGEST;
 import static cherry.filespace.TestConfigs.FUNC_SFTP_A_ROOT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -88,6 +91,54 @@ class BatchPropagationTest extends SpaceTestSupport {
 
         assertEquals(FUNC_INGEST, inside);
         assertFalse(ExecutionContext.FUNCTION_ID.isBound(), "束縛はスコープの外に漏れない");
+    }
+
+    /**
+     * 機能ID の束縛は、別のスレッドへは伝わらない（仕様 9.2）。束縛したスコープの中から {@link ExecutorService} に渡した
+     * 処理では、機能ID が無効なので、自分の機能ID領域にも書けない。プラットフォームスレッドと仮想スレッドの両方で確かめる。
+     */
+    @Test
+    void bindingDoesNotPropagateToOtherThreads() throws Exception {
+        try (ExecutorService platform = Executors.newSingleThreadExecutor();
+                ExecutorService virtual = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (ExecutorService executor : List.of(platform, virtual)) {
+                ChildResult child = ScopedValue.where(ExecutionContext.FUNCTION_ID, FUNC_INGEST).call(() -> {
+                    // 束縛した同じスレッドでは、自分の機能ID領域を使える
+                    try (FileSpaceManager manager = spaces.openManager()) {
+                        assertEquals(FUNC_INGEST, manager.currentSpace().functionId());
+                    }
+                    return executor.submit(this::tryOwnSpaceInChildThread).get();
+                });
+                assertFalse(child.bound(), "子のスレッドでは束縛されていない");
+                assertInstanceOf(SpaceAccessDeniedException.class, child.currentSpaceFailure());
+                assertInstanceOf(SpaceAccessDeniedException.class, child.writeFailure());
+            }
+        }
+        assertFalse(Files.exists(functionDir(FUNC_INGEST).resolve("from-child.txt")));
+    }
+
+    /** 子のスレッドで観測したこと。 */
+    private record ChildResult(boolean bound, Throwable currentSpaceFailure,
+            Throwable writeFailure) {
+    }
+
+    /** 子のスレッドで、自分のマネージャを開き、束縛した親の機能ID の領域を使おうとする。 */
+    private ChildResult tryOwnSpaceInChildThread() {
+        try (FileSpaceManager manager = spaces.openManager()) {
+            Throwable currentSpaceFailure = null;
+            try {
+                manager.currentSpace();
+            } catch (RuntimeException e) {
+                currentSpaceFailure = e;
+            }
+            Throwable writeFailure = null;
+            try {
+                manager.write(new FunctionSpace(FUNC_INGEST).path("from-child.txt"), new byte[] {1}, false);
+            } catch (RuntimeException e) {
+                writeFailure = e;
+            }
+            return new ChildResult(ExecutionContext.FUNCTION_ID.isBound(), currentSpaceFailure, writeFailure);
+        }
     }
 
     private static void assertOnlyOwnResults(Path functionDir, String functionId) throws IOException {
