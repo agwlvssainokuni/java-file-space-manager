@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import cherry.filespace.SpaceEntry.EntryType;
 import java.io.IOException;
@@ -31,6 +32,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -86,16 +89,50 @@ class FileOperationsTest extends SpaceTestSupport {
     void listFilesOnMissingOrNonDirectoryFails() throws IOException {
         writeRaw(functionDir(FUNC_INGEST).resolve("file.txt"), "f");
         runAs(FUNC_INGEST, () -> {
-            assertThrows(SpaceIoException.class, () -> manager.listFiles(ingest.path("missing")));
-            assertThrows(SpaceIoException.class, () -> manager.listFiles(ingest.path("file.txt")));
+            SpaceIoException missing = assertThrows(SpaceIoException.class,
+                    () -> manager.listFiles(ingest.path("missing")));
+            assertInstanceOf(NoSuchFileException.class, missing.getCause());
+            SpaceIoException file = assertThrows(SpaceIoException.class,
+                    () -> manager.listFiles(ingest.path("file.txt")));
+            assertInstanceOf(NotDirectoryException.class, file.getCause());
         });
+    }
+
+    /** listFiles が返すリストは変更できない（仕様 7.1）。 */
+    @Test
+    void listFilesReturnsUnmodifiableList() throws IOException {
+        writeRaw(functionDir(FUNC_INGEST).resolve("a.txt"), "a");
+        List<SpaceEntry> entries = callAs(FUNC_INGEST, () -> manager.listFiles(ingest.rootPath()));
+        assertThrows(UnsupportedOperationException.class,
+                () -> entries.add(new SpaceEntry(ingest.path("b.txt"), EntryType.FILE, 0)));
+        assertThrows(UnsupportedOperationException.class, () -> entries.remove(0));
+        assertEquals(1, entries.size());
+    }
+
+    /**
+     * {@code SpacePath} で表せない名前（6.1 の規則に違反する名前）は、一覧に含めない（仕様 6.5）。バックスラッシュを
+     * 含む名前を作れる POSIX の環境だけで確かめる。
+     */
+    @Test
+    void listFilesHidesNamesThatSpacePathCannotRepresent() throws IOException {
+        Path dir = functionDir(FUNC_INGEST);
+        assumeTrue(isPosix(dir), "バックスラッシュを含む名前は POSIX の環境でだけ作れる");
+        writeRaw(dir.resolve("ok.txt"), "ok");
+        writeRaw(dir.resolve("back\\slash.txt"), "x");
+        Files.createDirectories(dir.resolve("dir\\name"));
+
+        List<SpaceEntry> entries = callAs(FUNC_INGEST, () -> manager.listFiles(ingest.rootPath()));
+
+        assertEquals(List.of(new SpaceEntry(ingest.path("ok.txt"), EntryType.FILE, 2)), entries);
     }
 
     @Test
     void newOutputStreamCreatesParentsAndHonoursOverwrite() {
         runAs(FUNC_INGEST, () -> {
             write(manager, ingest.path("x/y/z.txt"), "first");
-            assertThrows(SpaceIoException.class, () -> manager.newOutputStream(ingest.path("x/y/z.txt"), false));
+            SpaceIoException exists = assertThrows(SpaceIoException.class,
+                    () -> manager.newOutputStream(ingest.path("x/y/z.txt"), false));
+            assertInstanceOf(FileAlreadyExistsException.class, exists.getCause());
             assertEquals("first", read(manager, ingest.path("x/y/z.txt")));
 
             try (OutputStream out = manager.newOutputStream(ingest.path("x/y/z.txt"), true)) {
@@ -137,7 +174,9 @@ class FileOperationsTest extends SpaceTestSupport {
         runAs(FUNC_INGEST, () -> {
             manager.delete(ingest.path("f.txt"));
             manager.delete(ingest.path("tree"));
-            assertThrows(SpaceIoException.class, () -> manager.delete(ingest.path("missing")));
+            SpaceIoException missing = assertThrows(SpaceIoException.class,
+                    () -> manager.delete(ingest.path("missing")));
+            assertInstanceOf(NoSuchFileException.class, missing.getCause());
         });
         assertFalse(Files.exists(dir.resolve("f.txt")));
         assertFalse(Files.exists(dir.resolve("tree")));
