@@ -21,7 +21,7 @@
 | | [TransferPolicyTest](TransferPolicyTest.md) | 許可テーブル | 20 | 24 / 5 |
 | | [TempSpacePermissionTest](TempSpacePermissionTest.md) | 一時領域が絡む権限の判定 | 28 | 45 / 12 |
 | | [TempSpaceLifecycleTest](TempSpaceLifecycleTest.md) | 一時領域の払い出しと削除 | 9 | 25 / 16 |
-| | [SharedSpaceAccessTest](SharedSpaceAccessTest.md) | 共用領域の直接操作 | 49 | 35 / 18 |
+| | [SharedSpaceAccessTest](SharedSpaceAccessTest.md) | 共用領域の直接操作 | 56 | 35 / 18 |
 | | [SharedSpaceTransferTest](SharedSpaceTransferTest.md) | 共用領域が絡む copy / move | 34 | 42 / 13 |
 | パスと境界 | [TraversalAttackTest](TraversalAttackTest.md) | トラバーサル攻撃 | 54 | 67 / 16 |
 | | [SharedSpaceSymlinkTest](SharedSpaceSymlinkTest.md) | 共用領域の中の、領域外を指すリンク | 26 | 37 / 13 |
