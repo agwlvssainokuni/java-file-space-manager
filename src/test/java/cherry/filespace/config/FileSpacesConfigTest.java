@@ -19,12 +19,15 @@ package cherry.filespace.config;
 import static cherry.filespace.config.TransferAction.COPY;
 import static cherry.filespace.config.TransferAction.MOVE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cherry.filespace.InvalidSpacePathException;
 import cherry.filespace.TestConfigs;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -175,6 +178,93 @@ class FileSpacesConfigTest {
     void rejectsEmptyRuleActions() {
         assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", "B", Set.of()));
         assertThrows(IllegalArgumentException.class, () -> TransferRule.of("A", "B"));
+    }
+
+    /** BaseDirectory：name が null または空文字、path が null なら拒否する（仕様 4.1）。 */
+    @Test
+    void baseDirectoryRejectsNullAndEmpty() {
+        assertThrows(IllegalArgumentException.class, () -> new BaseDirectory(null, ROOT));
+        assertThrows(IllegalArgumentException.class, () -> new BaseDirectory("", ROOT));
+        assertThrows(IllegalArgumentException.class, () -> new BaseDirectory("app", null));
+    }
+
+    /** SpaceDefinition：id・baseDirectory が null または空文字、subPath が null なら拒否する（仕様 4.1）。 */
+    @Test
+    void spaceDefinitionRejectsNullAndEmpty() {
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition(null, "app", "f", false));
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition("", "app", "f", false));
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition("F", null, "f", false));
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition("F", "", "f", false));
+        assertThrows(IllegalArgumentException.class, () -> new SpaceDefinition("F", "app", null, false));
+    }
+
+    /** SpaceDefinition：機能ID領域の id に {@code /} を含めない。サブパスの空文字は受理する（仕様 4.1）。 */
+    @Test
+    void spaceDefinitionRejectsSlashInIdAndAcceptsEmptySubPath() {
+        assertThrows(IllegalArgumentException.class, () -> SpaceDefinition.function("A/B", "app", "f"));
+        assertEquals("", SpaceDefinition.function("F", "app", "").subPath());
+    }
+
+    /** SpaceDefinition：サブパスが 6.1 の規則に違反するときは、原因に InvalidSpacePathException を付ける（仕様 4.1）。 */
+    @Test
+    void invalidSubPathCarriesInvalidSpacePathCause() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> SpaceDefinition.function("F", "app", "a/../b"));
+        assertInstanceOf(InvalidSpacePathException.class, e.getCause());
+    }
+
+    /** TransferRule：from・to が null または空文字、actions が null または null の要素を含むなら拒否する（仕様 4.1）。 */
+    @Test
+    void transferRuleRejectsNullAndEmpty() {
+        Set<TransferAction> withNull = new HashSet<>();
+        withNull.add(COPY);
+        withNull.add(null);
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule(null, "B", Set.of(COPY)));
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("", "B", Set.of(COPY)));
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", null, Set.of(COPY)));
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", "", Set.of(COPY)));
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", "B", null));
+        assertThrows(IllegalArgumentException.class, () -> new TransferRule("A", "B", withNull));
+    }
+
+    /** FileSpacesConfig：各リストが null、または null の要素を含むなら拒否する（仕様 4.2）。 */
+    @Test
+    void configRejectsNullListsAndNullElements() {
+        List<BaseDirectory> bases = TestConfigs.baseDirectories(ROOT);
+        List<SpaceDefinition> spaces = TestConfigs.specSpaces();
+        List<TransferRule> rules = TestConfigs.specTransfers();
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(null, spaces, rules));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, null, rules));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, spaces, null));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, spaces, rules, null));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(withNull(bases), spaces, rules));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, withNull(spaces), rules));
+        assertThrows(IllegalArgumentException.class, () -> new FileSpacesConfig(bases, spaces, withNull(rules)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new FileSpacesConfig(bases, spaces, rules, withNull(List.<SharedSpaceDefinition>of())));
+    }
+
+    /** baseDirectories()・spaces()・sharedSpaces() も、変更できないリストを返す（仕様 4.2）。 */
+    @Test
+    void everyListAccessorIsUnmodifiable() {
+        List<BaseDirectory> bases = new ArrayList<>(TestConfigs.baseDirectories(ROOT));
+        List<SpaceDefinition> spaces = new ArrayList<>(TestConfigs.specSpaces());
+        FileSpacesConfig config = new FileSpacesConfig(bases, spaces, TestConfigs.specTransfers());
+        bases.clear();
+        spaces.clear();
+
+        assertEquals(3, config.baseDirectories().size(), "渡したリストを変えても影響しない");
+        assertEquals(4, config.spaces().size(), "渡したリストを変えても影響しない");
+        assertThrows(UnsupportedOperationException.class, () -> config.baseDirectories().clear());
+        assertThrows(UnsupportedOperationException.class, () -> config.spaces().clear());
+        assertThrows(UnsupportedOperationException.class, () -> config.sharedSpaces().clear());
+    }
+
+    /** 要素の末尾に null を足した、変更できるリスト。 */
+    private static <T> List<T> withNull(List<T> list) {
+        List<T> copy = new ArrayList<>(list);
+        copy.add(null);
+        return copy;
     }
 
     @Test
