@@ -20,6 +20,7 @@ import static cherry.filespace.TestConfigs.FUNC_INGEST;
 import static cherry.filespace.TestConfigs.FUNC_SFTP_A_ROOT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,9 +28,12 @@ import cherry.filespace.SpaceEntry.EntryType;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -149,6 +153,70 @@ class FileOperationsTest extends SpaceTestSupport {
                 () -> manager.delete(new FunctionSpace(FUNC_SFTP_A_ROOT).rootPath())));
         assertTrue(Files.isDirectory(functionDir(FUNC_INGEST)));
         assertTrue(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("keep.txt")));
+    }
+
+    /**
+     * 領域ルートは書き込みの対象にできない（ディレクトリなので通常のファイルでない）。サブパスが空文字の領域
+     * （基底ディレクトリ自体が領域ルート）も同じ（仕様 6.7）。
+     */
+    @Test
+    void writingToSpaceRootIsDenied() throws IOException {
+        FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
+        writeRaw(functionDir(FUNC_INGEST).resolve("keep.txt"), "k");
+        writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("keep.txt"), "k");
+        runAs(FUNC_INGEST, () -> {
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.newOutputStream(ingest.rootPath(), true));
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.newOutputStream(ingest.rootPath(), false));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(ingest.rootPath(), new byte[] {1}, true));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(ingest.rootPath(), new byte[] {1}, false));
+        });
+        runAs(FUNC_SFTP_A_ROOT, () -> {
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.newOutputStream(sftpA.rootPath(), true));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(sftpA.rootPath(), new byte[] {1}, true));
+        });
+        assertRootIntact(functionDir(FUNC_INGEST));
+        assertRootIntact(functionDir(FUNC_SFTP_A_ROOT));
+    }
+
+    /**
+     * 領域ルートを copy / move の送信先にすると、既に存在するので {@link SpaceIoException}（原因
+     * {@link FileAlreadyExistsException}）になる。サブパスが空文字の領域も同じ（仕様 6.7・7.7・7.8）。
+     */
+    @Test
+    void transferToSpaceRootFails() throws IOException {
+        FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
+        writeRaw(functionDir(FUNC_INGEST).resolve("keep.txt"), "k");
+        writeRaw(functionDir(FUNC_SFTP_A_ROOT).resolve("keep.txt"), "k");
+        writeRaw(functionDir(FUNC_INGEST).resolve("src.txt"), "src");
+        runAs(FUNC_INGEST, () -> {
+            for (SpacePath root : List.of(ingest.rootPath(), sftpA.rootPath())) {
+                SpaceIoException copy = assertThrows(SpaceIoException.class,
+                        () -> manager.copy(ingest.path("src.txt"), root));
+                assertInstanceOf(FileAlreadyExistsException.class, copy.getCause());
+                SpaceIoException move = assertThrows(SpaceIoException.class,
+                        () -> manager.move(ingest.path("src.txt"), root));
+                assertInstanceOf(FileAlreadyExistsException.class, move.getCause());
+            }
+        });
+        assertEquals("src", Files.readString(functionDir(FUNC_INGEST).resolve("src.txt")), "move の送信元は残る");
+        assertEquals(List.of("keep.txt", "src.txt"), names(functionDir(FUNC_INGEST)));
+        assertRootIntact(functionDir(FUNC_SFTP_A_ROOT));
+    }
+
+    /** 領域ルートが、ディレクトリのまま keep.txt だけを持ち、一時名のものもないこと。 */
+    private static void assertRootIntact(Path root) throws IOException {
+        assertTrue(Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS));
+        assertEquals(List.of("keep.txt"), names(root));
+        assertEquals("k", Files.readString(root.resolve("keep.txt")));
+    }
+
+    private static List<String> names(Path dir) throws IOException {
+        try (Stream<Path> children = Files.list(dir)) {
+            return children.map(p -> p.getFileName().toString()).sorted().toList();
+        }
     }
 
     @Test
