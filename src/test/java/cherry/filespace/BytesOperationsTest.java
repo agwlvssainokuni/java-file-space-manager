@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -204,6 +205,61 @@ class BytesOperationsTest extends SpaceTestSupport {
             });
         }
         assertEquals("existing", Files.readString(ingestDir().resolve("a.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+
+    /**
+     * overwrite=false の確定は copy と同じ付け替えで行う。ハードリンクに対応していない、またはファイルシステムが
+     * 拒否した場合は、存在確認とアトミックな移動に切り替えて成功する（仕様 7.5 の 6）。
+     */
+    @Test
+    void writeWithoutOverwriteFallsBackWhenHardLinkUnavailable() throws IOException {
+        LinkCreator unsupported = (link, existing) -> {
+            throw new UnsupportedOperationException("模擬：ハードリンク非対応");
+        };
+        LinkCreator refused = (link, existing) -> {
+            throw new FileSystemException(link.toString(), existing.toString(), "模擬：ハードリンクを拒否");
+        };
+        try (FileSpaceManager m1 = spaces.openManager(AtomicMover.DEFAULT, unsupported);
+                FileSpaceManager m2 = spaces.openManager(AtomicMover.DEFAULT, refused)) {
+            runAs(FUNC_INGEST, () -> {
+                m1.write(ingest.path("a.txt"), "a".getBytes(StandardCharsets.UTF_8), false);
+                m2.write(ingest.path("b.txt"), "b".getBytes(StandardCharsets.UTF_8), false);
+            });
+        }
+        assertEquals("a", Files.readString(ingestDir().resolve("a.txt")));
+        assertEquals("b", Files.readString(ingestDir().resolve("b.txt")));
+        assertEquals(List.of(), reservedEntries(ingestDir()));
+    }
+
+    /**
+     * overwrite=false の確定の直前に別の主体が対象を作ると、ハードリンクを使える場合も使えない場合も
+     * {@link SpaceIoException}（原因 {@link FileAlreadyExistsException}）になり、別の主体のファイルは変わらない
+     * （仕様 7.5 の 6）。
+     */
+    @Test
+    void writeWithoutOverwriteKeepsIntrudersFile() throws IOException {
+        LinkCreator intruding = (link, existing) -> {
+            Files.writeString(link, "intruder-1");
+            LinkCreator.DEFAULT.createLink(link, existing);
+        };
+        LinkCreator intrudingUnsupported = (link, existing) -> {
+            Files.writeString(link, "intruder-2");
+            throw new UnsupportedOperationException("模擬：ハードリンク非対応");
+        };
+        try (FileSpaceManager m1 = spaces.openManager(AtomicMover.DEFAULT, intruding);
+                FileSpaceManager m2 = spaces.openManager(AtomicMover.DEFAULT, intrudingUnsupported)) {
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e1 = assertThrows(SpaceIoException.class,
+                        () -> m1.write(ingest.path("a.txt"), "mine".getBytes(StandardCharsets.UTF_8), false));
+                assertInstanceOf(FileAlreadyExistsException.class, e1.getCause());
+                SpaceIoException e2 = assertThrows(SpaceIoException.class,
+                        () -> m2.write(ingest.path("b.txt"), "mine".getBytes(StandardCharsets.UTF_8), false));
+                assertInstanceOf(FileAlreadyExistsException.class, e2.getCause());
+            });
+        }
+        assertEquals("intruder-1", Files.readString(ingestDir().resolve("a.txt")));
+        assertEquals("intruder-2", Files.readString(ingestDir().resolve("b.txt")));
         assertEquals(List.of(), reservedEntries(ingestDir()));
     }
 
