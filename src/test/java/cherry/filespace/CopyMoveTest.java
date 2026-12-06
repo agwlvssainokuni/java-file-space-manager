@@ -27,7 +27,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -77,20 +79,33 @@ class CopyMoveTest extends SpaceTestSupport {
         writeRaw(sftpADir().resolve("a.txt"), "old");
         try (FileSpaceManager manager = spaces.openManager()) {
             runAs(FUNC_INGEST, () -> {
-                assertThrows(SpaceIoException.class, () -> manager.copy(ingest.path("a.txt"), sftpA.path("a.txt")));
-                assertThrows(SpaceIoException.class, () -> manager.move(ingest.path("a.txt"), sftpA.path("a.txt")));
+                SpaceIoException copy = assertThrows(SpaceIoException.class,
+                        () -> manager.copy(ingest.path("a.txt"), sftpA.path("a.txt")));
+                assertInstanceOf(FileAlreadyExistsException.class, copy.getCause());
+                SpaceIoException move = assertThrows(SpaceIoException.class,
+                        () -> manager.move(ingest.path("a.txt"), sftpA.path("a.txt")));
+                assertInstanceOf(FileAlreadyExistsException.class, move.getCause());
             });
         }
         assertEquals("old", Files.readString(sftpADir().resolve("a.txt")));
         assertEquals("new", Files.readString(ingestDir().resolve("a.txt")));
     }
 
+    /** 存在しない送信元の copy / move は {@link SpaceIoException}（原因 {@link NoSuchFileException}）になる（仕様 7.7・7.8）。 */
     @Test
-    void copyOfMissingSourceFails() {
+    void copyOrMoveOfMissingSourceFails() {
         try (FileSpaceManager manager = spaces.openManager()) {
-            runAs(FUNC_INGEST, () -> assertThrows(SpaceIoException.class,
-                    () -> manager.copy(ingest.path("missing"), sftpA.path("x"))));
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException copy = assertThrows(SpaceIoException.class,
+                        () -> manager.copy(ingest.path("missing"), sftpA.path("x")));
+                assertInstanceOf(NoSuchFileException.class, copy.getCause());
+                SpaceIoException move = assertThrows(SpaceIoException.class,
+                        () -> manager.move(ingest.path("missing"), sftpA.path("y")));
+                assertInstanceOf(NoSuchFileException.class, move.getCause());
+            });
         }
+        assertFalse(Files.exists(sftpADir().resolve("x")));
+        assertFalse(Files.exists(sftpADir().resolve("y")));
     }
 
     @Test
