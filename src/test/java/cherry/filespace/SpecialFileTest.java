@@ -189,6 +189,29 @@ class SpecialFileTest extends SpaceTestSupport {
         assertEquals("a", Files.readString(functionDir(FUNC_INGEST).resolve("tree/a.txt")));
     }
 
+    /** listFiles は、通常のファイルでもディレクトリでもない要素（FIFO）を一覧に含めない（仕様 6.4・6.5）。 */
+    @Test
+    void listFilesHidesFifo() throws IOException, InterruptedException {
+        writeRaw(functionDir(FUNC_INGEST).resolve("ok.txt"), "ok");
+        requireFifo(functionDir(FUNC_INGEST).resolve("pipe"));
+
+        List<SpaceEntry> entries = assertTimeoutPreemptively(NO_BLOCK,
+                () -> callAs(FUNC_INGEST, () -> manager.listFiles(ingest.rootPath())));
+
+        assertEquals(List.of(new SpaceEntry(ingest.path("ok.txt"), SpaceEntry.EntryType.FILE, 2)), entries);
+    }
+
+    /** delete は、FIFO も削除できる（仕様 6.4）。 */
+    @Test
+    void deleteRemovesFifo() throws IOException, InterruptedException {
+        Path fifo = functionDir(FUNC_INGEST).resolve("pipe");
+        requireFifo(fifo);
+
+        assertTimeoutPreemptively(NO_BLOCK, () -> runAs(FUNC_INGEST, () -> manager.delete(ingest.path("pipe"))));
+
+        assertFalse(Files.exists(fifo, LinkOption.NOFOLLOW_LINKS));
+    }
+
     /** POSIX の環境で FIFO を作る。作れない環境では、テストをスキップする。 */
     private void requireFifo(Path fifo) throws IOException, InterruptedException {
         assumeTrue(isPosix(functionDir(FUNC_INGEST)), "POSIX 環境でのみ実行する");
