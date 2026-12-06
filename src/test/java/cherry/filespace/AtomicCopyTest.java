@@ -29,6 +29,7 @@ import cherry.filespace.SpaceEntry.EntryType;
 import cherry.filespace.config.SpaceDefinition;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
@@ -173,6 +174,31 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals(0, moves.get(), "移動の方法には切り替えない");
         assertFalse(Files.exists(sftpADir().resolve("a.txt")));
         assertEquals(List.of(), reservedEntries(sftpADir()));
+    }
+
+    /**
+     * ハードリンクを作った後に一時名を削除できなければ {@link SpaceIoException} になる。このとき最終名は完成している
+     * （仕様 7.7）。一時名の削除の失敗は、リンクを作った直後に一時名を空でないディレクトリに入れ替えて模擬する。
+     * 入れ替えたディレクトリは、後始末で消える。
+     */
+    @Test
+    void failureToDeleteTempAfterLinkLeavesCompletedFinalName() throws IOException {
+        writeRaw(ingestDir().resolve("a.txt"), "a");
+        LinkCreator linkThenBlockTempDeletion = (link, existing) -> {
+            LinkCreator.DEFAULT.createLink(link, existing);
+            Files.delete(existing);
+            writeRaw(existing.resolve("blocker.txt"), "blocker");
+        };
+        try (FileSpaceManager manager = spaces.openManager(AtomicMover.DEFAULT, linkThenBlockTempDeletion)) {
+            runAs(FUNC_INGEST, () -> {
+                SpaceIoException e = assertThrows(SpaceIoException.class,
+                        () -> manager.copy(ingest.path("a.txt"), sftpA.path("a.txt")));
+                assertInstanceOf(DirectoryNotEmptyException.class, e.getCause());
+            });
+        }
+        assertEquals("a", Files.readString(sftpADir().resolve("a.txt")), "最終名は完成している");
+        assertEquals(List.of(), reservedEntries(sftpADir()), "一時名のものは後始末で消える");
+        assertEquals("a", Files.readString(ingestDir().resolve("a.txt")), "送信元は変わらない");
     }
 
     /** 付け替えの直前に別の主体が最終名のファイルを作ると失敗し、そのファイルは変わらない。 */
