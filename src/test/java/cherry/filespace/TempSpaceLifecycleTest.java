@@ -30,8 +30,10 @@ import cherry.filespace.config.FileSpacesConfig;
 import cherry.filespace.config.SpaceDefinition;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** 一時領域の払い出しと close による一括削除。 */
@@ -58,6 +60,33 @@ class TempSpaceLifecycleTest extends SpaceTestSupport {
         assertFalse(Files.exists(tempRootDir().resolve(second.id())));
         assertTrue(Files.isDirectory(tempRootDir()));
         assertTrue(Files.exists(functionDir(FUNC_INGEST).resolve("kept.txt")));
+    }
+
+    /**
+     * 一時領域の中に領域外を指すシンボリックリンク（ファイル・ディレクトリ）があっても、close はリンクをたどらずに
+     * リンク自体を消す。リンク先の領域外のものは残る（仕様 7.10 の 3）。
+     */
+    @Test
+    void closeDeletesLinksInsideTempWithoutFollowing() throws IOException {
+        writeRaw(outside.resolve("secret.txt"), "secret");
+        writeRaw(outside.resolve("sub/inner.txt"), "inner");
+        FileSpaceManager manager = spaces.openManager();
+        TempSpace temp = manager.createTempSpace();
+        write(manager, temp.path("dir/own.txt"), "own");
+        Path tempSpaceDir = tempRootDir().resolve(temp.id());
+        Files.createSymbolicLink(tempSpaceDir.resolve("file-link"), outside.resolve("secret.txt"));
+        Files.createSymbolicLink(tempSpaceDir.resolve("dir-link"), outside);
+        Files.createSymbolicLink(tempSpaceDir.resolve("dir/nested-link"), outside.resolve("sub"));
+
+        manager.close();
+
+        assertFalse(Files.exists(tempSpaceDir, LinkOption.NOFOLLOW_LINKS), "一時領域はリンクごと消える");
+        assertEquals("secret", Files.readString(outside.resolve("secret.txt")));
+        assertEquals("inner", Files.readString(outside.resolve("sub/inner.txt")));
+        try (Stream<Path> children = Files.list(outside)) {
+            assertEquals(List.of("secret.txt", "sub"),
+                    children.map(p -> p.getFileName().toString()).sorted().toList());
+        }
     }
 
     @Test
