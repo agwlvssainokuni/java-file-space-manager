@@ -17,18 +17,23 @@
 package cherry.filespace;
 
 import static cherry.filespace.TestConfigs.FUNC_INGEST;
+import static cherry.filespace.TestConfigs.FUNC_SFTP_A_ROOT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +49,7 @@ class SpecialFileTest extends SpaceTestSupport {
     private static final Duration NO_BLOCK = Duration.ofSeconds(5);
 
     private final FunctionSpace ingest = new FunctionSpace(FUNC_INGEST);
+    private final FunctionSpace sftpA = new FunctionSpace(FUNC_SFTP_A_ROOT);
     private FileSpaceManager manager;
 
     @BeforeEach
@@ -105,6 +111,94 @@ class SpecialFileTest extends SpaceTestSupport {
             assertThrows(SpaceAccessDeniedException.class,
                     () -> manager.newOutputStream(ingest.path("pipe-link"), true));
         }));
+    }
+
+    /** {@code readAllBytes} / {@code write} も、FIFO を開かずに拒否する（仕様 6.4）。 */
+    @Test
+    void fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking() throws IOException, InterruptedException {
+        Path fifo = functionDir(FUNC_INGEST).resolve("pipe");
+        requireFifo(fifo);
+
+        assertTimeoutPreemptively(NO_BLOCK, () -> runAs(FUNC_INGEST, () -> {
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.readAllBytes(ingest.path("pipe")));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(ingest.path("pipe"), new byte[] {1}, true));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(ingest.path("pipe"), new byte[] {1}, false));
+        }));
+        assertTrue(isFifo(fifo), "FIFO が残っていること");
+        assertEquals(List.of(), reservedEntries(functionDir(FUNC_INGEST)), "write の一時名が残らないこと");
+    }
+
+    /** 領域内のリンクが FIFO を指す場合も、{@code readAllBytes} / {@code write} は拒否する。 */
+    @Test
+    void symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite() throws IOException, InterruptedException {
+        Path dir = functionDir(FUNC_INGEST);
+        Path fifo = dir.resolve("pipe");
+        requireFifo(fifo);
+        Files.createSymbolicLink(dir.resolve("pipe-link"), fifo);
+
+        assertTimeoutPreemptively(NO_BLOCK, () -> runAs(FUNC_INGEST, () -> {
+            assertThrows(SpaceAccessDeniedException.class, () -> manager.readAllBytes(ingest.path("pipe-link")));
+            assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.write(ingest.path("pipe-link"), new byte[] {1}, true));
+        }));
+        assertTrue(isFifo(fifo), "FIFO が残っていること");
+        assertTrue(Files.isSymbolicLink(dir.resolve("pipe-link")), "リンクが残っていること");
+    }
+
+    /**
+     * 配下に FIFO があるディレクトリの copy は、コピーの走査で FIFO に当たって {@link SpaceIoException}
+     * （原因 {@link FileSystemException}）になり、送信先には何も残らない（仕様 6.4・7.7）。
+     */
+    @Test
+    void copyOfDirectoryContainingFifoFails() throws IOException, InterruptedException {
+        writeRaw(functionDir(FUNC_INGEST).resolve("tree/a.txt"), "a");
+        Path fifo = functionDir(FUNC_INGEST).resolve("tree/pipe");
+        requireFifo(fifo);
+
+        SpaceIoException e = assertTimeoutPreemptively(NO_BLOCK, () -> callAs(FUNC_INGEST,
+                () -> assertThrows(SpaceIoException.class,
+                        () -> manager.copy(ingest.path("tree"), sftpA.path("c")))));
+
+        assertInstanceOf(FileSystemException.class, e.getCause());
+        assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("c"), LinkOption.NOFOLLOW_LINKS));
+        assertEquals(List.of(), reservedEntries(functionDir(FUNC_SFTP_A_ROOT)), "一時名のものが残らないこと");
+        assertTrue(isFifo(fifo), "送信元の FIFO が残っていること");
+        assertEquals("a", Files.readString(functionDir(FUNC_INGEST).resolve("tree/a.txt")));
+    }
+
+    /**
+     * 別ファイルシステムへの move は、切り替えたコピーの走査で FIFO に当たって {@link SpaceIoException} になる。
+     * 送信先には何も残らず、送信元は残る（仕様 6.4・7.8 の 7-1）。
+     */
+    @Test
+    void moveAcrossFileSystemsOfDirectoryContainingFifoFails() throws IOException, InterruptedException {
+        writeRaw(functionDir(FUNC_INGEST).resolve("tree/a.txt"), "a");
+        Path fifo = functionDir(FUNC_INGEST).resolve("tree/pipe");
+        requireFifo(fifo);
+
+        try (FileSpaceManager crossFs = spaces.openManager(CROSS_FS)) {
+            assertTimeoutPreemptively(NO_BLOCK, () -> runAs(FUNC_INGEST, () -> assertThrows(SpaceIoException.class,
+                    () -> crossFs.move(ingest.path("tree"), sftpA.path("m")))));
+        }
+
+        assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("m"), LinkOption.NOFOLLOW_LINKS));
+        assertEquals(List.of(), reservedEntries(functionDir(FUNC_SFTP_A_ROOT)), "一時名のものが残らないこと");
+        assertTrue(isFifo(fifo), "送信元の FIFO が残っていること");
+        assertEquals("a", Files.readString(functionDir(FUNC_INGEST).resolve("tree/a.txt")));
+    }
+
+    /** POSIX の環境で FIFO を作る。作れない環境では、テストをスキップする。 */
+    private void requireFifo(Path fifo) throws IOException, InterruptedException {
+        assumeTrue(isPosix(functionDir(FUNC_INGEST)), "POSIX 環境でのみ実行する");
+        assumeTrue(mkfifo(fifo), "mkfifo が使えない環境ではスキップする");
+        assertTrue(isFifo(fifo), "FIFO が作られていること");
+    }
+
+    private static boolean isFifo(Path path) throws IOException {
+        return Files.exists(path, LinkOption.NOFOLLOW_LINKS)
+                && Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS).isOther();
     }
 
     /** {@code mkfifo} コマンドで FIFO を作る。コマンドが使えない、または失敗したら false。 */
