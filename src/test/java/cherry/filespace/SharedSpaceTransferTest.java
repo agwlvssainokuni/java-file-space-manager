@@ -287,8 +287,14 @@ class SharedSpaceTransferTest {
         SharedSpace nope = new SharedSpace("nope");
         try (FileSpaceManager manager = spacesWith(SharedSpaceTestConfigs.defaultRules()).openManager()) {
             runAs(A, () -> {
-                assertThrows(SpaceAccessDeniedException.class, () -> manager.copy(nope.path("x"), a.path("x")));
-                assertThrows(SpaceAccessDeniedException.class, () -> manager.copy(a.path("a.txt"), nope.path("a.txt")));
+                SpaceAccessDeniedException asSource = assertThrows(SpaceAccessDeniedException.class,
+                        () -> manager.copy(nope.path("x"), a.path("x")));
+                assertEquals("共用領域 nope の使用は許可されていません（機能ID: a）: " + nope.path("x") + " -> " + a.path("x"),
+                        asSource.getMessage());
+                SpaceAccessDeniedException asTarget = assertThrows(SpaceAccessDeniedException.class,
+                        () -> manager.copy(a.path("a.txt"), nope.path("a.txt")));
+                assertEquals("共用領域 nope の使用は許可されていません（機能ID: a）: " + a.path("a.txt") + " -> "
+                        + nope.path("a.txt"), asTarget.getMessage());
             });
         }
     }

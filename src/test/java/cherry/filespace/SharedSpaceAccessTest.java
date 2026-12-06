@@ -189,9 +189,15 @@ class SharedSpaceAccessTest {
     void handcraftedUndefinedSharedSpaceIsDenied() {
         runAs(A, () -> {
             for (Executable operation : allOperations(manager, new SharedSpace("nope"))) {
-                assertThrows(SpaceAccessDeniedException.class, operation);
+                // 拒否の文は 5.8 の文。「設定にない共用領域です」は sharedSpace(id) だけの文
+                assertEquals("共用領域 nope の使用は許可されていません（機能ID: a）",
+                        assertThrows(SpaceAccessDeniedException.class, operation).getMessage());
             }
         });
+        for (Executable operation : allOperations(manager, new SharedSpace("nope"))) {
+            assertEquals("機能ID が束縛されていないため、共用領域 nope は使えません",
+                    assertThrows(SpaceAccessDeniedException.class, operation).getMessage());
+        }
         assertFalse(Files.exists(tempDir.resolve("app/shared/nope")));
     }
 

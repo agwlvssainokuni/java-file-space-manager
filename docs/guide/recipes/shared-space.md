@@ -91,5 +91,5 @@ Spring Boot の事例（[examples/spring-boot-sample](../../../examples/spring-b
 | 例外 | よくある原因 |
 |---|---|
 | `SpaceAccessDeniedException`（設定にない共用領域です） | `sharedSpace(...)` に渡した ID が設定にない |
-| `SpaceAccessDeniedException`（共用領域 … の使用は許可されていません） | いまの機能IDが、その共用領域の使ってよい機能IDに入っていない |
+| `SpaceAccessDeniedException`（共用領域 … の使用は許可されていません） | いまの機能IDが、その共用領域の使ってよい機能IDに入っていない。または、`new SharedSpace(...)` で作ったハンドルの ID が設定にない |
 | `IllegalArgumentException`（起動時） | 共用領域の ID が他の領域と重なる、使ってよい機能IDが未定義、置き場が他の領域と重なる、許可ルールに共用領域の ID を書いた |

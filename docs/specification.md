@@ -620,6 +620,8 @@ public record FileSpacesConfig(
 
 copy / move ではこの文の後ろに `: <送信元> -> <送信先>`（`SpacePath#toString` の形）を続ける。
 
+* 設定にない ID で手作りした `SharedSpace`（`new SharedSpace("nope")`）を操作に使った場合も、自領域でないので、この表の文で拒否する（例：`共用領域 nope の使用は許可されていません（機能ID: a）`）。「設定にない共用領域です: <id>」は `sharedSpace(id)` だけの文であり、操作では使わない。
+
 ---
 
 ## 6. パスと境界の保護
@@ -985,7 +987,7 @@ NullPointerException                 null の引数（一部）
 6. 共用領域の権限は共用領域ごとに判定される（ある共用領域を使ってよくても、別の共用領域は使えない）。
 7. `new SharedSpace(id)` で手作りしたハンドルでも、使ってよい機能ID なら操作できる。
 8. 使ってよくない機能ID、束縛なし、設定にない機能ID の処理では、共用領域の一覧を含むすべての操作が `SpaceAccessDeniedException` になる（その機能ID との間に許可ルールがあっても一覧できない）。
-9. 設定にない ID で手作りした `SharedSpace` は、使ってよい機能ID の処理でもすべての操作が `SpaceAccessDeniedException` になり、ディレクトリは作られない。
+9. 設定にない ID で手作りした `SharedSpace` は、使ってよい機能ID の処理でもすべての操作が `SpaceAccessDeniedException`（拒否の文は 5.8 の文）になり、ディレクトリは作られない。
 10. 共用領域の拒否の文は、5.8 の 2 つの文のとおりであり、使ってよい機能ID の名前と実際のパスを含まない。
 11. 共用領域のルートは削除できず、`close()` の後も共用領域の中身は残る。
 12. `currentSpace()` は束縛した機能ID の領域を返し、束縛なし・設定にない機能ID では `SpaceAccessDeniedException` になる。
