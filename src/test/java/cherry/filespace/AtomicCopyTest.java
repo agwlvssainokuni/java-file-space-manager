@@ -32,6 +32,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -367,6 +368,33 @@ class AtomicCopyTest extends SpaceTestSupport {
         assertEquals("keep", Files.readString(sftpADir().resolve("keep.txt")), "送信先の他のものには触れない");
         assertEquals("x", Files.readString(ingestDir().resolve("only/.filespace-tmp-old/x.txt")), "送信元は変えない");
         assertEquals("a", Files.readString(ingestDir().resolve("tree/a.txt")), "拒否された move の送信元は残る");
+    }
+
+    /**
+     * move を別ファイルシステム用のコピーに切り替えた後、コピーの走査の中でシンボリックリンクに当たれば拒否する。
+     * 移動前の検査をすり抜けた想定で、移動の直前にリンクを足す。送信先には何も残らず、送信元とリンク先は残る
+     * （仕様 7.8 の 7-1）。
+     */
+    @Test
+    void symlinkFoundDuringMoveFallbackIsDenied() throws IOException {
+        writeRaw(outside.resolve("secret.txt"), "secret");
+        writeRaw(ingestDir().resolve("tree/a.txt"), "a");
+        AtomicMover addLinkThenCrossFs = (source, target) -> {
+            if (!source.getParent().equals(target.getParent())) {
+                Files.createDirectories(source.resolve("sub"));
+                Files.createSymbolicLink(source.resolve("sub/late-link"), outside.resolve("secret.txt"));
+            }
+            CROSS_FS.move(source, target);
+        };
+        try (FileSpaceManager manager = spaces.openManager(addLinkThenCrossFs)) {
+            runAs(FUNC_INGEST, () -> assertThrows(SpaceAccessDeniedException.class,
+                    () -> manager.move(ingest.path("tree"), sftpA.path("m"))));
+        }
+        assertFalse(Files.exists(sftpADir().resolve("m"), LinkOption.NOFOLLOW_LINKS));
+        assertEquals(List.of(), reservedEntries(sftpADir()), "一時名のものが残らない");
+        assertEquals("a", Files.readString(ingestDir().resolve("tree/a.txt")), "送信元は残る");
+        assertTrue(Files.isSymbolicLink(ingestDir().resolve("tree/sub/late-link")));
+        assertEquals("secret", Files.readString(outside.resolve("secret.txt")), "リンク先は変わらない");
     }
 
     /** 配下の深い位置のシンボリックリンクも、コピーの走査の中で拒否し、送信先に何も残さない。 */
