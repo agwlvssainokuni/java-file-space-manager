@@ -318,6 +318,7 @@ class FileAccessArchTest {
 - **カバレッジ**：`./gradlew test`（`build` を含む）を実行すると、テストのあとに JaCoCo のカバレッジの報告が自動で作られます。対象は本体（`src/main`）のクラスだけで、下限はありません（値でビルドは失敗しません）。
   - HTML：`build/reports/jacoco/test/html/index.html`
   - XML：`build/reports/jacoco/test/jacocoTestReport.xml`
+- **テストの一覧（PCL）**：テストクラスごとに、条件と確認事項をマトリクスに並べたチェックリストを [docs/pcl/](docs/pcl/README.md) に置いています。
 - プロジェクトのバージョンは `build.gradle.kts` の `version` です。
 - `./gradlew assemble` で、`build/libs/` に次の jar ができます（`<版>` はバージョン）。
 

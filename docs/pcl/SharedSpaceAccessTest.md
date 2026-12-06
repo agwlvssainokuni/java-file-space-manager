@@ -1,0 +1,143 @@
+# マトリクス型 PCL：`SharedSpaceAccessTest`（共用領域の直接操作）
+
+対象：`src/test/java/cherry/filespace/SharedSpaceAccessTest.java`
+仕様：`docs/specification.md` 2.2、5.1〜5.3、5.6〜5.8、6.6、6.7、7.10、10.2 の 5〜11・17
+
+「使ってよい／使ってよくない」は、現在の機能ID から見た区別です。機能ID が無効（束縛なし・設定にない値）なら、どの共用領域も「使ってよくない」側として読みます（仕様 5.1・5.6）。行は大項目（太字）と詳細項目（└）の階層に分け、◯ は詳細項目にだけ付けます。テストの設定（`SharedSpaceTestConfigs`）は次のとおりです。
+
+- 機能ID：`a`・`b`（基底ディレクトリ `app`）、`c`（基底ディレクトリ `partner`）
+- 共用領域：`s1`（`app/shared/s1`。`a`・`b` に許可）、`s2`（`partner/shared/s2`。`a` に許可）
+- 許可ルール：`a` → `c`：`COPY`・`MOVE`
+- 各テストの前に、`s1` に `keep.txt` と `dir/inner.txt` を基盤を通さずに置く
+
+## 1. マトリクス型PCL
+
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 | C32 | C33 | C34 | C35 | C36 | C37 | C38 | C39 | C40 | C41 | C42 | C43 | C44 | C45 | C46 | C47 | C48 | C49 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[機能ID]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 有効（設定にある機能ID に束縛） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 無効（束縛なし） |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.3 | └ 無効（設定にない値に束縛） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2 | **[操作の対象]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 使ってよい共用領域 | ◯ | ◯ | ◯ |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-2.2 | └ 使ってよくない共用領域（設定にある） |   |   |   | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-2.3 | └ 設定にない ID の `SharedSpace` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3 | **[ハンドル]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ `new SharedSpace(id)` で作ったもの | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3.2 | └ `sharedSpace(id)` で得たもの |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4 | **[対象のパス]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 領域の中のファイル・ディレクトリ | ◯ | ◯ | ◯ |   | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   | ◯ |   |   |   |   | ◯ |
+| IN | IN-4.2 | └ 領域ルート |   | ◯ |   | ◯ |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-4.3 | └ 検証を経ない `SpacePath`（`..` を含む） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-5 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ 読み |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1.1 | 　└ `newInputStream` |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1.2 | 　└ `readAllBytes` | ◯ |   |   |   | ◯ | ◯ |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2 | └ 書き |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2.1 | 　└ `newOutputStream` |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-5.2.2 | 　└ `write` | ◯ |   | ◯ |   |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   | ◯ |   |   |   | ◯ | ◯ |
+| IN | IN-5.3 | └ `createDirectories` |   | ◯ |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-5.4 | └ `delete` | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ | ◯ |   | ◯ |   |   |   |   |
+| IN | IN-5.5 | └ `listFiles` |   | ◯ |   | ◯ |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| IN | IN-5.6 | └ `sharedSpace(id)` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.7 | └ `close()` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-6 | **[転送ルール（一覧のとき）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-6.1 | └ 現在の機能ID と、その共用領域を使ってよい機能ID の間にルールがある |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-6.2 | └ 現在の機能ID と、その共用領域を使ってよい機能ID の間にルールがない |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-7 | **[ファイルの置き主]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-7.1 | └ 自分の処理が置いたもの | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-7.2 | └ 使ってよい別の機能ID の処理が置いたもの | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-8 | **[インスタンスの状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-8.1 | └ 閉じている（`close()` 済み） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |
+| OU | OU-1 | **[成功]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 例外にならず、操作が完了する |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ 書いた内容を読み出せる | ◯ | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ 上書き（`overwrite` が true）した内容を読み出せる | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.4 | └ `delete` で対象が消える | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.5 | └ `listFiles` が共用領域の要素を名前の順に返す |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.6 | └ `close()` の後も、共用領域のルートと中身が残る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |
+| OU | OU-2 | **[拒否]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ `SpaceAccessDeniedException` になる |   |   |   | ◯ | ◯ |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   | ◯ |
+| OU | OU-2.2 | └ `InvalidSpacePathException` になる |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |
+| OU | OU-2.3 | └ 共用領域の既存のファイルが変わらない |   |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   | ◯ |   |
+| OU | OU-2.4 | └ 共用領域・領域外に、新しいファイル・ディレクトリができない |   |   |   |   |   |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   | ◯ |   |   |   |   | ◯ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |
+| OU | OU-2.5 | └ 設定にない共用領域のディレクトリが作られない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.6 | └ 領域ルートが残る |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| OU | OU-2.7 | └ 文が「共用領域 <ID> の使用は許可されていません（機能ID: <束縛された値>）」 |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2.8 | └ 文が「機能ID が束縛されていないため、共用領域 <ID> は使えません」 |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.9 | └ 拒否の文に、設定の中身（使ってよい機能ID）や実パスが出ない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-2.10 | └ 文が「閉じた FileSpaceManager は使えません」 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+
+## 2. 列（チェック項目）とJUnitテストの対応表
+
+- C01: `membersShareFilesAndCanOverwriteAndDeleteEachOthers`（`a`・`b` の読み・上書き・削除の一連） — 使ってよい機能ID どうしは、互いのファイルを読み、上書きし、削除できる
+- C02: `memberCanUseStreamsDirectoriesAndList`（`b` のディレクトリ作成・ストリーム・一覧・削除の一連） — 使ってよい機能ID は、ストリームでの読み書き・ディレクトリ作成・一覧・削除ができる
+- C03: `permissionIsPerSharedSpace`（`a` が `s2` に `write`） — `a` は `s2` に書ける
+- C04: `permissionIsPerSharedSpace`（`b` が `s2` を `listFiles`） — `s1` を使ってよい `b` でも、`s2` は一覧できない
+- C05: `permissionIsPerSharedSpace`（`b` が `s2` を `readAllBytes`） — `b` は `s2` のファイルを読めない
+- C06: `handcraftedHandleWorksForMember` — 手作りのハンドルでも、使ってよい機能ID なら読み書きできる
+- C07: `nonMemberIsDeniedEverything`（`listFiles`（ルート）） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C08: `nonMemberIsDeniedEverything`（`newInputStream`） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C09: `nonMemberIsDeniedEverything`（`readAllBytes`） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C10: `nonMemberIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C11: `nonMemberIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C12: `nonMemberIsDeniedEverything`（`createDirectories`（`newdir`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C13: `nonMemberIsDeniedEverything`（`delete`（`keep.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
+- C14: `unboundIsDeniedEverything`（`listFiles`（ルート）） — 束縛なしでは拒否され、束縛なしの文になる
+- C15: `unboundIsDeniedEverything`（`newInputStream`） — 束縛なしでは拒否され、束縛なしの文になる
+- C16: `unboundIsDeniedEverything`（`readAllBytes`） — 束縛なしでは拒否され、束縛なしの文になる
+- C17: `unboundIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 束縛なしでは拒否され、束縛なしの文になる
+- C18: `unboundIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 束縛なしでは拒否され、束縛なしの文になる
+- C19: `unboundIsDeniedEverything`（`createDirectories`（`newdir`）） — 束縛なしでは拒否され、束縛なしの文になる
+- C20: `unboundIsDeniedEverything`（`delete`（`keep.txt`）） — 束縛なしでは拒否され、束縛なしの文になる
+- C21: `unknownFunctionIdIsDeniedEverything`（`listFiles`（ルート）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C22: `unknownFunctionIdIsDeniedEverything`（`newInputStream`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C23: `unknownFunctionIdIsDeniedEverything`（`readAllBytes`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C24: `unknownFunctionIdIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C25: `unknownFunctionIdIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C26: `unknownFunctionIdIsDeniedEverything`（`createDirectories`（`newdir`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C27: `unknownFunctionIdIsDeniedEverything`（`delete`（`keep.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
+- C28: `handcraftedUndefinedSharedSpaceIsDenied`（`listFiles`（ルート）） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C29: `handcraftedUndefinedSharedSpaceIsDenied`（`newInputStream`） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C30: `handcraftedUndefinedSharedSpaceIsDenied`（`readAllBytes`） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C31: `handcraftedUndefinedSharedSpaceIsDenied`（`newOutputStream`（`new.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C32: `handcraftedUndefinedSharedSpaceIsDenied`（`write`（`keep.txt` に上書き）） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C33: `handcraftedUndefinedSharedSpaceIsDenied`（`createDirectories`（`newdir`）） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C34: `handcraftedUndefinedSharedSpaceIsDenied`（`delete`（`keep.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも拒否され、ディレクトリもできない
+- C35: `closedManagerIsDenied`（`sharedSpace("s1")`） — 閉じた後はハンドルも得られない
+- C36: `closedManagerIsDenied`（`listFiles`（ルート）） — 閉じた後は、使ってよい共用領域でも拒否される
+- C37: `closedManagerIsDenied`（`newInputStream`） — 閉じた後は、使ってよい共用領域でも拒否される
+- C38: `closedManagerIsDenied`（`readAllBytes`） — 閉じた後は、使ってよい共用領域でも拒否される
+- C39: `closedManagerIsDenied`（`newOutputStream`（`new.txt`）） — 閉じた後は、使ってよい共用領域でも拒否される
+- C40: `closedManagerIsDenied`（`write`（`keep.txt` に上書き）） — 閉じた後は、使ってよい共用領域でも拒否される
+- C41: `closedManagerIsDenied`（`createDirectories`（`newdir`）） — 閉じた後は、使ってよい共用領域でも拒否される
+- C42: `closedManagerIsDenied`（`delete`（`keep.txt`）） — 閉じた後は、使ってよい共用領域でも拒否される
+- C43: `rootCannotBeDeletedAndContentsSurviveClose`（ルートの `delete`） — 共用領域のルートは削除できない
+- C44: `rootCannotBeDeletedAndContentsSurviveClose`（書いてから `close()`） — `close()` の後も共用領域のルートと中身が残る
+- C45: `forgedPathIsRejected`（`dir/..` の `delete`） — 偽造したパスでは削除されず、`dir/inner.txt` が残る
+- C46: `forgedPathIsRejected`（`../escaped.txt` の `newOutputStream`） — 領域の外にファイルができない
+- C47: `forgedPathIsRejected`（`..` の `listFiles`） — 偽造したパスでは一覧できない
+- C48: `forgedPathIsRejected`（`a/../keep.txt` の `write`） — 偽造したパスでは書けず、`keep.txt` は変わらない
+- C49: `denialMessageHasNoMemberListOrRealPath` — `b` が `s2` に書くと拒否され、文に使ってよい機能ID（`a`）も実パスも出ない
+
+## 3. 変換メモ・抜け漏れ/要確認事項
+
+- 階層ごとに見た偏り：
+  - [機能ID]：IN-1.2（束縛なし）・IN-1.3（設定にない値）は、拒否の列（C14〜C27）だけです。束縛なし・設定にない値のときの拒否は、7 つの直接操作すべてで確かめています。
+  - [ハンドル]：すべての列が IN-3.1（`new SharedSpace(id)` で作ったもの）です。テストのフィールド `s1`・`s2` も `new SharedSpace(...)` なので、C06（`handcraftedHandleWorksForMember`）はほかの許可の列と条件が変わりません。IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）には列がありません。仕様では両者は等しい record なので、実害は小さいです。
+  - [操作]：IN-5.6（`sharedSpace(id)`）は閉じた後の C35 だけです。開いているときの `sharedSpace(id)` は、このクラスでは確かめていません。`SharedSpaceInitTest.sharedSpaceReturnsHandleRegardlessOfPermission`（ハンドルを返す）と `rejectsUndefinedIdsAndCrossKindLookups`（拒否）で確かめています。
+  - [転送ルール]：IN-6.1 は C07（`c` の一覧。ルール `a` → `c` があっても拒否）だけ、IN-6.2 は C04 だけです。
+  - [ファイルの置き主]：IN-7.2（別の機能ID が置いたもの）は C01 だけです。
+- `assertAllDenied` の 7 つの操作は、ループの中の独立した assert なので、操作ごとに列を分けました（C07〜C13、C14〜C20、C21〜C27、C36〜C42）。`keep.txt` が変わらないこと・`new.txt` と `newdir` ができないことは、ループの後でまとめて確かめています。OU-2.3・OU-2.4 は、その確認に関係する操作（`newOutputStream`・`write`・`createDirectories`・`delete`）の列にだけ ◯ を付けました。C28〜C34 の OU-2.5（`app/shared/nope` ができない）も、ループの後でまとめて確かめているので、7 列すべてに付けました。
+- 13 メソッドで 49 列です。C01・C02 は、前の手順の結果を次が使う一連の流れなので、分けずに 1 列にしています。
+- アサーションの弱い列：
+  - C03（`a` が `s2` に書く）は、例外が出ないことしか確かめていません。書いた内容を読み出していません。
+  - C02 の `createDirectories("made/deep")` は、一覧に `made` が出ることでしか確かめていません。`delete("dir")` は、配下ごと消えたことを `dir` がないことで確かめています。
+  - C35〜C42（閉じた後）は、例外の型だけを確かめています。仕様 3.5 の文「閉じた FileSpaceManager は使えません」（OU-2.10）は確かめていません。共用領域の中身が変わらないことも確かめていません。
+  - C28〜C34（設定にない ID）は、例外の型だけを確かめています。文は確かめていません。[要確認: 設定にない ID で手作りした `SharedSpace` への操作の拒否の文が、仕様 5.8 の文になるのか、`sharedSpace(id)` と同じ「設定にない共用領域です: <id>」になるのかが、仕様に書かれていません。] 今の実装は、自領域かどうかの判定で先に拒否するので、5.8 の文（`a` に束縛していれば「共用領域 nope の使用は許可されていません（機能ID: a）」）になります。
+- このクラスでは ◯ が付かない行：
+  - IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）
+  - OU-2.10（閉じたときの拒否の文）
+- 仕様 10.2 のうち、このクラスに列のないもの：
+  - 15（`sharedSpace(id)` は、使ってよくない機能ID・束縛なしでもハンドルを返す。設定にない ID などは拒否）：`SharedSpaceInitTest.sharedSpaceReturnsHandleRegardlessOfPermission`（束縛なし・使ってよい `a`・使ってよくない `c` で、ハンドルを返す）と `rejectsUndefinedIdsAndCrossKindLookups`（設定にない ID・機能ID・`@temp` は文まで、null は例外の型だけ。どれも `a` に束縛）で確かめています。束縛なしで、拒否される ID を渡す組み合わせは、どのテストクラスにも列がありません。
+  - 16（`new SharedSpace(null)`・`new SharedSpace("")` の例外、`FunctionSpace` との区別）：`SharedSpaceInitTest.handleValidatesIdAndDiffersFromFunctionSpace` で、3 つとも確かめています。

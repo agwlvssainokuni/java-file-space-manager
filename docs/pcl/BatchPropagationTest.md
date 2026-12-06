@@ -1,0 +1,60 @@
+# マトリクス型 PCL：`BatchPropagationTest`（バッチでの機能ID の伝播）
+
+対象：`src/test/java/cherry/filespace/BatchPropagationTest.java`
+仕様：`docs/specification.md` 9.2、10.9 の 6・7（`docs/design-notes.md` 6.1）
+
+プラットフォームスレッドで機能ID を `ScopedValue`（`ExecutionContext.FUNCTION_ID`）に束縛し、`PropagationWorkload.process` を呼びます。1 回の処理は、`FileSpaceManager` を開き、`currentSpace()` で自分の機能ID領域を得て、一時領域を 2 つ払い出し、1 つ目に書いたファイルを 2 つ目へ copy し、自分の機能ID領域の `results/` へ move して読み返し、処理中に見えた機能ID を返して閉じます。行は大項目（太字）と詳細項目（└）の階層に分け、◯ は詳細項目にだけ付けます。
+
+## 1. マトリクス型PCL
+
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[機能ID]** |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 有効（`FUNC_INGEST` に束縛） | ◯ | ◯ |   | ◯ | ◯ |   |
+| IN | IN-1.2 | └ 有効（`FUNC_SFTP_A_ROOT` に束縛） | ◯ |   | ◯ | ◯ |   |   |
+| IN | IN-1.3 | └ 無効（束縛のスコープを抜けた後） |   |   |   |   |   | ◯ |
+| IN | IN-2 | **[スレッド]** |   |   |   |   |   |   |
+| IN | IN-2.1 | └ プラットフォームスレッド |   |   |   |   |   |   |
+| IN | IN-2.1.1 | 　└ 呼び出し元の 1 スレッド |   |   |   |   | ◯ | ◯ |
+| IN | IN-2.1.2 | 　└ 2 スレッドで同時に、異なる機能ID | ◯ | ◯ | ◯ | ◯ |   |   |
+| IN | IN-2.2 | └ 仮想スレッド |   |   |   |   |   |   |
+| IN | IN-2.3 | └ 束縛したスレッドから、別のスレッドへ処理を渡す |   |   |   |   |   |   |
+| IN | IN-3 | **[処理の内容]** |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 1 回の処理（一時領域 2 つの払い出し・書き・copy・move・読み・close） | ◯ | ◯ | ◯ | ◯ | ◯ |   |
+| IN | IN-3.2 | └ 同じ処理を 1 スレッドで 10 回くり返す | ◯ | ◯ | ◯ | ◯ |   |   |
+| OU | OU-1 | **[成功]** |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 処理が例外なく終わる | ◯ |   |   |   |   |   |
+| OU | OU-1.2 | └ 処理中に見える機能ID が、束縛したものと同じ（途中で変わらない） |   | ◯ | ◯ |   | ◯ |   |
+| OU | OU-1.3 | └ 自分の機能ID領域の結果が、すべて自分の処理のもの（件数・名前・内容） |   | ◯ | ◯ |   |   |   |
+| OU | OU-1.4 | └ プラットフォームスレッドで動く | ◯ |   |   |   |   |   |
+| OU | OU-2 | **[一時領域]** |   |   |   |   |   |   |
+| OU | OU-2.1 | └ 払い出した一時領域の ID がすべて異なる（件数が合う） |   |   |   | ◯ |   |   |
+| OU | OU-2.2 | └ 処理の後に、一時領域がすべて消えている |   |   |   | ◯ |   |   |
+| OU | OU-3 | **[束縛の範囲]** |   |   |   |   |   |   |
+| OU | OU-3.1 | └ スコープを抜けると、機能ID は束縛されていない |   |   |   |   |   | ◯ |
+| OU | OU-3.2 | └ 別のスレッドへは伝わらない |   |   |   |   |   |   |
+
+## 2. 列（チェック項目）とJUnitテストの対応表
+
+- C01: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（両方のジョブ） — 2 つのプラットフォームスレッドの処理が、例外なく終わる
+- C02: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` のジョブ） — 処理中の機能ID が変わらず、自分の機能ID領域の結果は 10 件とも自分のもの
+- C03: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` のジョブ） — 同上
+- C04: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（一時領域） — 40 個の一時領域が払い出され、すべて消えている
+- C05: `bindingDoesNotLeakOutsideTheScope`（スコープの中） — 処理中に束縛した機能ID が見える
+- C06: `bindingDoesNotLeakOutsideTheScope`（スコープを抜けた後） — 機能ID は束縛されていない
+
+## 3. 変換メモ・抜け漏れ/要確認事項
+
+- 階層ごとに見た偏り：
+  - [機能ID]：束縛のない状態（IN-1.3）は、束縛が漏れないことを見る C06 だけで、束縛なしで処理を呼ぶ列はありません。
+  - [スレッド]：IN-2.2（仮想スレッド）は `WebPropagationTest` の範囲です。IN-2.3（別のスレッドへ渡す）には列がありません。
+  - [束縛の範囲]：OU-3.2 が空です。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。2 メソッドで 6 列です。C01〜C04 は 1 回の実行の結果を、検証の単位（全体の成否・機能IDごとの結果・一時領域）ごとに分けています。
+- C01 の OU-1.4 は、スレッドの中の `assertFalse(isVirtual())` の失敗を `failure` に集めて、`assertNull(failure.get())` で見ています。
+- アサーションの弱い列：
+  - C02・C03 の OU-1.3 は、自分の機能ID領域の `results/` の中だけを見ています。相手の機能ID領域にファイルを作っていないことは、相手の列の検証（相手の領域の結果がすべて相手のもの）で間接に分かります。
+  - C04 の OU-2.1 は、ID の数（40）で見ていて、どの処理が払い出したかは区別していません。
+  - C05 は、処理の戻り値（処理中の機能ID）だけを見ていて、ファイルの結果は見ていません。
+- このクラスでは ◯ が付かない行：
+  - IN-2.2（仮想スレッド）：`WebPropagationTest.concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace` で確かめています（範囲：仮想スレッドの実行器で動く `HttpServer` に、2 つの機能ID の 30 件のリクエストを同時に送る。処理は同じ `PropagationWorkload.process`）。
+  - IN-2.3・OU-3.2（別のスレッドへは伝わらない、仕様 9.2）：どのテストクラスにも列がありません（`ExecutionContextTest` にもありません）。束縛したスレッドから別のスレッドへ処理を渡し、そこで機能ID が束縛されていないことを確かめる列がありません。
