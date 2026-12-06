@@ -1,53 +1,66 @@
 # マトリクス型 PCL：`SpecialFileTest`（通常のファイルでない対象）
 
 対象：`src/test/java/cherry/filespace/SpecialFileTest.java`
-仕様：`docs/specification.md` 6.4、10.7
+仕様：`docs/specification.md` 6.4、7.7、7.8、10.7
 
-基盤が扱う対象は、通常のファイルとディレクトリだけです。このクラスは、`newInputStream` / `newOutputStream` が通常のファイル以外（ディレクトリ・FIFO）を開かずに拒否すること、FIFO でもブロックしないことを確かめます。行は大項目（太字）と詳細項目（└）の階層に分け、◯ は詳細項目にだけ付けます。テストの前提は次のとおりです。
+基盤が扱う対象は、通常のファイルとディレクトリだけです。このクラスは、読み書き（`newInputStream`・`readAllBytes`・`newOutputStream`・`write`）が通常のファイル以外（ディレクトリ・FIFO）を開かずに拒否すること、FIFO でもブロックしないこと、配下に FIFO があるディレクトリの copy / move が失敗して送信先に何も残さないことを確かめます。行は大項目（太字）と詳細項目（└）の階層に分け、◯ は詳細項目にだけ付けます。テストの前提は次のとおりです。
 
-- 機能ID `FUNC_INGEST` を束縛し、その機能ID領域を使います。
-- FIFO は `mkfifo` コマンドで作ります。POSIX でない環境、`mkfifo` が使えない環境では、FIFO の 2 メソッドをスキップします（`assumeTrue`）。
+- 機能ID `FUNC_INGEST` を束縛し、その機能ID領域を使います。copy / move の送信先は `FUNC_SFTP_A_ROOT` の領域です（`FUNC_INGEST` → `FUNC_SFTP_A_ROOT` は `COPY`・`MOVE`）。
+- FIFO は `mkfifo` コマンドで作ります。POSIX でない環境、`mkfifo` が使えない環境では、FIFO を使うメソッドをスキップします（`assumeTrue`）。
 - 「ブロックしない」は、`assertTimeoutPreemptively` で 5 秒以内に終わることとして確かめます。
+- 別ファイルシステムへの move は、移動を別ファイルシステムとして扱う `AtomicMover`（`SpaceTestSupport.CROSS_FS`）で模します。
 
 ## 1. マトリクス型PCL
 
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[機能ID]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-1.1 | └ 有効（設定にある機能ID に束縛） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-2 | **[操作の対象（直接操作・一覧）]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-2.1 | └ 自分の機能ID領域 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-3 | **[ファイルの種類]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1 | └ 通常のファイル |   |   |   |   |   |   |   |   |   |
-| IN | IN-3.1.1 | 　└ まだない（新規作成） | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.1.2 | 　└ 既にある | ◯ |   |   |   |   |   |   |   |   |
-| IN | IN-3.2 | └ ディレクトリ |   | ◯ | ◯ | ◯ |   |   |   |   |   |
-| IN | IN-3.3 | └ FIFO |   |   |   |   | ◯ | ◯ | ◯ |   |   |
-| IN | IN-3.4 | └ 領域内の FIFO を指す、領域内のシンボリックリンク |   |   |   |   |   |   |   | ◯ | ◯ |
-| IN | IN-3.5 | └ デバイスなど、そのほかの特殊ファイル |   |   |   |   |   |   |   |   |   |
-| IN | IN-4 | **[操作]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1 | └ 読み（`newInputStream` / `readAllBytes`） |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.1.1 | 　└ `newInputStream` | ◯ | ◯ |   |   | ◯ |   |   | ◯ |   |
-| IN | IN-4.1.2 | 　└ `readAllBytes` |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.2 | └ 書き（`newOutputStream` / `write`） |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.2.1 | 　└ `newOutputStream`（`overwrite` = true） |   |   | ◯ |   |   | ◯ |   |   | ◯ |
-| IN | IN-4.2.2 | 　└ `newOutputStream`（`overwrite` = false） | ◯ |   |   | ◯ |   |   | ◯ |   |   |
-| IN | IN-4.2.3 | 　└ `write` |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.3 | └ `listFiles`（親ディレクトリの一覧） |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.4 | └ `copy`（送信元の走査） |   |   |   |   |   |   |   |   |   |
-| IN | IN-4.5 | └ `delete` |   |   |   |   |   |   |   |   |   |
-| IN | IN-5 | **[実行環境]** |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.1 | └ POSIX で `mkfifo` が使える（使えなければスキップ） |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1 | **[成功]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.1 | └ 書いた内容を読み出せる | ◯ |   |   |   |   |   |   |   |   |
-| OU | OU-1.2 | └ `listFiles` の一覧に含まれない |   |   |   |   |   |   |   |   |   |
-| OU | OU-1.3 | └ `delete` で消える |   |   |   |   |   |   |   |   |   |
-| OU | OU-2 | **[拒否]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-2.1 | └ `SpaceAccessDeniedException` になる |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2.2 | └ ブロックせず、5 秒以内に返る |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-2.3 | └ `SpaceIoException`（原因 `FileSystemException`）になる |   |   |   |   |   |   |   |   |   |
-| OU | OU-3 | **[対象の状態]** |   |   |   |   |   |   |   |   |   |
-| OU | OU-3.1 | └ 対象（ディレクトリ・FIFO）が残る |   |   | ◯ | ◯ |   | ◯ | ◯ |   |   |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[機能ID]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-1.1 | └ 有効（設定にある機能ID に束縛） | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-2 | **[操作の対象・送信元]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-2.1 | └ 自分の機能ID領域 | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-3 | **[送信先（copy / move）]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-3.1 | └ 他の機能ID領域（F → X のルールで `COPY`・`MOVE` を許可） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| IN | IN-4 | **[ファイルの種類]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1 | └ 通常のファイル |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1.1 | 　└ まだない（新規作成） | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.1.2 | 　└ 既にある | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.2 | └ ディレクトリ |   | ◯ | ◯ | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-4.3 | └ FIFO |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |   |   |   |   |
+| IN | IN-4.4 | └ 領域内の FIFO を指す、領域内のシンボリックリンク |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ | ◯ | ◯ |   |   |
+| IN | IN-4.5 | └ 配下に FIFO があるディレクトリ（ほかに通常のファイルもある） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| IN | IN-4.6 | └ デバイスなど、そのほかの特殊ファイル |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5 | **[操作]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1 | └ 読み（`newInputStream` / `readAllBytes`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.1.1 | 　└ `newInputStream` | ◯ | ◯ |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |   |
+| IN | IN-5.1.2 | 　└ `readAllBytes` |   |   |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |   |
+| IN | IN-5.2 | └ 書き（`newOutputStream` / `write`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2.1 | 　└ `newOutputStream`（`overwrite` = true） |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   | ◯ |   |   |   |
+| IN | IN-5.2.2 | 　└ `newOutputStream`（`overwrite` = false） | ◯ |   |   | ◯ |   |   |   | ◯ |   |   |   |   |   |   |   |   |
+| IN | IN-5.2.3 | 　└ `write`（`overwrite` = true） |   |   |   |   |   |   |   |   | ◯ |   |   |   |   | ◯ |   |   |
+| IN | IN-5.2.4 | 　└ `write`（`overwrite` = false） |   |   |   |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |
+| IN | IN-5.3 | └ `listFiles`（親ディレクトリの一覧） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.4 | └ `copy`（送信元の走査） |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| IN | IN-5.5 | └ 別ファイルシステムへの `move`（コピーに切り替えた走査） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| IN | IN-5.6 | └ `delete` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-6 | **[実行環境]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-6.1 | └ POSIX で `mkfifo` が使える（使えなければスキップ） |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-6.2 | └ 移動を、別ファイルシステムとして扱う `AtomicMover`（`CROSS_FS`） |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |
+| OU | OU-1 | **[成功]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.1 | └ 書いた内容を読み出せる | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.2 | └ `listFiles` の一覧に含まれない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-1.3 | └ `delete` で消える |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2 | **[拒否・失敗]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-2.1 | └ `SpaceAccessDeniedException` になる |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |   |   |
+| OU | OU-2.2 | └ ブロックせず、5 秒以内に返る |   |   |   |   | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-2.3 | └ `SpaceIoException` になる |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-2.4 | └ 原因が `FileSystemException` |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |
+| OU | OU-3 | **[対象・送信元の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-3.1 | └ 対象（ディレクトリ・FIFO）が残る |   |   | ◯ | ◯ |   |   | ◯ | ◯ | ◯ | ◯ |   |   |   | ◯ | ◯ | ◯ |
+| OU | OU-3.2 | └ FIFO を指すリンクが残る |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ |   |   |
+| OU | OU-3.3 | └ 送信元のディレクトリの、通常のファイルが残る |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-4 | **[書き込み先・送信先の状態]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| OU | OU-4.1 | └ 送信先に何もできない |   |   |   |   |   |   |   |   |   |   |   |   |   |   | ◯ | ◯ |
+| OU | OU-4.2 | └ 一時名のもの（予約接頭辞の名前）が残らない |   |   |   |   |   |   |   |   | ◯ | ◯ |   |   |   |   | ◯ | ◯ |
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
@@ -56,26 +69,34 @@
 - C03: `directoryIsRejectedForInputAndOutput`（`newOutputStream`、上書き） — ディレクトリには書けず、ディレクトリが残る
 - C04: `directoryIsRejectedForInputAndOutput`（`newOutputStream`、新規） — 同じく書けず、ディレクトリが残る
 - C05: `fifoIsRejectedWithoutBlocking`（`newInputStream`） — FIFO はブロックせずに拒否する
-- C06: `fifoIsRejectedWithoutBlocking`（`newOutputStream`、上書き） — 書き込みもブロックせずに拒否し、FIFO が残る
-- C07: `fifoIsRejectedWithoutBlocking`（`newOutputStream`、新規） — 同じくブロックせずに拒否し、FIFO が残る
-- C08: `symbolicLinkToFifoInsideSpaceIsRejected`（`newInputStream`） — FIFO を指すリンクも読めない
-- C09: `symbolicLinkToFifoInsideSpaceIsRejected`（`newOutputStream`、上書き） — FIFO を指すリンクにも書けない
+- C06: `fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking`（`readAllBytes`） — `readAllBytes` も FIFO をブロックせずに拒否する
+- C07: `fifoIsRejectedWithoutBlocking`（`newOutputStream`、上書き） — 書き込みもブロックせずに拒否し、FIFO が残る
+- C08: `fifoIsRejectedWithoutBlocking`（`newOutputStream`、新規） — 同じくブロックせずに拒否し、FIFO が残る
+- C09: `fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking`（`write`、上書き） — `write` もブロックせずに拒否し、FIFO が残り、一時名のものも残らない
+- C10: `fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking`（`write`、新規） — 同じくブロックせずに拒否し、FIFO が残り、一時名のものも残らない
+- C11: `symbolicLinkToFifoInsideSpaceIsRejected`（`newInputStream`） — FIFO を指すリンクも読めない
+- C12: `symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite`（`readAllBytes`） — FIFO を指すリンクは `readAllBytes` でも読めない
+- C13: `symbolicLinkToFifoInsideSpaceIsRejected`（`newOutputStream`、上書き） — FIFO を指すリンクにも書けない
+- C14: `symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite`（`write`、上書き） — FIFO を指すリンクには `write` でも書けず、FIFO とリンクが残る
+- C15: `copyOfDirectoryContainingFifoFails` — 配下に FIFO があるディレクトリの copy は `SpaceIoException` になり、送信先には何も残らない
+- C16: `moveAcrossFileSystemsOfDirectoryContainingFifoFails` — 別ファイルシステムへの move でも `SpaceIoException` になり、送信先には何も残らず、送信元は残る
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
-  - [操作]：`newInputStream` と `newOutputStream` だけです。仕様 6.4 の表にある `readAllBytes`・`write`・`listFiles`・`copy`・`delete`（IN-4.1.2・IN-4.2.3・IN-4.3〜4.5）は、このクラスに列がありません。
-  - [ファイルの種類]：ディレクトリ・FIFO・FIFO を指すリンクは列があります。デバイスなど、そのほかの特殊ファイル（IN-3.5）はありません。
-  - [操作] × [ファイルの種類]：FIFO を指すリンク（IN-3.4）への `newOutputStream` は、`overwrite` = true（C09）だけです。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。4 メソッドで 9 列です。C01 は、書いた結果を読む一連の流れなので、分けずに 1 列にしています。
-- `assertTimeoutPreemptively`（OU-2.2）は、1 つの `@Test` の中の 3 つ（または 2 つ）の操作をまとめて 5 秒で囲んでいます。各列には ◯ を付けていますが、個々の操作の時間は区別できません。
-- 「対象が残る」（OU-3.1）は、テストの最後に 1 回だけ確かめます。読みの列（C02・C05）には付けず、書きの列にだけ付けています。FIFO を指すリンクの列（C08・C09）では、FIFO とリンクが残ることを確かめていません。
-- `fifoIsRejectedWithoutBlocking` の「FIFO が作られていること」の assert は、テストの前提の確認なので列にしていません。
+  - [操作]：IN-5.3（`listFiles`）と IN-5.6（`delete`）には列がありません。仕様 6.4 の表のうち、`listFiles` が FIFO を一覧に含めないこと（OU-1.2）と、`delete` で FIFO を消せること（OU-1.3）は確かめていません。
+  - [ファイルの種類]：ディレクトリ・FIFO・FIFO を指すリンク・配下に FIFO があるディレクトリは列があります。デバイスなど、そのほかの特殊ファイル（IN-4.6）はありません。
+  - [操作] × [ファイルの種類]：ディレクトリ（IN-4.2）は `newInputStream`・`newOutputStream` だけです。FIFO を指すリンク（IN-4.4）への書きは、`overwrite` = true（C13・C14）だけです。
+  - [送信先]：copy / move の送信先は、他の機能ID領域（IN-3.1）だけです。同じファイルシステムの中の move（名前の変更で済む場合）に、配下に FIFO があるディレクトリを渡す組み合わせは、列がありません。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。8 メソッドで 16 列です。C01 は、書いた結果を読む一連の流れなので、分けずに 1 列にしています。
+- `assertTimeoutPreemptively`（OU-2.2）は、1 つの `@Test` の中の複数の操作をまとめて 5 秒で囲んでいます。各列には ◯ を付けていますが、個々の操作の時間は区別できません。
+- 「対象が残る」（OU-3.1）・「リンクが残る」（OU-3.2）・「一時名のものが残らない」（OU-4.2）は、テストの最後に 1 回だけ確かめます。読みの列には付けず、書きの列にだけ付けています。`symbolicLinkToFifoInsideSpaceIsRejected`（C11・C13）では、FIFO とリンクが残ることを確かめていません。
+- 各メソッドの「FIFO が作られていること」の assert は、テストの前提の確認なので列にしていません。
 - アサーションの弱い列：
-  - C05〜C09：環境によってはスキップされます。スキップされた実行では、この 5 列は確かめていないことになります。
+  - C05〜C16：環境によってはスキップされます。スキップされた実行では、この 12 列は確かめていないことになります。
+  - C16：`SpaceIoException` の型だけで、原因（OU-2.4）は確かめていません。
   - C01：通常のファイルの新規作成と読み込みだけで、既にある通常のファイルへの上書き（`overwrite` = true）は確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-4.1.2（`readAllBytes`）：ディレクトリは `BytesOperationsTest.readAllBytesRejectsDirectory` で確かめています。FIFO と、FIFO を指すリンクは、どのテストクラスにも列がありません。
-  - IN-4.2.3（`write`）：ディレクトリは `BytesOperationsTest.writeRejectsOtherFunctionSpaceAndDirectory` で確かめています（`overwrite` = true・false）。FIFO と、FIFO を指すリンクは、どのテストクラスにも列がありません。
-  - IN-4.3・OU-1.2（`listFiles` が FIFO を含めない）、IN-4.4・OU-2.3（copy の走査で FIFO に当たると `SpaceIoException`）、IN-4.5・OU-1.3（FIFO の `delete`）：テストのソースを `mkfifo`・`FIFO`・`isOther` で探したかぎり、このクラスのほかに見当たりません。
-  - IN-3.5（デバイスなど）
+  - IN-4.2 × IN-5.1.2・IN-5.2.3・IN-5.2.4（ディレクトリへの `readAllBytes`・`write`）：`BytesOperationsTest.readAllBytesRejectsDirectory` と `BytesOperationsTest.writeRejectsOtherFunctionSpaceAndDirectory`（`overwrite` = true・false）で確かめています。
+  - IN-5.3・OU-1.2（`listFiles` が FIFO を含めない）、IN-5.6・OU-1.3（FIFO の `delete`）：テストのソースを `mkfifo`・`isOther` で探したかぎり、このクラスのほかに見当たりません。どのテストクラスにも列がありません。
+  - IN-4.6（デバイスなど）

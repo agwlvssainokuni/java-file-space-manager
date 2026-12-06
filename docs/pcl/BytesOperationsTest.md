@@ -116,6 +116,6 @@
   - C18 では、`write` の確定に使う一時名が他の機能ID領域に残っていないことは見ていません（`reservedEntries` は `FUNC_INGEST` の側だけです）。
   - C21 は、他の機能ID領域に `a.txt` ができていないことを見ていません。
 - このクラスでは ◯ が付かない行：
-  - IN-3.4（領域ルートへの `write` は `SpaceAccessDeniedException`、仕様 6.7）：どのテストクラスにも列がありません。`newOutputStream` に領域ルートを渡す列もありません。
-  - IN-3.7（FIFO など）：`SpecialFileTest.fifoIsRejectedWithoutBlocking` で確かめているのは `newInputStream`・`newOutputStream` だけです。`readAllBytes`・`write` に FIFO を渡す組み合わせは、どのテストクラスにも列がありません。
+  - IN-3.4（領域ルートへの `write` は `SpaceAccessDeniedException`、仕様 6.7）：`FileOperationsTest.writingToSpaceRootIsDenied` で確かめています（範囲：`write`・`newOutputStream` を、サブパスのある領域のルートには `overwrite` = true・false、サブパスが空の領域のルートには true だけ。ルートと中身が変わらず、一時名のものが残らないことも）。
+  - IN-3.7（FIFO など）：`readAllBytes`・`write`（`overwrite` = true・false）に FIFO を渡す組み合わせは、`SpecialFileTest.fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking` で確かめています（ブロックしないこと、FIFO が残り一時名のものが残らないことも）。FIFO を指す領域内のリンクは、`SpecialFileTest.symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite` です（`write` は `overwrite` = true だけ）。どちらも、POSIX で `mkfifo` が使える環境だけです。
   - IN-7.2・IN-7.3（`overwrite` = false の確定で、ハードリンクを使えない・直前に別の主体が作る）：同じ付け替えを、`copy` では `AtomicCopyTest.fileCopyFallsBackWhenHardLinkUnsupported`・`interruptBeforeFileInstallKeepsIntrudersFile`・`interruptBeforeFallbackCheckKeepsIntrudersFile` で確かめています。`write` での確定は、どのテストクラスにも列がありません（`AtomicCopyTest` は `write` を呼びません）。

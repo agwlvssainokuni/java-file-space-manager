@@ -172,7 +172,7 @@ F は現在の機能ID、X・Y は相手の機能ID領域の機能ID です。�
   - C19〜C25・C28〜C33：拒否の後の状態は `@AfterEach`（領域外）だけで確かめています。どれもリンクの先が `outside` なので、`@AfterEach` で足ります。
 - このクラスでは ◯ が付かない行：
   - IN-2.3・IN-4.3（自分の一時領域を対象・送信先にした境界の検査）
-  - IN-2.5・IN-3.5・IN-4.5（共用領域の境界の検査）：共用領域で確かめているのは、検証を経ない `SpacePath` の拒否（`SharedSpaceAccessTest.forgedPathIsRejected`）と、領域ルートの `delete` の拒否（`SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose`）だけです。共用領域の中の、領域外を指すリンクの検査（対象・送信元・送信先）は、どのテストクラスにも列がありません。
+  - IN-2.5・IN-3.5・IN-4.5（共用領域の境界の検査）：共用領域で確かめているのは、検証を経ない `SpacePath` の拒否（`SharedSpaceAccessTest.forgedPathIsRejected`）と、領域ルートの `delete` の拒否（`SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose`）だけです。共用領域の中の、領域外を指すリンクの検査（対象・送信元・送信先）は、`SharedSpaceSymlinkTest` で確かめています（範囲：領域外のファイル・ディレクトリと、使ってよくない機能ID領域のルートを指すリンク。読み・書き・一覧・`createDirectories`・`delete`・copy / move。リンクの `delete` がリンク自体だけを消すことも）。
   - IN-7.4・IN-7.5（10.1 の 4）：`SpacePathTest.rejectsInvalidPatterns`（10 値すべて）と `allowsDotsInsideNames`（`a..b/.hidden/c...`）で確かめています。範囲は `Space#path` です。`SpacePath#resolve` では、`SpacePathTest.resolveValidatesChild` が一部の値（`./a`・`a//b`・`a/`・`a\b`）だけを確かめています。
   - IN-8.7・OU-1.4（10.1 の 17、領域内を指すリンク）：`FileOperationsTest.symbolicLinkInsideSpaceIsUsable` で確かめています（範囲：ファイルを指すリンクの読み、ディレクトリを指すリンクの `listFiles`（件数だけ）と `delete`（リンクだけが消える））。ファイルを指すリンクへの書きは、`BytesOperationsTest.writeWithOverwriteThroughSymlinkReplacesTarget` で確かめています。
   - IN-8.8（領域内の存在しないパスを指すリンク。仕様 6.2）：テストのソースを `dangling` で探したかぎり、このクラスのほかに見当たりません。
