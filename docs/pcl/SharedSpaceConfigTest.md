@@ -147,7 +147,7 @@
 - 1 つの `@Test` に入っている独立した検証を、列に分けました。15 メソッドで 41 列です。パラメータ化テストは値ごとに分けています（`definitionRejectsInvalidId` が C05〜C09、`definitionRejectsInvalidSubPath` が C12〜C19、`rejectsFunctionIdsThatAreNotDefinedFunctions` が C28〜C30）。
 - C05〜C22、C25〜C27、C31〜C36、C40・C41 は例外の型だけを確かめています。特に `FileSpacesConfig` の検証（C25〜C27、C31〜C36、C40・C41）は、文を見ていないので、意図した検証で拒否されたかを区別できません。
 - C12〜C19 は、仕様 4.1 では原因（`InvalidSpacePathException`）を決めていないので（`SharedSpaceDefinition` の表は「`IllegalArgumentException`」だけ）、型だけで仕様どおりです。
-- C02 は `sharedSpaces()` のリストだけです。`FileSpacesConfig` の他のリストの変更不可は `FileSpacesConfigTest` の範囲です。
+- C02 は `sharedSpaces()` のリストだけです。`FileSpacesConfig` の他のリストの変更不可は、`FileSpacesConfigTest.listsAreUnmodifiable`（`transfers()`）と `FileSpacesConfigTest.everyListAccessorIsUnmodifiable`（`baseDirectories()`・`spaces()`・`sharedSpaces()`）で確かめています。共用領域のリストが null、または null の要素を含む場合の拒否は、`FileSpacesConfigTest.configRejectsNullListsAndNullElements` でも確かめています。
 - C37 は受理されたことを、共用領域の数（1）でしか確かめていません。
 - このクラスでは ◯ が付かない行：
   - IN-4.1、IN-5.1、IN-5.2、IN-8.2、IN-11.2.1、IN-11.3.1、IN-11.3.2

@@ -74,7 +74,7 @@
 - C06〜C08 は、POSIX の権限が使えない環境と root 権限の環境では、`assumeTrue` でスキップされます。
 - アサーションの弱い列：
   - C04 は、例外が出ないことしか確かめていません。
-  - C05 は、`newOutputStream` と `newInputStream` だけです。`readAllBytes`・`write`・`createDirectories`・`delete`・`listFiles` を束縛なしで一時領域に使うこと（仕様 5.6）は、このクラスでは確かめていません。
+  - C05 は、`newOutputStream` と `newInputStream` だけです。`readAllBytes`・`write`・`createDirectories`・`delete`・`listFiles` を束縛なしで一時領域に使うこと（仕様 5.6）は、`TempSpacePermissionTest.ownTempSupportsEveryDirectOperationWithoutFunctionId` で確かめています。
   - C09 は、例外の型だけを確かめています。
 - このクラスでは ◯ が付かない行：
   - IN-1.1（束縛ありで払い出す）・IN-1.3（設定にない値に束縛して払い出す）

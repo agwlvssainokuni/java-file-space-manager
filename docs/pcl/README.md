@@ -19,7 +19,7 @@
 | アクセス制御 | [AccessControlTest](AccessControlTest.md) | 機能ID領域・一時領域のアクセス制御 | 26 | 50 / 14 |
 | | [ExecutionContextTest](ExecutionContextTest.md) | 実行コンテキストと領域ハンドル | 19 | 32 / 7 |
 | | [TransferPolicyTest](TransferPolicyTest.md) | 許可テーブル | 20 | 24 / 5 |
-| | [TempSpacePermissionTest](TempSpacePermissionTest.md) | 一時領域が絡む権限の判定 | 23 | 37 / 10 |
+| | [TempSpacePermissionTest](TempSpacePermissionTest.md) | 一時領域が絡む権限の判定 | 28 | 45 / 12 |
 | | [TempSpaceLifecycleTest](TempSpaceLifecycleTest.md) | 一時領域の払い出しと削除 | 9 | 25 / 16 |
 | | [SharedSpaceAccessTest](SharedSpaceAccessTest.md) | 共用領域の直接操作 | 49 | 35 / 18 |
 | | [SharedSpaceTransferTest](SharedSpaceTransferTest.md) | 共用領域が絡む copy / move | 34 | 42 / 13 |
@@ -27,14 +27,14 @@
 | | [SharedSpaceSymlinkTest](SharedSpaceSymlinkTest.md) | 共用領域の中の、領域外を指すリンク | 26 | 37 / 13 |
 | | [SpacePathTest](SpacePathTest.md) | 領域内パスの検証と操作 | 91 | 59 / 27 |
 | | [ForgedSpacePathTest](ForgedSpacePathTest.md) | 検証を経ない `SpacePath` | 26 | 36 / 13 |
-| | [SpecialFileTest](SpecialFileTest.md) | 通常のファイルでない対象 | 16 | 31 / 16 |
-| ファイル操作 | [FileOperationsTest](FileOperationsTest.md) | ファイル操作 | 30 | 41 / 27 |
-| | [BytesOperationsTest](BytesOperationsTest.md) | 全部読む・全部書く | 24 | 37 / 25 |
-| | [CopyMoveTest](CopyMoveTest.md) | copy / move | 20 | 35 / 20 |
-| | [AtomicCopyTest](AtomicCopyTest.md) | 一時名を経由するアトミックなコピー | 28 | 47 / 32 |
+| | [SpecialFileTest](SpecialFileTest.md) | 通常のファイルでない対象 | 18 | 31 / 17 |
+| ファイル操作 | [FileOperationsTest](FileOperationsTest.md) | ファイル操作 | 32 | 41 / 27 |
+| | [BytesOperationsTest](BytesOperationsTest.md) | 全部読む・全部書く | 28 | 39 / 26 |
+| | [CopyMoveTest](CopyMoveTest.md) | copy / move | 21 | 35 / 20 |
+| | [AtomicCopyTest](AtomicCopyTest.md) | 一時名を経由するアトミックなコピー | 29 | 47 / 33 |
 | 機能ID の伝播 | [WebPropagationTest](WebPropagationTest.md) | Web での機能ID の伝播 | 6 | 12 / 8 |
 | | [BatchPropagationTest](BatchPropagationTest.md) | バッチでの機能ID の伝播 | 8 | 16 / 14 |
-| 設定と初期化 | [FileSpacesConfigTest](FileSpacesConfigTest.md) | 設定の組み立てと構築時の検証 | 28 | 59 / 13 |
+| 設定と初期化 | [FileSpacesConfigTest](FileSpacesConfigTest.md) | 設定の組み立てと構築時の検証 | 56 | 72 / 14 |
 | | [SharedSpaceConfigTest](SharedSpaceConfigTest.md) | 共用領域の定義と設定の検証 | 41 | 65 / 12 |
 | | [FileSpacesInitTest](FileSpacesInitTest.md) | 領域ルートの初期化 | 9 | 22 / 9 |
 | | [SharedSpaceInitTest](SharedSpaceInitTest.md) | 共用領域の初期化とハンドルの取得 | 17 | 28 / 14 |

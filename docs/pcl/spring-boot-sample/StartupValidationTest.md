@@ -92,7 +92,7 @@
 - アサーションの弱い列：
   - C02 は、起動に成功することだけで、追加した接頭辞（`c`）の対応が設定に入ったことは確かめていません。
   - C03 は `shared-spaces` の既定値（空）を確かめていません（OU-2.7）。
-  - C09・C10 はスタックトレースの文字列で確かめていて、根本原因の型は確かめていません（C09 は、原因が `InvalidSpacePathException` であることをコメントで述べているだけ）。
+  - C09・C10 はスタックトレースの文字列で確かめていて、根本原因の型は確かめていません（C09 は、原因が `InvalidSpacePathException` であることをコメントで述べているだけ）。基盤では、規則違反のサブパスの `IllegalArgumentException` に原因 `InvalidSpacePathException` が付くことを、`FileSpacesConfigTest.invalidSubPathCarriesInvalidSpacePathCause` で確かめています。
 - このクラスでは ◯ が付かない行：
   - IN-2.1.3（`base-directory` が既にある）：どのテストクラスにも列がありません。このクラスと `FileApiIntegrationTest`・`SharedSpaceApiIntegrationTest` は、どれもまだない基底ディレクトリで起動します。
   - IN-2.6.2〜2.6.5（`shared-spaces` の定義）、OU-3.2.6（共用領域の設定の誤り）：正しい定義での起動（IN-2.6.2）は、`SharedSpaceApiIntegrationTest` が `application.yml` の `exchange` で起動し、`app/shared/exchange` に書けることで確かめています。誤りによる起動の失敗（IN-2.6.3〜2.6.5、OU-3.2.6）は、事例のテストに列がありません。基盤では、`function-ids` が空を `SharedSpaceConfigTest.definitionRejectsEmptySetAndNullElement`、`spaces` にない機能ID を `SharedSpaceConfigTest.rejectsFunctionIdsThatAreNotDefinedFunctions` で確かめています。`sub-path` を省いた場合（サブパスが null）は、基盤にも列がありません。

@@ -127,4 +127,5 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。一時
   - 機能ID が無効で、自分の一時領域 → 自分の一時領域（許可）：`TempSpacePermissionTest.withoutFunctionIdOnlyTempToTempIsAllowed`。copy だけで、move はありません。
   - 機能ID が無効で、自分の一時領域 ⇔ 機能ID領域（④で拒否）：同じテストで、一時領域 → `FUNC_INGEST` の copy、`FUNC_INGEST` → 一時領域の copy、一時領域 → `FUNC_SFTP_A_ROOT` の move を確かめています。
   - X の領域 → 自分の一時領域（X → F のルールで判定）：`TempSpacePermissionTest.otherFunctionToTempUsesReverseRule`。copy の許可と拒否だけで、move はありません。
-  - 機能ID が無効で、自分の一時領域への直接操作（許可）：`TempSpaceLifecycleTest.tempSpaceWorksWithoutFunctionId`。`newOutputStream`・`newInputStream` だけです。
+  - 機能ID が無効で、自分の一時領域への直接操作（許可）：`TempSpacePermissionTest.ownTempSupportsEveryDirectOperationWithoutFunctionId`（`createDirectories`・`newOutputStream`・`write`・`listFiles`・`newInputStream`・`readAllBytes`・`delete` のすべて）と、`TempSpaceLifecycleTest.tempSpaceWorksWithoutFunctionId`（`newOutputStream`・`newInputStream`）で確かめています。
+  - 自分の一時領域 ⇔ 自分の機能ID領域（ルールなしで許可）のディレクトリの copy / move：`TempSpacePermissionTest.directoriesMoveBetweenTempAndOwnFunctionWithoutRule`。このクラスの C16・C17 は、ファイルだけです。

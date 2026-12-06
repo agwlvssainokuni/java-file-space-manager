@@ -130,7 +130,7 @@
   - IN-1.5（接頭辞はあるが、どのエンドポイントにも当たらない URL）：どのテストクラスにも列がありません。README は、Spring MVC の標準の例外を `ResponseEntityExceptionHandler` がそれぞれの状態コードにするとしています。
   - IN-2.5（機能ID が束縛されないまま基盤を呼ぶ）：`FunctionIdFilter` は、機能ID が決まらなければ 404 にして後続を呼ばないので、事例の URL からは起こせません。例外の変換（500）だけを、`ApiExceptionHandlerTest.accessDeniedIs500WhenFunctionIdIsNotBound` で単独で確かめています。通しの列は、どのテストクラスにもありません。
   - IN-3.3（`..` 以外のパスの規則違反）：事例では、どのテストクラスにも列がありません。規則ごとの拒否（`InvalidSpacePathException`）は、基盤の `SpacePathTest.rejectsInvalidPatterns` で確かめています。
-  - IN-4.2.4（一覧の `dir` がない）：どのテストクラスにも列がありません。基盤でも、`FileOperationsTest.listFilesOnMissingOrNonDirectoryFails` は `SpaceIoException` の型だけを見ていて、原因（`NoSuchFileException`）は確かめていません。
+  - IN-4.2.4（一覧の `dir` がない）：事例では、どのテストクラスにも列がありません。基盤では、`FileOperationsTest.listFilesOnMissingOrNonDirectoryFails` で、`SpaceIoException`（原因 `NoSuchFileException`）になることを確かめています。
   - IN-5.1.3・IN-5.2.2・IN-5.3.3、OU-1.1.9（Spring MVC の標準の例外）
   - OU-1.1.8（500）：通しの列はありません。例外の変換だけを、`ApiExceptionHandlerTest` の `accessDeniedIs500WhenFunctionIdIsNotBound`・`otherIoFailureIs500WithoutCauseMessage`・`unexpectedExceptionIs500WithoutMessage` で確かめています。
   - OU-1.3.4（`detail` の定型の文）
