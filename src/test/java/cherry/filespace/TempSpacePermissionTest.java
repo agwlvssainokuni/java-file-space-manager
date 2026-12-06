@@ -29,6 +29,7 @@ import cherry.filespace.config.FileSpacesConfig;
 import cherry.filespace.config.TransferRule;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -110,6 +111,62 @@ class TempSpacePermissionTest extends SpaceTestSupport {
         }
         assertTrue(Files.exists(functionDir(FUNC_INGEST).resolve("t.txt")));
         assertFalse(Files.exists(functionDir(FUNC_SFTP_A_ROOT).resolve("t.txt")));
+    }
+
+    /**
+     * 自分の一時領域では、機能ID が無効でも、すべての直接操作と listFiles ができる（仕様 5.2・5.6）。
+     */
+    @Test
+    void ownTempSupportsEveryDirectOperationWithoutFunctionId() {
+        try (FileSpaceManager manager = spaces.openManager()) {
+            TempSpace temp = manager.createTempSpace();
+            manager.createDirectories(temp.path("dir/sub"));
+            write(manager, temp.path("dir/a.txt"), "a");
+            manager.write(temp.path("dir/b.txt"), new byte[] {1, 2}, false);
+
+            assertEquals(List.of(
+                    new SpaceEntry(temp.path("dir/a.txt"), SpaceEntry.EntryType.FILE, 1),
+                    new SpaceEntry(temp.path("dir/b.txt"), SpaceEntry.EntryType.FILE, 2),
+                    new SpaceEntry(temp.path("dir/sub"), SpaceEntry.EntryType.DIRECTORY, 0)),
+                    manager.listFiles(temp.path("dir")));
+            assertEquals("a", read(manager, temp.path("dir/a.txt")));
+            assertEquals(2, manager.readAllBytes(temp.path("dir/b.txt")).length);
+
+            manager.delete(temp.path("dir/a.txt"));
+            manager.delete(temp.path("dir/sub"));
+            assertEquals(List.of(new SpaceEntry(temp.path("dir/b.txt"), SpaceEntry.EntryType.FILE, 2)),
+                    manager.listFiles(temp.path("dir")));
+            manager.delete(temp.path("dir"));
+            assertEquals(List.of(), manager.listFiles(temp.rootPath()));
+        }
+    }
+
+    /** ディレクトリも、一時領域 ⇔ 自分の機能ID領域 の間で、許可ルールなしに copy / move できる（仕様 5.5）。 */
+    @Test
+    void directoriesMoveBetweenTempAndOwnFunctionWithoutRule() throws IOException {
+        writeRaw(functionDir(FUNC_INGEST).resolve("tree/a.txt"), "a");
+        writeRaw(functionDir(FUNC_INGEST).resolve("tree/sub/b.txt"), "b");
+        FileSpaces noRules = spacesWith(List.of());
+        try (FileSpaceManager manager = noRules.openManager()) {
+            runAs(FUNC_INGEST, () -> {
+                TempSpace temp = manager.createTempSpace();
+                manager.copy(ingest.path("tree"), temp.path("copied"));
+                manager.move(ingest.path("tree"), temp.path("moved"));
+                assertEquals("b", read(manager, temp.path("copied/sub/b.txt")));
+                assertEquals("b", read(manager, temp.path("moved/sub/b.txt")));
+
+                manager.copy(temp.path("copied"), ingest.path("back-copied"));
+                manager.move(temp.path("moved"), ingest.path("back-moved"));
+                assertEquals(List.of(new SpaceEntry(temp.path("copied"), SpaceEntry.EntryType.DIRECTORY, 0)),
+                        manager.listFiles(temp.rootPath()), "move した送信元は消え、copy した送信元は残る");
+            });
+        }
+        Path ingestDir = functionDir(FUNC_INGEST);
+        assertFalse(Files.exists(ingestDir.resolve("tree")), "move の送信元は消える");
+        assertEquals("a", Files.readString(ingestDir.resolve("back-copied/a.txt")));
+        assertEquals("b", Files.readString(ingestDir.resolve("back-copied/sub/b.txt")));
+        assertEquals("a", Files.readString(ingestDir.resolve("back-moved/a.txt")));
+        assertEquals("b", Files.readString(ingestDir.resolve("back-moved/sub/b.txt")));
     }
 
     /** 機能IDが未束縛なら、一時領域どうしだけを許可する。 */
