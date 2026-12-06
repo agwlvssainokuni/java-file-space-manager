@@ -42,21 +42,21 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（両方のジョブ） — 2 つのプラットフォームスレッドの処理が、例外なく終わる
-- C02: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` のジョブ） — 処理中の機能ID が変わらず、自分の機能ID領域の結果は 10 件とも自分のもの
-- C03: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` のジョブ） — 同上
-- C04: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（一時領域） — 40 個の一時領域が払い出され、すべて消えている
+- C01: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（両方のジョブ） — 2 つのプラットフォームスレッドの処理が、例外なく終わる。同じ失敗の記録を見るので 1 列（スレッドの中の失敗を集める → 失敗がない）
+- C02: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` のジョブ） — 処理中の機能ID が変わらず、自分の機能ID領域の結果は 10 件とも自分のもの。同じジョブの結果を見るので 1 列（処理中に見えた機能ID → 結果のファイルの件数・名前・内容）
+- C03: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` のジョブ） — 同上。同じジョブの結果を見るので 1 列（処理中に見えた機能ID → 結果のファイルの件数・名前・内容）
+- C04: `batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace`（一時領域） — 40 個の一時領域が払い出され、すべて消えている。一連の流れとして 1 列（処理の中の払い出し → ID の数 → 処理の後の一時領域のルート）
 - C05: `bindingDoesNotLeakOutsideTheScope`（スコープの中） — 処理中に束縛した機能ID が見える
 - C06: `bindingDoesNotLeakOutsideTheScope`（スコープを抜けた後） — 機能ID は束縛されていない
-- C07: `bindingDoesNotPropagateToOtherThreads`（プラットフォームスレッドへ渡す） — 渡した先では機能ID が束縛されておらず、`currentSpace()` も、束縛した機能ID の領域への書き込みも拒否される
-- C08: `bindingDoesNotPropagateToOtherThreads`（仮想スレッドへ渡す） — 同上
+- C07: `bindingDoesNotPropagateToOtherThreads`（プラットフォームスレッドへ渡す） — 渡した先では機能ID が束縛されておらず、`currentSpace()` も、束縛した機能ID の領域への書き込みも拒否される。一連の流れとして 1 列（束縛したスレッドで `currentSpace()` → 別のスレッドへ渡す → 渡した先の束縛の有無・`currentSpace()` の拒否・`write` の拒否 → ファイルができない）
+- C08: `bindingDoesNotPropagateToOtherThreads`（仮想スレッドへ渡す） — 同上。一連の流れとして 1 列（束縛したスレッドで `currentSpace()` → 別のスレッドへ渡す → 渡した先の束縛の有無・`currentSpace()` の拒否・`write` の拒否 → ファイルができない）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
   - [機能ID]：束縛のない状態（IN-1.3）は、束縛が漏れないことを見る C06 だけで、束縛なしで処理を呼ぶ列はありません。C07・C08 の渡した先のスレッドは束縛のない状態ですが、束縛したのは親のスレッドなので、IN-1.1 に ◯ を付けています。
   - [スレッド]：IN-2.2（仮想スレッド）で `PropagationWorkload.process` を動かすのは `WebPropagationTest` の範囲です。IN-2.3（別のスレッドへ渡す）は C07・C08 で、`ExecutorService#submit` だけです。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。3 メソッドで 8 列です。C01〜C04 は 1 回の実行の結果を、検証の単位（全体の成否・機能IDごとの結果・一時領域）ごとに分けています。C07・C08 は、渡す先の実行器ごとに分けています。
+- 1 つの `@Test` に入っている独立した検証は、列に分けています。3 メソッドで 8 列です。1 列にまとめた判断は対応表に書いています。C01〜C04 は 1 回の実行の結果を、検証の単位（全体の成否・機能IDごとの結果・一時領域）ごとに分けています。C07・C08 は、渡す先の実行器ごとに分けています。
 - C01 の OU-1.4 は、スレッドの中の `assertFalse(isVirtual())` の失敗を `failure` に集めて、`assertNull(failure.get())` で見ています。
 - アサーションの弱い列：
   - C02・C03 の OU-1.3 は、自分の機能ID領域の `results/` の中だけを見ています。相手の機能ID領域にファイルを作っていないことは、相手の列の検証（相手の領域の結果がすべて相手のもの）で間接に分かります。
@@ -64,4 +64,4 @@
   - C05 は、処理の戻り値（処理中の機能ID）だけを見ていて、ファイルの結果は見ていません。
   - C07・C08 の OU-3.3・3.4 は、例外の型だけを見ていて、拒否の文は確かめていません。OU-3.4 のファイルができないことは、2 列の後にまとめて 1 回だけ確かめます。
 - このクラスでは ◯ が付かない行：
-  - IN-2.2（仮想スレッド）：`WebPropagationTest.concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace` で確かめています（範囲：仮想スレッドの実行器で動く `HttpServer` に、2 つの機能ID の 30 件のリクエストを同時に送る。処理は同じ `PropagationWorkload.process`）。
+  - IN-2.2（仮想スレッド）：【他クラス】`WebPropagationTest.concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace` で確かめています（範囲：仮想スレッドの実行器で動く `HttpServer` に、2 つの機能ID の 30 件のリクエストを同時に送る。処理は同じ `PropagationWorkload.process`）。

@@ -38,10 +38,11 @@
 | IN | IN-5.1.3 | 　└ 共用領域にだけ、同じ相対パスのファイルがある |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-5.1.4 | 　└ ディレクトリである |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-5.2 | └ 一覧の `dir` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| IN | IN-5.2.1 | 　└ ファイルとサブディレクトリを含むディレクトリ |   | ◯ |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2.1 | 　└ ファイルとサブディレクトリを含むディレクトリ |   | ◯ |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-5.2.2 | 　└ 省略（共用領域のルート） |   |   |   |   |   |   |   | ◯ |   |   | ◯ | ◯ | ◯ |   |   |   |   |
 | IN | IN-5.2.3 | 　└ ファイル |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-5.2.4 | 　└ ない |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| IN | IN-5.2.5 | 　└ ファイルだけを含むディレクトリ |   |   |   |   |   |   | ◯ |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-6 | **[リクエスト]** |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-6.1 | └ `overwrite` |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | IN | IN-6.1.1 | 　└ 省略（`false`） | ◯ |   | ◯ |   | ◯ |   |   |   | ◯ |   |   |   |   | ◯ |   |   |   |
@@ -75,21 +76,21 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `permittedPrefixWritesAndReads` — 使ってよい機能ID は、共用領域に書いて読め、ファイルは `app/shared/exchange` に置かれる
-- C02: `permittedPrefixWritesNestedPathAndLists`（一覧） — 共用領域の一覧は、要素ごとの名前と種別の JSON を返す
-- C03: `permittedPrefixWritesNestedPathAndLists`（深い階層のファイルを読む） — 深い階層のパスに書いたファイルを読める
-- C04: `sharedSpaceIsSeparateFromFunctionSpace` — 共用領域に書いたファイルは、機能ID の領域の同じパスには現れない（404）
-- C05: `nonPermittedPrefixIs403ForWriteReadAndList`（書く） — 使ってよくない機能ID の書きは 403 で、ファイルはできない
-- C06: `nonPermittedPrefixIs403ForWriteReadAndList`（読む） — 使ってよくない機能ID の読みは 403
-- C07: `nonPermittedPrefixIs403ForWriteReadAndList`（`dir=deny` の一覧） — 使ってよくない機能ID の一覧は 403
+- C01: `permittedPrefixWritesAndReads` — 使ってよい機能ID は、共用領域に書いて読め、ファイルは `app/shared/exchange` に置かれる。一連の流れとして 1 列（書く → 読む → 置き場所のファイルを見る）
+- C02: `permittedPrefixWritesNestedPathAndLists`（一覧） — 共用領域の一覧は、要素ごとの名前と種別の JSON を返す。一連の流れとして 1 列（ファイルとサブディレクトリの中に書く → 一覧する）。一覧の assert は同じ一覧を見るので 1 列
+- C03: `permittedPrefixWritesNestedPathAndLists`（深い階層のファイルを読む） — 深い階層のパスに書いたファイルを読める。一連の流れとして 1 列（深い階層に書く → 読む）
+- C04: `sharedSpaceIsSeparateFromFunctionSpace` — 共用領域に書いたファイルは、機能ID の領域の同じパスには現れない（404）。一連の流れとして 1 列（共用領域に書く → 機能ID の領域の同じパスを読む）
+- C05: `nonPermittedPrefixIs403ForWriteReadAndList`（書く） — 使ってよくない機能ID の書きは 403 で、ファイルはできない。一連の流れとして 1 列（`report` で書く → 置き場所にファイルがないことを見る）
+- C06: `nonPermittedPrefixIs403ForWriteReadAndList`（読む） — 使ってよくない機能ID の読みは 403。一連の流れとして 1 列（`ingest` で書く → `report` で読む）
+- C07: `nonPermittedPrefixIs403ForWriteReadAndList`（`dir=deny` の一覧） — 使ってよくない機能ID の一覧は 403。一連の流れとして 1 列（`ingest` で `deny` の中に書く → `report` で一覧する）
 - C08: `nonPermittedPrefixIs403ForWriteReadAndList`（`dir` を省いた一覧） — 共用領域のルートの一覧も 403
 - C09: `undefinedSharedSpaceIs404`（書く） — 設定にない共用領域への書きは 404
 - C10: `undefinedSharedSpaceIs404`（読む） — 設定にない共用領域の読みは 404
 - C11: `undefinedSharedSpaceIs404`（一覧） — 設定にない共用領域の一覧は 404
 - C12: `undefinedSharedSpaceIs404`（`sharedId` に機能ID `func-ingest`） — 機能ID を共用領域の ID として指定しても 404
 - C13: `undefinedSharedSpaceIs404`（`report` から `unknown`） — 使ってよくない側でも、設定にない共用領域は 403 ではなく 404
-- C14: `otherStatusesMatchFileApi`（`overwrite` なしで既存のファイルに書く） — 409
-- C15: `otherStatusesMatchFileApi`（`overwrite=true`） — 上書きでき、新しい中身を読める
+- C14: `otherStatusesMatchFileApi`（`overwrite` なしで既存のファイルに書く） — 409。一連の流れとして 1 列（書く → `overwrite` なしで書く）
+- C15: `otherStatusesMatchFileApi`（`overwrite=true`） — 上書きでき、新しい中身を読める。一連の流れとして 1 列（書く → `overwrite=true` で書く → 読む）
 - C16: `otherStatusesMatchFileApi`（ないファイルを読む） — 404
 - C17: `otherStatusesMatchFileApi`（`dir=..` の一覧） — 400
 
@@ -99,15 +100,21 @@
   - [機能ID]・[共用領域の ID]：使ってよい側（IN-2.1）と使ってよくない側（IN-2.2）の両方に、書く・読む・一覧の列があります。使ってよくない側 × 設定にない共用領域は、一覧（C13）だけです。
   - [パス]：パスの規則違反は、一覧の `dir=..`（C17）だけです。書く・読むのパスに `..` を含む列はありません。
   - [操作の対象]：ディレクトリを読む（IN-5.1.4）、一覧の `dir` がファイル（IN-5.2.3）・ない（IN-5.2.4）の列がありません。README は「そのほか（400、404、409）は既存のファイル API と同じ」としていますが、共用領域で確かめているのは 409・404（ないファイル）・400（`..`）だけです。
-- 1 つの `@Test` に入っている独立したリクエストを、列に分けました。6 メソッドで 17 列です（C02・C03、C05〜C08、C09〜C13、C14〜C17 を分割）。
+- 1 つの `@Test` に入っている独立したリクエストを、列に分けました。6 メソッドで 17 列です（C02・C03、C05〜C08、C09〜C13、C14〜C17 を分割）。1 列にまとめた判断は対応表に書いています。
 - アサーションの弱い列：
   - C14 は、409 の後に既存のファイルの中身が変わらないこと（OU-2.3）を確かめていません。続く C15 が上書きするので、409 の直後の中身は見ていません。
   - C15 は、上書きの後の読みの状態コードを確かめていません（中身だけ）。
   - C03 は、読みの状態コードと `Content-Type` を確かめていません（中身だけ）。
 - このクラスでは ◯ が付かない行：
-  - IN-4.3（`..` 以外のパスの規則違反）：どのテストクラスにも列がありません（`FileApiIntegrationTest` にもありません）。
-  - IN-5.1.4（ディレクトリを読む）：共用領域では、どのテストクラスにも列がありません。機能ID の領域の 403 は `FileApiIntegrationTest.readingADirectoryIs403` で確かめています。
-  - IN-5.2.3（一覧の `dir` がファイル）・IN-5.2.4（一覧の `dir` がない）：共用領域では、どのテストクラスにも列がありません。機能ID の領域では、ファイルの 400 を `FileApiIntegrationTest.listingAFileIs400` で確かめていて、ない場合の 404 は列がありません。
-  - OU-1.3.5（`detail` の定型の文）
-  - OU-2.3（409 の後、既存のファイルの中身が変わらない）
+  - IN-4.3（`..` 以外のパスの規則違反）：【他クラス】基盤の `SpacePathTest.rejectsInvalidPatterns` で確かめています（範囲：絶対パス・空の要素などを `InvalidSpacePathException` で拒否すること）。
+  - IN-4.3（`..` 以外のパスの規則違反。エンドポイントを通した 400）：【未作成】どのテストクラスにも列がありません（`FileApiIntegrationTest` にもありません）。
+  - IN-5.1.4（ディレクトリを読む）：【他クラス】機能ID の領域で、`FileApiIntegrationTest.readingADirectoryIs403`（403）と、基盤の `BytesOperationsTest.readAllBytesRejectsDirectory`（`SpaceAccessDeniedException`）で確かめています（範囲：機能ID の領域だけ）。
+  - IN-5.1.4（共用領域のディレクトリを読む）：【未作成】どのテストクラスにも列がありません。
+  - IN-5.2.3（一覧の `dir` がファイル）：【他クラス】機能ID の領域で、`FileApiIntegrationTest.listingAFileIs400`（400）と、基盤の `FileOperationsTest.listFilesOnMissingOrNonDirectoryFails`（原因 `NotDirectoryException`）で確かめています（範囲：機能ID の領域だけ）。
+  - IN-5.2.3（共用領域の一覧の `dir` がファイル）：【未作成】どのテストクラスにも列がありません。
+  - IN-5.2.4（一覧の `dir` がない）：【他クラス】基盤の `FileOperationsTest.listFilesOnMissingOrNonDirectoryFails` で確かめています（範囲：機能ID の領域で、`SpaceIoException`（原因 `NoSuchFileException`）になること）。
+  - IN-5.2.4（一覧の `dir` がない。エンドポイントを通した 404）：【未作成】共用領域・機能ID の領域とも、どのテストクラスにも列がありません。
+  - OU-1.3.5（`detail` が定型の文）：【未作成】どのテストクラスにも列がありません。
+  - OU-2.3（409 の後、既存のファイルの中身が変わらない）：【他クラス】機能ID の領域で、`FileApiIntegrationTest.writingExistingFileWithoutOverwriteIs409` と、基盤の `BytesOperationsTest.writeWithoutOverwriteFailsWhenFileExists` で確かめています（範囲：機能ID の領域だけ）。
+  - OU-2.3（共用領域で、409 の後に中身が変わらない）：【未作成】どのテストクラスにも列がありません。
 - 共用領域の ID の有無が、使ってよくない機能ID にも 404 と 403 の違いで分かることは、README の注意書きどおりの動きです。C08 と C13 の対で確かめています。

@@ -65,7 +65,7 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `regularFileIsStillReadableAndWritable`（書いてから読む一連） — 通常のファイルは引き続き読み書きできる
+- C01: `regularFileIsStillReadableAndWritable`（書いてから読む一連） — 通常のファイルは引き続き読み書きできる。一連の流れとして 1 列（書き → 読み返し）
 - C02: `directoryIsRejectedForInputAndOutput`（`newInputStream`） — ディレクトリは読めない
 - C03: `directoryIsRejectedForInputAndOutput`（`newOutputStream`、上書き） — ディレクトリには書けず、ディレクトリが残る
 - C04: `directoryIsRejectedForInputAndOutput`（`newOutputStream`、新規） — 同じく書けず、ディレクトリが残る
@@ -79,7 +79,7 @@
 - C12: `symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite`（`readAllBytes`） — FIFO を指すリンクは `readAllBytes` でも読めない
 - C13: `symbolicLinkToFifoInsideSpaceIsRejected`（`newOutputStream`、上書き） — FIFO を指すリンクにも書けない
 - C14: `symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite`（`write`、上書き） — FIFO を指すリンクには `write` でも書けず、FIFO とリンクが残る
-- C15: `copyOfDirectoryContainingFifoFails` — 配下に FIFO があるディレクトリの copy は `SpaceIoException` になり、送信先には何も残らない
+- C15: `copyOfDirectoryContainingFifoFails` — 配下に FIFO があるディレクトリの copy は `SpaceIoException` になり、送信先には何も残らない。同じ例外（型と原因）を見るので 1 列
 - C16: `moveAcrossFileSystemsOfDirectoryContainingFifoFails` — 別ファイルシステムへの move でも `SpaceIoException` になり、送信先には何も残らず、送信元は残る
 - C17: `listFilesHidesFifo` — `listFiles` はブロックせずに返り、FIFO を一覧に含めない（通常のファイルだけを返す）
 - C18: `deleteRemovesFifo` — `delete` はブロックせずに FIFO を消す
@@ -89,9 +89,9 @@
 - 階層ごとに見た偏り：
   - [操作]：IN-5.3（`listFiles`）・IN-5.6（`delete`）は、FIFO そのもの（IN-4.3）の C17・C18 だけです。FIFO を指すリンクを一覧・削除する組み合わせは、列がありません。
   - [ファイルの種類]：ディレクトリ・FIFO・FIFO を指すリンク・配下に FIFO があるディレクトリは列があります。デバイスなど、そのほかの特殊ファイル（IN-4.6）はありません。
-  - [操作] × [ファイルの種類]：ディレクトリ（IN-4.2）は `newInputStream`・`newOutputStream` だけです。FIFO を指すリンク（IN-4.4）への書きは、`overwrite` = true（C13・C14）だけです。
+  - [操作] × [ファイルの種類]：ディレクトリ（IN-4.2）は `newInputStream`・`newOutputStream` だけです。ディレクトリへの `readAllBytes`・`write`（`overwrite` = true・false）は、`BytesOperationsTest.readAllBytesRejectsDirectory` と `BytesOperationsTest.writeRejectsOtherFunctionSpaceAndDirectory` で確かめています。FIFO を指すリンク（IN-4.4）への書きは、`overwrite` = true（C13・C14）だけです。
   - [送信先]：copy / move の送信先は、他の機能ID領域（IN-3.1）だけです。同じファイルシステムの中の move（名前の変更で済む場合）に、配下に FIFO があるディレクトリを渡す組み合わせは、列がありません。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。10 メソッドで 18 列です。C01 は、書いた結果を読む一連の流れなので、分けずに 1 列にしています。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。10 メソッドで 18 列です。1 列にまとめた判断は対応表に書いています。
 - `assertTimeoutPreemptively`（OU-2.1）は、1 つの `@Test` の中の複数の操作をまとめて 5 秒で囲んでいます。各列には ◯ を付けていますが、個々の操作の時間は区別できません。
 - 「対象が残る」（OU-4.1）・「リンクが残る」（OU-4.2）・「一時名のものが残らない」（OU-5.2）は、テストの最後に 1 回だけ確かめます。読みの列には付けず、書きの列にだけ付けています。`symbolicLinkToFifoInsideSpaceIsRejected`（C11・C13）では、FIFO とリンクが残ることを確かめていません。
 - 各メソッドの「FIFO が作られていること」の assert は、テストの前提の確認なので列にしていません。
@@ -100,5 +100,4 @@
   - C16：`SpaceIoException` の型だけで、原因（OU-3.3）は確かめていません。
   - C01：通常のファイルの新規作成と読み込みだけで、既にある通常のファイルへの上書き（`overwrite` = true）は確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-4.2 × IN-5.1.2・IN-5.2.3・IN-5.2.4（ディレクトリへの `readAllBytes`・`write`）：`BytesOperationsTest.readAllBytesRejectsDirectory` と `BytesOperationsTest.writeRejectsOtherFunctionSpaceAndDirectory`（`overwrite` = true・false）で確かめています。
-  - IN-4.6（デバイスなど）
+  - IN-4.6（デバイスなど、そのほかの特殊ファイル）：【対象外】仕様 10.7 がテストで確かめると定めているのは、ディレクトリと FIFO だけです。デバイスファイルは、管理者の権限がないと作れません。

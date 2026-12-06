@@ -69,16 +69,12 @@
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
-  - [設定]：IN-1.4（`from(null)`）には列がありません。仕様 3.3 の「`config` が null なら `NullPointerException`」は確かめていません。
-  - [照会する ID]：IN-3.5（送信元と送信先が同じ機能ID）には列がありません。仕様 3.3 の「自動で加えるルールはない」のうち、F → F の自動ルールがない（`allows(F, F, ...)` が false）ことは確かめていません。F → F の許可は `FileSpaceManager` の手順⑤で決まります。IN-3.3（`toId` が `@temp`）は `allows` の C10 だけで、`hasAnyRule` の 2 つ目の引数が `@temp` の組み合わせはありません（`hasAnyRule` は向きを問わないので、1 つ目と同じ結論になるはずです）。
+  - [設定]・[`action`]・[例外]：null の行（IN-1.4・IN-5.3）と OU-2.1 が空です（下記）。
+  - [照会する ID]：IN-3.5（送信元と送信先が同じ機能ID）には列がありません（下記）。F → F の許可は `FileSpaceManager` の手順⑤で決まります。IN-3.3（`toId` が `@temp`）は `allows` の C10 だけで、`hasAnyRule` の 2 つ目の引数が `@temp` の組み合わせはありません（`hasAnyRule` は向きを問わないので、1 つ目と同じ結論になるはずです）。
   - [照会する向きのルール]：IN-4.2（ルールはあるが `action` を含まない）は C04 だけです。
-  - [`action`]：IN-5.3（null）には列がありません。仕様 3.3 の「`action` が null なら `NullPointerException`」は確かめていません。
-  - [例外]：OU-2.1 が空です。
 - 1 つの `@Test` に入っている独立した assert を、列に分けました。5 メソッドで 20 列です。C01 と C03 は、ルールの中身（`COPY`・`MOVE` か `COPY` だけか）は違いますが、表の上では同じ組み合わせになります。
 - アサーションの弱い列：とくにありません。どの列も、戻り値を true / false で確かめています。
 - このクラスでは ◯ が付かない行：
-  - IN-1.4（`from(null)`）
-  - IN-3.5（送信元と送信先が同じ機能ID）
-  - IN-5.3（`action` が null）
-  - OU-2.1（`NullPointerException`）
+  - IN-1.4（`from(null)`）・IN-5.3（`action` が null）・OU-2.1（`NullPointerException`）：【未作成】どのテストクラスにも列がありません。仕様 3.3 の「`config` が null なら `NullPointerException`」「`action` が null なら `NullPointerException`」は確かめていません。
+  - IN-3.5（送信元と送信先が同じ機能ID）：【未作成】どのテストクラスにも列がありません。仕様 3.3 の「自動で加えるルールはない」のうち、F → F の自動ルールがない（`allows(F, F, ...)` が false）ことは確かめていません。
 - 仕様 10.3 の 12 は、このクラスですべて確かめています（`@temp` のルールがないこと、和集合にまとめること、`hasAnyRule` が向きを問わないこと）。不変であること・スレッド間で共有できること（仕様 3.3）は確かめていません。

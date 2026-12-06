@@ -84,20 +84,20 @@
 - C03: `readAllBytesRejectsOtherFunctionSpace` — 一覧できる他の機能ID領域でも読めない
 - C04: `readAllBytesRejectsSymlinkToOutside` — 領域外を指すリンクは読めない（リンクを作れない環境では飛ばす）
 - C05: `readAllBytesRejectsDirectory` — ディレクトリは読まない
-- C06: `readAllBytesOfMissingFileFails` — 存在しないファイルは `SpaceIoException`（原因 `NoSuchFileException`）
-- C07: `readAllBytesRejectsContentOverLimit`（10 バイトのファイルを上限 9 で読む） — 読まずに `SpaceIoException`（原因 `IOException`）
+- C06: `readAllBytesOfMissingFileFails` — 存在しないファイルは `SpaceIoException`（原因 `NoSuchFileException`）。同じ例外（型と原因）を見るので 1 列
+- C07: `readAllBytesRejectsContentOverLimit`（10 バイトのファイルを上限 9 で読む） — 読まずに `SpaceIoException`（原因 `IOException`）。同じ例外（型と原因）を見るので 1 列
 - C08: `readAllBytesRejectsContentOverLimit`（10 バイトのファイルを上限 10 で読む） — 上限ちょうどは読める
 - C09: `readAllBytesRejectsContentOverLimit`（`MAX_READ_BYTES` の値） — 上限が `Integer.MAX_VALUE - 8` である
 - C10: `readAllBytesRejectsContentOverLimit`（11 バイトのストリームを上限 10 で読む） — 途中で打ち切って `IOException`
 - C11: `readAllBytesRejectsContentOverLimit`（10 バイトのストリームを上限 10 で読む） — 10 バイト読める
-- C12: `writeThenReadReturnsSameContent`（機能ID領域の `new/dir/data.bin`、`overwrite` = false） — 同じ内容を読め、親ディレクトリができ、一時名が残らない
-- C13: `writeThenReadReturnsSameContent`（一時領域の `t/data.bin`、`overwrite` = true） — 一時領域でも同じ内容を読め、一時名が残らない
+- C12: `writeThenReadReturnsSameContent`（機能ID領域の `new/dir/data.bin`、`overwrite` = false） — 同じ内容を読め、親ディレクトリができ、一時名が残らない。一連の流れとして 1 列（書き → 読み返し）
+- C13: `writeThenReadReturnsSameContent`（一時領域の `t/data.bin`、`overwrite` = true） — 一時領域でも同じ内容を読め、一時名が残らない。一連の流れとして 1 列（一時領域の払い出し → 書き → 読み返し）
 - C14: `writeEmptyArrayCreatesEmptyFile` — 長さ 0 の配列で空のファイルができる
-- C15: `writeWithoutOverwriteFailsWhenFileExists` — `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、既存の内容が残る
+- C15: `writeWithoutOverwriteFailsWhenFileExists` — `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、既存の内容が残る。同じ例外（型と原因）を見るので 1 列
 - C16: `writeWithoutOverwriteFallsBackWhenHardLinkUnavailable`（`UnsupportedOperationException`） — 存在確認とアトミックな移動に切り替えて書け、一時名が残らない
 - C17: `writeWithoutOverwriteFallsBackWhenHardLinkUnavailable`（`FileSystemException`） — 同じく切り替えて書け、一時名が残らない
-- C18: `writeWithoutOverwriteKeepsIntrudersFile`（ハードリンクを使える） — 確定の直前に別の主体が作ると `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、そのファイルは変わらない
-- C19: `writeWithoutOverwriteKeepsIntrudersFile`（ハードリンクに対応していない） — 切り替えた後の直前確認でも同じく失敗し、そのファイルは変わらない
+- C18: `writeWithoutOverwriteKeepsIntrudersFile`（ハードリンクを使える） — 確定の直前に別の主体が作ると `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、そのファイルは変わらない。同じ例外（型と原因）を見るので 1 列
+- C19: `writeWithoutOverwriteKeepsIntrudersFile`（ハードリンクに対応していない） — 切り替えた後の直前確認でも同じく失敗し、そのファイルは変わらない。同じ例外（型と原因）を見るので 1 列
 - C20: `writeWithOverwriteReplacesContent` — 既存の内容が置き換わる
 - C21: `writeWithOverwriteThroughSymlinkReplacesTarget` — リンク先が置き換わり、リンクは残る（リンクを作れない環境では飛ばす）
 - C22: `writeRejectsOtherFunctionSpaceAndDirectory`（他の機能ID領域） — 書けず、ファイルもできない
@@ -105,7 +105,7 @@
 - C24: `writeRejectsOtherFunctionSpaceAndDirectory`（ディレクトリ、`overwrite` = false） — 書かず、ディレクトリが残る
 - C25: `writeChecksNullDataBeforePermission`（他の機能ID領域へ null） — 権限より先に `NullPointerException`
 - C26: `writeChecksNullDataBeforePermission`（自分の機能ID領域へ null） — `NullPointerException` になり、ファイルはできない
-- C27: `writeFailsWhenAtomicReplaceUnsupported`（既にある `a.txt`） — `SpaceIoException`（原因 `AtomicMoveNotSupportedException`）になり、既存の内容が残る
+- C27: `writeFailsWhenAtomicReplaceUnsupported`（既にある `a.txt`） — `SpaceIoException`（原因 `AtomicMoveNotSupportedException`）になり、既存の内容が残る。同じ例外（型と原因）を見るので 1 列
 - C28: `writeFailsWhenAtomicReplaceUnsupported`（存在しない `b.txt`） — `SpaceIoException` になり、ファイルはできない
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
@@ -115,7 +115,7 @@
   - [対象の状態]：IN-3.4（領域ルート）・IN-3.7（FIFO など）に列がありません。IN-3.5（領域内のリンク）は `write` の C21 だけで、`readAllBytes` にはありません。
   - [内容]：IN-4.1（すべてのバイト値）・IN-4.2（長さ 0）は、読み・書きともにあります。
   - [確定の条件]：IN-7.3（直前に別の主体が作る）は、ハードリンクを使える場合（C18）と対応していない場合（C19）だけで、ファイルシステムが拒否する場合（IN-7.2.2）との組み合わせはありません。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。17 メソッドで 28 列です。C12・C13 は、書いた直後に読み返す一連の流れなので、それぞれ 1 列にしています。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。17 メソッドで 28 列です。1 列にまとめた判断は対応表に書いています。
 - C04・C21 は、シンボリックリンクを作れない環境では `assumeTrue` で飛ばします（OS による `@DisabledOnOs` ではありません）。
 - C07〜C11 は、公開 API ではなく内部のメソッドで上限を確かめています。C10・C11 は、領域のファイルではなくメモリ上のストリームを読むので、[操作の対象]・[対象の状態] に ◯ がありません。C10 で確かめているのは内部の `IOException` までで、仕様 7.3 の「読む途中で上限を超えたら `SpaceIoException`」への変換は確かめていません。
 - C16〜C19 は、差し替えの `LinkCreator` でハードリンクの作成の失敗と、別の主体による作成を模擬します。
@@ -125,5 +125,6 @@
   - C22 では、`write` の確定に使う一時名が他の機能ID領域に残っていないことは見ていません（`reservedEntries` は `FUNC_INGEST` の側だけです）。
   - C25 は、他の機能ID領域に `a.txt` ができていないことを見ていません。
 - このクラスでは ◯ が付かない行：
-  - IN-3.4（領域ルートへの `write` は `SpaceAccessDeniedException`、仕様 6.7）：`FileOperationsTest.writingToSpaceRootIsDenied` で確かめています（範囲：`write`・`newOutputStream` を、サブパスのある領域のルートには `overwrite` = true・false、サブパスが空の領域のルートには true だけ。ルートと中身が変わらず、一時名のものが残らないことも）。
-  - IN-3.7（FIFO など）：`readAllBytes`・`write`（`overwrite` = true・false）に FIFO を渡す組み合わせは、`SpecialFileTest.fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking` で確かめています（ブロックしないこと、FIFO が残り一時名のものが残らないことも）。FIFO を指す領域内のリンクは、`SpecialFileTest.symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite` です（`write` は `overwrite` = true だけ）。どちらも、POSIX で `mkfifo` が使える環境だけです。
+  - IN-3.4（領域ルートへの `write` は `SpaceAccessDeniedException`、仕様 6.7）：【他クラス】`FileOperationsTest.writingToSpaceRootIsDenied` で確かめています（範囲：`write`・`newOutputStream` を、サブパスのある領域のルートには `overwrite` = true・false、サブパスが空の領域のルートには true だけ。ルートと中身が変わらず、一時名のものが残らないことも）。
+  - IN-3.4（領域ルートへの `readAllBytes`）：【未作成】どのテストクラスにも列がありません。
+  - IN-3.7（FIFO など）：【他クラス】`SpecialFileTest.fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking` で確かめています（範囲：`readAllBytes`・`write`（`overwrite` = true・false）に FIFO を渡す組み合わせ。ブロックしないこと、FIFO が残り一時名のものが残らないことも）。FIFO を指す領域内のリンクは `SpecialFileTest.symbolicLinkToFifoIsRejectedByReadAllBytesAndWrite` です（`write` は `overwrite` = true だけ）。どちらも、POSIX で `mkfifo` が使える環境だけです。

@@ -48,8 +48,8 @@
 - C01: `createsSpaceRoots`（`app/temp`） — 一時領域の置き場を作る
 - C02: `createsSpaceRoots`（`app/functions/FUNC_INGEST`） — 途中も含めて機能ID領域のルートを作る
 - C03: `createsSpaceRoots`（`sftp-partner-b/outbox`） — 別の基底ディレクトリにも作る
-- C04: `reusesExistingRoots`（2 回目の初期化） — 既にあるルートでも例外にならない
-- C05: `reusesExistingRoots`（`keep.txt`） — 既にあるルートの中のファイルが残る
+- C04: `reusesExistingRoots`（2 回目の初期化） — 既にあるルートでも例外にならない。一連の流れとして 1 列（1 回目の初期化 → ルートにファイルを書く → 2 回目の初期化が例外にならない）
+- C05: `reusesExistingRoots`（`keep.txt`） — 既にあるルートの中のファイルが残る。一連の流れとして 1 列（1 回目の初期化 → ルートにファイルを書く → 2 回目の初期化 → ファイルが残る）
 - C06: `rejectsMissingBaseDirectory` — `sftp-partner-b` がなければ拒否する
 - C07: `rejectsBaseDirectoryThatIsAFile` — `sftp-partner-b` がファイルなら拒否する
 - C08: `rejectsSubPathEscapingThroughSymlink` — `app/functions` が外を指すリンクなら拒否する
@@ -61,13 +61,17 @@
   - [設定]：IN-1.2（`initialize(null)` が `NullPointerException`、仕様 3.4）が空です。
   - [基底ディレクトリの状態]：IN-2.4（リンクをたどってディレクトリと認める）が空です。
   - [領域ルートの状態]：IN-3.3（ルートを作れない、`SpaceIoException`）が空です。
-  - [領域ルートどうしの実パス]：IN-5.2（リンクで別の領域のルートの中を指す）は、このクラスにはありません（共用領域では `SharedSpaceInitTest` にあります）。
+  - [領域ルートどうしの実パス]：IN-5.2（リンクで別の領域のルートの中を指す）が空です。
   - [確かめる領域ルート]：IN-6.4（サブパスが空文字の `FUNC_SFTP_A_ROOT`）は、初期化はしていますが、ルートを確かめるアサーションがありません。
   - [拒否]：OU-2.2・OU-2.3・OU-2.4 が空です。拒否はすべて `IllegalArgumentException` の型だけで、文（どの基底ディレクトリ・領域か）は確かめていません。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。6 メソッドで 9 列です。`createsSpaceRoots` は領域ごとに 3 列（C01〜C03）、`reusesExistingRoots` は「例外にならない」と「ファイルが残る」の 2 列（C04・C05）です。
+- 1 つの `@Test` に入っている独立した検証は、列に分けています。6 メソッドで 9 列です。1 列にまとめた判断は対応表に書いています。`createsSpaceRoots` は領域ごとに 3 列（C01〜C03）、`reusesExistingRoots` は「例外にならない」と「ファイルが残る」の 2 列（C04・C05）です。
 - C04 は `assertDoesNotThrow` だけで、2 回目の初期化の後にルートがディレクトリのままであることは確かめていません。
 - C06〜C09 は、仕様 4.3 のどの手順で拒否されたかを文で区別していません。C09 は「重なる 2 つの基底ディレクトリ」（10.4 の 13）のうち、同じパスの場合だけです。一方が他方の配下にある場合は確かめていません。
 - C08 は `Files.createSymbolicLink` を使いますが、`SharedSpaceInitTest` と違い、リンクを作れない環境で飛ばす仕組みがありません。リンクを作れない環境では、`createSymbolicLink` の例外（`IOException` や `UnsupportedOperationException`）がそのままテストの外へ出るので、この列は飛ばされずに失敗（エラー）になります。
 - このクラスでは ◯ が付かない行：
-  - IN-1.2、IN-2.4、IN-3.3、IN-5.2、IN-6.4
-  - OU-2.2、OU-2.3、OU-2.4
+  - IN-1.2（設定が null）・OU-2.2（`NullPointerException`、仕様 3.4）：【未作成】どのテストクラスにも列がありません。
+  - IN-2.4（基底ディレクトリがリンクで、ディレクトリを指す、仕様 4.3 の 1）：【未作成】どのテストクラスにも列がありません。
+  - IN-3.3（領域ルートを作れない）・OU-2.3（`SpaceIoException`、仕様 3.4・4.3）：【未作成】どのテストクラスにも列がありません。事例の `StartupValidationTest.failsWhenBaseDirectoryCannotBeCreated` は、事例が自分で基底ディレクトリを作れない場合で、`initialize` の領域ルートの作成ではありません。
+  - OU-2.4（失敗までに作ったディレクトリが残る、仕様 4.3）：【未作成】どのテストクラスにも列がありません。
+  - IN-5.2（リンクで、別の領域のルートの中を指す、仕様 10.4 の 13）：【未作成】どのテストクラスにも列がありません。`SharedSpaceInitTest.rejectsSharedRootOverlappingAnotherRootThroughSymlink` は、共用領域のルートが別の領域のルートそのものを指す場合で、「中」を指す場合ではありません。
+  - IN-6.4（サブパスが空文字の機能ID領域 `FUNC_SFTP_A_ROOT` のルート）：【未作成】初期化の結果として確かめる列は、どのテストクラスにもありません。この領域は `CopyMoveTest` などで送信先として使っていますが、ルートは基底ディレクトリそのものなので、初期化の前からあります。

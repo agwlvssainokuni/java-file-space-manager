@@ -115,14 +115,14 @@
 - C20: `definitionRejectsEmptyBaseDirectoryName` — 空文字の基底ディレクトリ名を拒否する
 - C21: `definitionRejectsEmptySetAndNullElement`（空の集合） — 拒否する
 - C22: `definitionRejectsEmptySetAndNullElement`（null の要素） — 拒否する
-- C23: `definitionCopiesFunctionIds`（元の集合を空にする） — `functionIds()` は `{a, b}` のまま
+- C23: `definitionCopiesFunctionIds`（元の集合を空にする） — `functionIds()` は `{a, b}` のまま。一連の流れとして 1 列（集合を渡して定義を作る → 元の集合を空にする → `functionIds()`）
 - C24: `definitionCopiesFunctionIds`（`functionIds().clear()`） — 変更できない
 - C25: `rejectsSharedIdOverlappingOtherIds`（ID `a`） — 機能ID と同じ ID を拒否する
 - C26: `rejectsSharedIdOverlappingOtherIds`（`s1` が 2 つ） — 共用領域 ID の重複を拒否する
 - C27: `rejectsUndefinedBaseDirectory` — 未定義の基底ディレクトリを参照する共用領域を拒否する
-- C28: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`unknown`） — 拒否し、文に `unknown` を書く
-- C29: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`@temp`） — 拒否し、文に `@temp` を書く
-- C30: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`s2`） — 拒否し、文に `s2` を書く
+- C28: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`unknown`） — 拒否し、文に `unknown` を書く。同じ例外を見るので 1 列（拒否 → 文に `unknown`）
+- C29: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`@temp`） — 拒否し、文に `@temp` を書く。同じ例外を見るので 1 列（拒否 → 文に `@temp`）
+- C30: `rejectsFunctionIdsThatAreNotDefinedFunctions`（`s2`） — 拒否し、文に `s2` を書く。同じ例外を見るので 1 列（拒否 → 文に `s2`）
 - C31: `rejectsOverlappingSharedSpaces`（`shared/s1/inner`） — 別の共用領域の中を拒否する
 - C32: `rejectsOverlappingSharedSpaces`（`shared`） — 別の共用領域を含むものを拒否する
 - C33: `rejectsOverlappingSharedSpaces`（`shared/s1`） — 同じサブパスを拒否する
@@ -130,8 +130,8 @@
 - C35: `rejectsSharedSpaceOverlappingFunctionOrTempSpace`（`app` / `temp/shared`） — 一時領域の中の共用領域を拒否する
 - C36: `rejectsSharedSpaceOverlappingFunctionOrTempSpace`（`partner` / `shared`） — サブパスが空文字の機能ID領域 `c` の中の共用領域を拒否する
 - C37: `rejectsSharedSpaceOverlappingFunctionOrTempSpace`（`app` / `functions-shared`） — 名前の接頭辞が同じだけなら受理する
-- C38: `rejectsRuleWithSharedId`（送信元） — 拒否し、文に「共用領域」を書く
-- C39: `rejectsRuleWithSharedId`（送信先） — 拒否し、文に「共用領域」を書く
+- C38: `rejectsRuleWithSharedId`（送信元） — 拒否し、文に「共用領域」を書く。同じ例外を見るので 1 列（拒否 → 文に「共用領域」）
+- C39: `rejectsRuleWithSharedId`（送信先） — 拒否し、文に「共用領域」を書く。同じ例外を見るので 1 列（拒否 → 文に「共用領域」）
 - C40: `rejectsNullSharedSpaceList`（null のリスト） — 拒否する
 - C41: `rejectsNullSharedSpaceList`（null の要素） — 拒否する
 
@@ -140,15 +140,18 @@
 - 階層ごとに見た偏り：
   - [SharedSpaceDefinition の ID]・[サブパス]：仕様 4.1 と 10.4 の 8 に挙がった値は、すべて列があります。
   - [SharedSpaceDefinition の基底ディレクトリ名]：空文字（IN-4.2）だけで、null（IN-4.1）が空です。
-  - [SharedSpaceDefinition のサブパス]：null（IN-5.1）が空です。空文字の受理（IN-5.2）も、確かめる列がありません（C23・C24 のサブパスは空文字なので構築できたことは分かりますが、アサーションの対象は `functionIds()` です）。
-  - [共用領域 ID の重なり]：IN-8.2（`@temp` と同じ）が空です。`@temp` は `SharedSpaceDefinition` の構築時に拒否されるので（C09）、`FileSpacesConfig` の検証まで届きません。
+  - [SharedSpaceDefinition のサブパス]：null（IN-5.1）と、空文字の受理（IN-5.2）が空です。
+  - [共用領域 ID の重なり]：IN-8.2（`@temp` と同じ）が空です。
   - [サブパスの重なり]：共用領域どうしは 3 通りすべてに列があります。機能ID領域・一時領域とは、「同じ」（IN-11.2.1・IN-11.3.1）と、共用領域が一時領域の祖先（IN-11.3.2）が空です。
   - [拒否]：OU-2.3（文に問題の ID）は C28〜C30 だけ、OU-2.4（文に「共用領域」）は C38・C39 だけです。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。15 メソッドで 41 列です。パラメータ化テストは値ごとに分けています（`definitionRejectsInvalidId` が C05〜C09、`definitionRejectsInvalidSubPath` が C12〜C19、`rejectsFunctionIdsThatAreNotDefinedFunctions` が C28〜C30）。
+- 1 つの `@Test` に入っている独立した検証は、列に分けています。15 メソッドで 41 列です。1 列にまとめた判断は対応表に書いています。パラメータ化テストは値ごとに分けています（`definitionRejectsInvalidId` が C05〜C09、`definitionRejectsInvalidSubPath` が C12〜C19、`rejectsFunctionIdsThatAreNotDefinedFunctions` が C28〜C30）。
 - C05〜C22、C25〜C27、C31〜C36、C40・C41 は例外の型だけを確かめています。特に `FileSpacesConfig` の検証（C25〜C27、C31〜C36、C40・C41）は、文を見ていないので、意図した検証で拒否されたかを区別できません。
 - C12〜C19 は、仕様 4.1 では原因（`InvalidSpacePathException`）を決めていないので（`SharedSpaceDefinition` の表は「`IllegalArgumentException`」だけ）、型だけで仕様どおりです。
 - C02 は `sharedSpaces()` のリストだけです。`FileSpacesConfig` の他のリストの変更不可は、`FileSpacesConfigTest.listsAreUnmodifiable`（`transfers()`）と `FileSpacesConfigTest.everyListAccessorIsUnmodifiable`（`baseDirectories()`・`spaces()`・`sharedSpaces()`）で確かめています。共用領域のリストが null、または null の要素を含む場合の拒否は、`FileSpacesConfigTest.configRejectsNullListsAndNullElements` でも確かめています。
 - C37 は受理されたことを、共用領域の数（1）でしか確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-4.1、IN-5.1、IN-5.2、IN-8.2、IN-11.2.1、IN-11.3.1、IN-11.3.2
+  - IN-4.1（基底ディレクトリ名が null、仕様 4.1）・IN-5.1（サブパスが null、仕様 4.1）：【未作成】どのテストクラスにも列がありません。
+  - IN-5.2（サブパスの空文字を受理する）：【未作成】受理を確かめる列は、どのテストクラスにもありません。C23・C24 は空文字のサブパスで定義を作るので構築できたことは分かりますが、アサーションの対象は `functionIds()` です。
+  - IN-8.2（共用領域 ID が `@temp` と同じ）：【対象外】`@temp` は `SharedSpaceDefinition` の構築時に拒否されるので（C09）、`FileSpacesConfig` の検証まで届く組み合わせを作れません。
+  - IN-11.2.1（共用領域と機能ID領域が同じサブパス）・IN-11.3.1（共用領域と一時領域が同じサブパス）・IN-11.3.2（共用領域が一時領域の祖先）：【未作成】どのテストクラスにも列がありません（仕様 10.4 の 4）。
   - OU はすべての行に ◯ があります。

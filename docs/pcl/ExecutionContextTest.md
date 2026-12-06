@@ -75,16 +75,16 @@
 
 - 階層ごとに見た偏り：
   - [機能ID]：IN-1.3（設定にない値）は `currentSpace()` の C04 だけです。設定にない値に束縛したときの `space(id)`、直接操作は確かめていません。
-  - [`space(id)` に渡す ID]：IN-2.4（共用領域 ID）には列がありません。標準の構成に共用領域がないためです。`space(id)` に共用領域 ID を渡すと拒否されることは、`SharedSpaceInitTest.rejectsUndefinedIdsAndCrossKindLookups` で確かめています（範囲：機能ID `a` に束縛した `space("s1")`。例外の型だけ）。C06〜C09 はどれも束縛なしです。束縛ありで `space(id)` を呼ぶのは閉じた後の C12（拒否）だけで、束縛ありのとき（仕様 3.5「束縛の有無と現在の機能ID は問わない」）にハンドルが返ることは確かめていません。
+  - [`space(id)` に渡す ID]：IN-2.4（共用領域 ID）には列がありません。標準の構成に共用領域がないためです（下記）。C06〜C09 はどれも束縛なしです。束縛ありで `space(id)` を呼ぶのは閉じた後の C12（拒否）だけで、束縛ありのとき（仕様 3.5「束縛の有無と現在の機能ID は問わない」）にハンドルが返ることは確かめていません。
   - [操作の対象]：IN-3.2（束縛なしで操作する機能ID領域）は、書き（`newOutputStream`）の C05 だけです。束縛なしのときの読み・`createDirectories`・`delete`・`listFiles` は、このクラスでは確かめていません。
-  - [操作]：IN-6.3（`sharedSpace(id)`）には列がありません。閉じた後の `sharedSpace(id)` は `SharedSpaceAccessTest` で確かめています。閉じた後の C10〜C19 は、読みが `newInputStream`、書きが `newOutputStream` だけで、`readAllBytes`・`write` は含みません。
+  - [操作]：IN-6.3（`sharedSpace(id)`）には列がありません（下記）。閉じた後の C10〜C19 は、読みが `newInputStream`、書きが `newOutputStream` だけで、`readAllBytes`・`write` は含みません。
 - 1 つの `@Test` に入っている独立した assert を、列に分けました。7 メソッドで 19 列です。
 - アサーションの弱い列：
   - C05 は、例外の型だけを確かめています。`FUNC_INGEST` の領域に `a.txt` ができていないことは確かめていません（OU-2.2 に ◯ がありません）。
   - C10〜C19（閉じた後）は、例外の型だけを確かめています。仕様 3.5 の文「閉じた FileSpaceManager は使えません」（OU-2.3）も、拒否が「ほかのどの検査よりも先」であること（仕様 5.7）も確かめていません。C18・C19 の送信元は、`close()` で消えた一時領域です。
 - このクラスでは ◯ が付かない行：
-  - IN-2.4（`space(id)` に共用領域 ID）
-  - IN-6.3（`sharedSpace(id)`）
-  - OU-2.2（拒否の後にファイルができない）
-  - OU-2.3（閉じたときの拒否の文）
+  - IN-2.4（`space(id)` に共用領域 ID）：【他クラス】`SharedSpaceInitTest.rejectsUndefinedIdsAndCrossKindLookups` で確かめています（範囲：機能ID `a` に束縛した `space("s1")`。例外の型だけ）。
+  - IN-6.3（`sharedSpace(id)`）：【他クラス】`SharedSpaceInitTest.sharedSpaceReturnsHandleRegardlessOfPermission`（ハンドルを返す）、`SharedSpaceInitTest.rejectsUndefinedIdsAndCrossKindLookups`（拒否）、`SharedSpaceAccessTest.closedManagerIsDenied`（閉じた後の拒否）で確かめています（範囲：開いているときと閉じた後の両方）。
+  - OU-2.2（拒否の後に、対象の領域に新しいファイル・ディレクトリができない）：【未作成】束縛なしの書き込み（C05）と閉じた後の操作（C10〜C19）について、拒否の後に機能ID領域が変わらないことは、どのテストクラスにも列がありません。
+  - OU-2.3（閉じたときの拒否の文「閉じた FileSpaceManager は使えません」）：【未作成】どのテストクラスにも、この文を確かめる列がありません。
 - 仕様 3.3 の `ExecutionContext`（`FUNCTION_ID` が `ScopedValue` であること、コンストラクタが private であること）は、このクラスでは直接確かめていません。テストは `ScopedValue.where(ExecutionContext.FUNCTION_ID, ...)` で束縛して使っているだけです。

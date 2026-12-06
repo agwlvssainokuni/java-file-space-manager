@@ -66,44 +66,45 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `linkToOutsideFileIsDeniedForReadAndWrite`（`newInputStream`） — 領域外のファイルを指すリンクは読めない
-- C02: `linkToOutsideFileIsDeniedForReadAndWrite`（`readAllBytes`） — 同じく読めない
-- C03: `linkToOutsideFileIsDeniedForReadAndWrite`（`newOutputStream`、上書き） — 書けず、領域外のファイルは変わらない
-- C04: `linkToOutsideFileIsDeniedForReadAndWrite`（`write`、上書き） — 同じく書けない
-- C05: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`newInputStream`） — 領域外のディレクトリを指すリンクを経由しては読めない
-- C06: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`readAllBytes`） — 同じく読めない
-- C07: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`newOutputStream`、新規） — リンクの先に新しいファイルを作れない
-- C08: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`write`、上書き） — リンクの先の既存のファイルに書けない
-- C09: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`listFiles`） — リンクの先を一覧できない
-- C10: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`createDirectories`） — リンクの先にディレクトリを作れない
-- C11: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`delete`） — リンクの先のファイルを消せない
-- C12: `linkToAnotherSpaceIsDenied`（`readAllBytes`） — `b` は、`s1` の中のリンクを経由して `a` の領域のファイルを読めない
-- C13: `linkToAnotherSpaceIsDenied`（`write`、上書き） — 同じく書けず、`a.txt` は変わらない
-- C14: `linkToAnotherSpaceIsDenied`（`newOutputStream`、新規） — `a` の領域に新しいファイルを作れない
-- C15: `linkToAnotherSpaceIsDenied`（`listFiles`） — `a` の領域を一覧できない
-- C16: `linkToAnotherSpaceIsDenied`（`delete`） — `a` の領域のファイルを消せない
-- C17: `transfersThroughLinksAreDenied`（送信元がリンク自体、copy） — 領域外のファイルを指すリンクは、copy の送信元にできない
-- C18: `transfersThroughLinksAreDenied`（送信元がリンク自体、move） — move の送信元にもできず、リンクが残る
-- C19: `transfersThroughLinksAreDenied`（送信元の親がリンク、copy） — リンクを経由した送信元は使えない
-- C20: `transfersThroughLinksAreDenied`（送信元の親がリンク、move） — 同じく使えず、リンク先のファイルが残る
-- C21: `transfersThroughLinksAreDenied`（送信先の親がリンク、copy） — リンクを経由した送信先には copy できない
-- C22: `transfersThroughLinksAreDenied`（送信先の親がリンク、move） — 同じく move できず、送信元の `a.txt` が残る
-- C23: `directoryContainingLinkCannotBeTransferred`（copy） — 配下にリンクがあるディレクトリは copy の送信元にできない
-- C24: `directoryContainingLinkCannotBeTransferred`（move） — move の送信元にもできず、送信元は残る
-- C25: `deleteOfLinkRemovesOnlyTheLink`（`evil.txt`） — ファイルを指すリンクの delete は、リンク自体だけを消す
-- C26: `deleteOfLinkRemovesOnlyTheLink`（`evildir`） — ディレクトリを指すリンクの delete も、リンク自体だけを消し、リンク先は残る
+- C01: `linkToOutsideFileIsDeniedForReadAndWrite`（`newInputStream`） — 領域外のファイルを指すリンクは読めない。一連の流れとして 1 列（`newInputStream` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C02: `linkToOutsideFileIsDeniedForReadAndWrite`（`readAllBytes`） — 同じく読めない。一連の流れとして 1 列（`readAllBytes` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C03: `linkToOutsideFileIsDeniedForReadAndWrite`（`newOutputStream`、上書き） — 書けず、領域外のファイルは変わらない。一連の流れとして 1 列（`newOutputStream` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C04: `linkToOutsideFileIsDeniedForReadAndWrite`（`write`、上書き） — 同じく書けない。一連の流れとして 1 列（`write` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C05: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`newInputStream`） — 領域外のディレクトリを指すリンクを経由しては読めない。一連の流れとして 1 列（`newInputStream` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C06: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`readAllBytes`） — 同じく読めない。一連の流れとして 1 列（`readAllBytes` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C07: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`newOutputStream`、新規） — リンクの先に新しいファイルを作れない。一連の流れとして 1 列（`newOutputStream` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C08: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`write`、上書き） — リンクの先の既存のファイルに書けない。一連の流れとして 1 列（`write` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C09: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`listFiles`） — リンクの先を一覧できない。一連の流れとして 1 列（`listFiles` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C10: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`createDirectories`） — リンクの先にディレクトリを作れない。一連の流れとして 1 列（`createDirectories` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C11: `linkToOutsideDirectoryIsDeniedForEveryOperation`（`delete`） — リンクの先のファイルを消せない。一連の流れとして 1 列（`delete` → 拒否 → テストの最後に領域外が変わらないことを確かめる）
+- C12: `linkToAnotherSpaceIsDenied`（`readAllBytes`） — `b` は、`s1` の中のリンクを経由して `a` の領域のファイルを読めない。一連の流れとして 1 列（`readAllBytes` → 拒否 → テストの最後に `a` の領域が変わらないことを確かめる）
+- C13: `linkToAnotherSpaceIsDenied`（`write`、上書き） — 同じく書けず、`a.txt` は変わらない。一連の流れとして 1 列（`write` → 拒否 → テストの最後に `a` の領域が変わらないことを確かめる）
+- C14: `linkToAnotherSpaceIsDenied`（`newOutputStream`、新規） — `a` の領域に新しいファイルを作れない。一連の流れとして 1 列（`newOutputStream` → 拒否 → テストの最後に `a` の領域が変わらないことを確かめる）
+- C15: `linkToAnotherSpaceIsDenied`（`listFiles`） — `a` の領域を一覧できない。一連の流れとして 1 列（`listFiles` → 拒否 → テストの最後に `a` の領域が変わらないことを確かめる）
+- C16: `linkToAnotherSpaceIsDenied`（`delete`） — `a` の領域のファイルを消せない。一連の流れとして 1 列（`delete` → 拒否 → テストの最後に `a` の領域が変わらないことを確かめる）
+- C17: `transfersThroughLinksAreDenied`（送信元がリンク自体、copy） — 領域外のファイルを指すリンクは、copy の送信元にできない。一連の流れとして 1 列（copy → 拒否 → テストの最後に、領域外と `a` の領域が変わらず、送信元のリンクが残ることを確かめる）
+- C18: `transfersThroughLinksAreDenied`（送信元がリンク自体、move） — move の送信元にもできず、リンクが残る。一連の流れとして 1 列（move → 拒否 → テストの最後に、領域外と `a` の領域が変わらず、送信元のリンクが残ることを確かめる）
+- C19: `transfersThroughLinksAreDenied`（送信元の親がリンク、copy） — リンクを経由した送信元は使えない。一連の流れとして 1 列（copy → 拒否 → テストの最後に、領域外と `a` の領域が変わらないことを確かめる）
+- C20: `transfersThroughLinksAreDenied`（送信元の親がリンク、move） — 同じく使えず、リンク先のファイルが残る。一連の流れとして 1 列（move → 拒否 → テストの最後に、領域外と `a` の領域が変わらないことを確かめる）
+- C21: `transfersThroughLinksAreDenied`（送信先の親がリンク、copy） — リンクを経由した送信先には copy できない。一連の流れとして 1 列（copy → 拒否 → テストの最後に、領域外と `a` の領域が変わらないことを確かめる）
+- C22: `transfersThroughLinksAreDenied`（送信先の親がリンク、move） — 同じく move できず、送信元の `a.txt` が残る。一連の流れとして 1 列（move → 拒否 → テストの最後に、領域外と `a` の領域が変わらないことを確かめる）
+- C23: `directoryContainingLinkCannotBeTransferred`（copy） — 配下にリンクがあるディレクトリは copy の送信元にできない。一連の流れとして 1 列（copy → 拒否 → テストの最後に、領域外と `a` の領域が変わらず、送信元のファイルとリンクが残ることを確かめる）
+- C24: `directoryContainingLinkCannotBeTransferred`（move） — move の送信元にもできず、送信元は残る。一連の流れとして 1 列（move → 拒否 → テストの最後に、領域外と `a` の領域が変わらず、送信元のファイルとリンクが残ることを確かめる）
+- C25: `deleteOfLinkRemovesOnlyTheLink`（`evil.txt`） — ファイルを指すリンクの delete は、リンク自体だけを消す。一連の流れとして 1 列（`delete` → リンク自体が消えたこと → 領域外が残ることを確かめる）
+- C26: `deleteOfLinkRemovesOnlyTheLink`（`evildir`） — ディレクトリを指すリンクの delete も、リンク自体だけを消し、リンク先は残る。一連の流れとして 1 列（`delete` → リンク自体が消えたこと → 領域外が残ることを確かめる）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
   - [機能ID]：IN-1.2（`b`）は、`a` の領域を指すリンク（IN-4.3）の C12〜C16 だけです。ほかの列はすべて `a` です。
-  - [シンボリックリンク]：IN-4.5（リンク先のないリンク）と IN-4.6（共用領域の中を指すリンク）には列がありません。IN-4.3（`toA`）は直接操作だけで、copy / move の送信元・送信先にする組み合わせはありません。IN-4.4（配下のリンク）は copy / move の送信元だけです。
-  - [操作]：IN-5.2.4（`write`、`overwrite` = false）には列がありません。IN-5.3（`createDirectories`）は `evildir` の C10 だけで、`toA` を経由する組み合わせはありません。IN-5.1.1（`newInputStream`）も、`toA` を経由する組み合わせはありません。
-  - [拒否]：OU-2.2（拒否の文）が空です。仕様 5.8 は共用領域の拒否の文に決まりを置いていますが、このクラスは例外の型だけを見ています。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。6 メソッドで 26 列です。
+  - [シンボリックリンク]：IN-4.5（リンク先のないリンク）と IN-4.6（共用領域の中を指すリンク）には列がありません（下記）。IN-4.3（`toA`）は直接操作だけで、copy / move の送信元・送信先にする組み合わせはありません。IN-4.4（配下のリンク）は copy / move の送信元だけです。
+  - [操作]：IN-5.2.4（`write`、`overwrite` = false）には列がありません（下記）。IN-5.3（`createDirectories`）は `evildir` の C10 だけで、`toA` を経由する組み合わせはありません。IN-5.1.1（`newInputStream`）も、`toA` を経由する組み合わせはありません。
+  - [拒否]：OU-2.2（拒否の文）が空です。このクラスは例外の型だけを見ています（下記）。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。6 メソッドで 26 列です。1 列にまとめた判断は対応表に書いています。
 - 領域外と各領域の状態（OU-3.x）は、各テストの最後に 1 回だけ確かめます。同じテストの列には ◯ を付けていますが、どの操作で崩れたかは区別できません。OU-3.4（送信元のリンクが残る）は、送信元がリンク自体の列（C17・C18）と、配下にリンクがある列（C23・C24）にだけ付けています。
 - このクラスでは ◯ が付かない行：
-  - IN-4.5・IN-4.6・OU-1.3（リンク先のないリンク、共用領域の中を指すリンク）：機能ID領域では、リンク先のないリンクを `TraversalAttackTest.danglingSymlinkToOutsideIsDenied`、領域内を指すリンクを `FileOperationsTest.symbolicLinkInsideSpaceIsUsable` で確かめています。共用領域では、どのテストクラスにも列がありません。
-  - OU-2.2（拒否の文）：共用領域の拒否の文は、`SharedSpaceAccessTest.denialMessageHasNoMemberListOrRealPath` と `SharedSpaceTransferTest` で確かめています。リンクによる拒否の文は、どのテストクラスにも列がありません。
-  - IN-5.2.4（`write`、`overwrite` = false）
+  - IN-4.5（領域外の存在しないパスを指すリンク）：【未作成】共用領域の中のリンク先のないリンクは、どのテストクラスにも列がありません。機能ID領域では `TraversalAttackTest.danglingSymlinkToOutsideIsDenied` で確かめています。
+  - IN-4.6・OU-1.3（共用領域の中を指すリンクと、その経由の読み書き・一覧）：【未作成】どのテストクラスにも列がありません。機能ID領域では `FileOperationsTest.symbolicLinkInsideSpaceIsUsable` で確かめています。
+  - IN-5.2.4（`write`、`overwrite` = false）：【未作成】共用領域の中のリンクを経由する `write`（`overwrite` = false）は、どのテストクラスにも列がありません。
+  - OU-2.2（拒否の文に、設定の中身や実パスが出ない）：【対象外】仕様 5.8 の文の決まりは、共用領域が自領域でないための拒否（直接操作・`listFiles`・copy / move の ①'）にだけ置かれています。リンクによる領域外への到達の拒否（6.2）の文には決まりがありません。
 - 機能ID領域の中のリンク（領域外の置き場・別の基底ディレクトリ・領域ルートの親を指すもの）は、`TraversalAttackTest` で確かめています。

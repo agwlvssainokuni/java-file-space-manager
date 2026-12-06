@@ -5,9 +5,12 @@
 ## 読み方
 
 - **行**：`IN` 行は前提条件・入力・状態、`OU` 行は期待結果（戻り値・状態の変化・例外・副作用）です。大項目（太字の `[...]`）の下に詳細項目（`└`）を置き、必要なら 3 階層目（`　└`）を置きます。
-- **列**：`C01`, `C02`... の 1 列が、チェックリストの 1 件（条件と確認事項の組み合わせ 1 つ）です。1 つの `@Test` の中に独立した検証が複数あるときと、パラメータ化テストの値ごとに、列を分けています。前の手順の結果を次が使う一連の流れは、1 列にしています。
-- **◯**：その列で成り立たせている条件と、アサーションで確かめている結果です。◯ は詳細項目にだけ付けます。アサーションのない結果には付けません。
-- **◯ のない行**：仕様にあり、そのクラスでは確かめていない条件・結果です。ほかのクラスで確かめているか、どのテストにも無いかは、各ファイルの第 3 節に書いています。
+- **列**：`C01`, `C02`... の 1 列が、チェックリストの 1 件（条件と確認事項の組み合わせ 1 つ）です。1 つの `@Test` の中に独立した検証が複数あるときと、パラメータ化テストの値ごとに、列を分けています。前の手順の結果を次が使う一連の流れは、1 列にしています。1 列にまとめた列は、対応表（第 2 節）にその手順を書いています。
+- **◯**：その列で成り立たせている条件と、アサーションで確かめている結果です。`@AfterEach` やテストの最後で確かめる事後の状態も含みます。◯ は詳細項目にだけ付けます。アサーションのない結果には付けません。
+- **◯ のない行**：そのクラスでは確かめていない条件・結果です。各ファイルの第 3 節で、行ごとに次のどれかを示しています。
+  - 【他クラス】ほかのテストクラスで確かめている（クラス名とメソッド名を書いています）
+  - 【未作成】仕様の範囲にあるが、どのテストクラスにも無い
+  - 【対象外】仕様の範囲外、またはテストで確かめる対象ではない（理由を書いています）
 - 各ファイルの第 2 節は、列とテストメソッドの対応表です。第 3 節は、階層ごとの偏り、アサーションの弱い列、仕様にあって列のない組み合わせのメモです。仕様から決められない点は `[要確認: ...]` で示します。
 
 ## 一覧
@@ -34,7 +37,7 @@
 | | [AtomicCopyTest](AtomicCopyTest.md) | 一時名を経由するアトミックなコピー | 29 | 47 / 33 |
 | 機能ID の伝播 | [WebPropagationTest](WebPropagationTest.md) | Web での機能ID の伝播 | 6 | 12 / 8 |
 | | [BatchPropagationTest](BatchPropagationTest.md) | バッチでの機能ID の伝播 | 8 | 16 / 14 |
-| 設定と初期化 | [FileSpacesConfigTest](FileSpacesConfigTest.md) | 設定の組み立てと構築時の検証 | 56 | 72 / 14 |
+| 設定と初期化 | [FileSpacesConfigTest](FileSpacesConfigTest.md) | 設定の組み立てと構築時の検証 | 57 | 73 / 14 |
 | | [SharedSpaceConfigTest](SharedSpaceConfigTest.md) | 共用領域の定義と設定の検証 | 41 | 65 / 12 |
 | | [FileSpacesInitTest](FileSpacesInitTest.md) | 領域ルートの初期化 | 9 | 22 / 9 |
 | | [SharedSpaceInitTest](SharedSpaceInitTest.md) | 共用領域の初期化とハンドルの取得 | 17 | 28 / 14 |
@@ -46,7 +49,7 @@
 | PCL | 内容 | 列 | 行（IN / OU） |
 |---|---|---:|---:|
 | [FileApiIntegrationTest](spring-boot-sample/FileApiIntegrationTest.md) | ファイル API の通しの動き | 20 | 45 / 29 |
-| [SharedSpaceApiIntegrationTest](spring-boot-sample/SharedSpaceApiIntegrationTest.md) | 共用領域の API の通しの動き | 17 | 33 / 26 |
+| [SharedSpaceApiIntegrationTest](spring-boot-sample/SharedSpaceApiIntegrationTest.md) | 共用領域の API の通しの動き | 17 | 34 / 26 |
 | [StartupValidationTest](spring-boot-sample/StartupValidationTest.md) | 起動時の検査と既定値 | 10 | 32 / 24 |
 | [ApiExceptionHandlerTest](spring-boot-sample/ApiExceptionHandlerTest.md) | 例外の変換 | 4 | 14 / 12 |
 | [FileAccessArchTest](spring-boot-sample/FileAccessArchTest.md) | ファイル API の直接の使用の禁止 | 8 | 15 / 8 |

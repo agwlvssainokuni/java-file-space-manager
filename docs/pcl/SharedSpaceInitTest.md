@@ -63,14 +63,14 @@
 
 - C01: `createsSharedSpaceRoots`（`s1`） — `app/shared/s1` を作る
 - C02: `createsSharedSpaceRoots`（`s2`） — 別の基底ディレクトリの `partner/shared/s2` を作る
-- C03: `rejectsSharedRootOverlappingAnotherRootThroughSymlink` — `s1` のルートが機能ID領域 `a` のルートを指すリンクなら拒否し、文に `s1` を書く
+- C03: `rejectsSharedRootOverlappingAnotherRootThroughSymlink` — `s1` のルートが機能ID領域 `a` のルートを指すリンクなら拒否し、文に `s1` を書く。一連の流れとして 1 列（ルートの位置にリンクを作る → 初期化の拒否 → 文に `s1`）
 - C04: `rejectsSharedRootEscapingBaseDirectoryThroughSymlink` — `partner/shared` が外を指すリンクなら拒否する
 - C05: `sharedSpaceReturnsHandleRegardlessOfPermission`（束縛なしで `s1`） — ハンドルを返す
 - C06: `sharedSpaceReturnsHandleRegardlessOfPermission`（`a` で `s2`） — ハンドルを返す
 - C07: `sharedSpaceReturnsHandleRegardlessOfPermission`（`c` で `s1`） — 使ってよくない機能ID でもハンドルを返す
-- C08: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("unknown")`） — 拒否し、決まった文を書く
-- C09: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("a")`） — 機能ID は拒否し、決まった文を書く
-- C10: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("@temp")`） — 拒否し、決まった文を書く
+- C08: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("unknown")`） — 拒否し、決まった文を書く。同じ例外を見るので 1 列（拒否 → 文）
+- C09: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("a")`） — 機能ID は拒否し、決まった文を書く。同じ例外を見るので 1 列（拒否 → 文）
+- C10: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace("@temp")`） — 拒否し、決まった文を書く。同じ例外を見るので 1 列（拒否 → 文）
 - C11: `rejectsUndefinedIdsAndCrossKindLookups`（`sharedSpace(null)`） — 拒否する
 - C12: `rejectsUndefinedIdsAndCrossKindLookups`（`space("s1")`） — 共用領域 ID を機能ID として取得すると拒否する
 - C13: `handleValidatesIdAndDiffersFromFunctionSpace`（`new SharedSpace(null)`） — `NullPointerException`
@@ -86,13 +86,15 @@
   - [取得・作成の操作]：`space(functionId)`（IN-3.2）は、共用領域 ID を渡す C12 だけです。
   - [渡す ID]：`sharedSpace` について、仕様 10.2 の 15 に挙がった ID（設定にない ID・機能ID・`@temp`・null）は、すべて列があります。
   - [機能ID]：拒否の列（C08〜C12）はすべて `a` に束縛した状態だけです。束縛なしで設定にない ID を渡す場合は確かめていません。
-  - [インスタンスの状態]：IN-6.1（閉じたインスタンスの `sharedSpace`・`space`、10.2 の 17）が空です。閉じた後の `sharedSpace` は `SharedSpaceAccessTest.closedManagerIsDenied`（機能ID `a` に束縛した `sharedSpace("s1")`）、`space` は `ExecutionContextTest.operationsAfterCloseAreDenied`（`FUNC_INGEST` に束縛した `space(FUNC_INGEST)`）で確かめています。どちらも例外の型だけです。
+  - [インスタンスの状態]：IN-6.1（閉じたインスタンスの `sharedSpace`・`space`、10.2 の 17）が空です。
   - [拒否]：OU-3.6（失敗までに作ったディレクトリが残る）が空です。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。6 メソッドで 17 列です。`rejectsUndefinedIdsAndCrossKindLookups` のループは値ごとに分けています（C08〜C10）。
+- 1 つの `@Test` に入っている独立した検証は、列に分けています。6 メソッドで 17 列です。1 列にまとめた判断は対応表に書いています。`rejectsUndefinedIdsAndCrossKindLookups` のループは値ごとに分けています（C08〜C10）。
 - C11（`sharedSpace(null)`）と C12（`space("s1")`）は、例外の型だけを確かめています。仕様 3.5 では `sharedSpace(null)` も `設定にない共用領域です: <id>` の文ですが、文は確かめていません。
 - C04 は例外の型だけで、文に `s2` が出ることは確かめていません（C03 は確かめています）。
 - C05〜C07 は返したハンドルが等しいことだけを確かめています。「ハンドルの取得は権限を与えない」（5.3）ことは、このクラスでは確かめていません。
 - C03・C04 は、リンクを作れない環境では飛ばされ、何も確かめません。
 - このクラスでは ◯ が付かない行：
-  - IN-2.1、IN-2.3、IN-6.1
-  - OU-3.6
+  - IN-2.1（共用領域のルートが既にある、仕様 10.4 の 10）：【未作成】どのテストクラスにも列がありません。既にあるルートをそのまま使うことは、機能ID領域では `FileSpacesInitTest.reusesExistingRoots` で確かめていますが、その設定に共用領域はありません。
+  - IN-2.3（リンクで、別の領域のルートの中を指す、仕様 10.4 の 13）：【未作成】どのテストクラスにも列がありません。C03 のリンクはルートそのものを指します。
+  - IN-6.1（閉じている）：【他クラス】`SharedSpaceAccessTest.closedManagerIsDenied`・`ExecutionContextTest.operationsAfterCloseAreDenied` で確かめています（範囲：閉じた後の、機能ID `a` に束縛した `sharedSpace("s1")` と、`FUNC_INGEST` に束縛した `space(FUNC_INGEST)` が `SpaceAccessDeniedException` になること。どちらも例外の型だけ）。
+  - OU-3.6（失敗までに作ったディレクトリが残る、仕様 4.3）：【未作成】どのテストクラスにも列がありません。

@@ -71,30 +71,34 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `startsWithoutExistingBaseDirectory` — 基底ディレクトリが親ごとなくても起動し、`FileSpaces` の Bean ができ、ディレクトリができる
+- C01: `startsWithoutExistingBaseDirectory` — 基底ディレクトリが親ごとなくても起動し、`FileSpaces` の Bean ができ、ディレクトリができる。同じ起動の結果を見るので 1 列（起動の成功 → Bean → 基底ディレクトリ）
 - C02: `allowsSeveralPrefixesForOneFunctionId` — 複数の接頭辞が同じ機能ID を指しても起動する
-- C03: `omittedValuesGetDefaults` — 省略した値に既定値が入る（`spaces`・`temp-space`・`prefixes`・`allowed-extensions`）
-- C04: `allowedExtensionsAreNormalized` — 許す拡張子を、小文字・ドットなしにそろえて受け取る
+- C03: `omittedValuesGetDefaults` — 省略した値に既定値が入る（`spaces`・`temp-space`・`prefixes`・`allowed-extensions`）。同じ起動の結果の設定の値を見るので 1 列（起動の成功 → 4 つの既定値）
+- C04: `allowedExtensionsAreNormalized` — 許す拡張子を、小文字・ドットなしにそろえて受け取る。同じ起動の結果を見るので 1 列（起動の成功 → 許す拡張子）
 - C05: `defaultBaseDirectoryIsAppUnderBuild` — `base-directory` の既定値は `build/sample-data/app`
-- C06: `failsWhenPrefixPointsToUndefinedFunctionId` — 接頭辞の対応先の機能ID が `spaces` になければ、起動に失敗する
-- C07: `failsWithoutTempSpace` — `temp-space` が空なら、起動に失敗する
-- C08: `failsOnLibraryConfigErrorOverlappingSpaces` — 領域が一時領域と重なれば、基盤の検査で起動に失敗する
-- C09: `failsOnLibraryConfigErrorInvalidSubPath` — 領域のサブパスが不正なら、基盤の検査で起動に失敗する
+- C06: `failsWhenPrefixPointsToUndefinedFunctionId` — 接頭辞の対応先の機能ID が `spaces` になければ、起動に失敗する。同じ起動の失敗を見るので 1 列（根本原因の型 → メッセージ）
+- C07: `failsWithoutTempSpace` — `temp-space` が空なら、起動に失敗する。同じ起動の失敗を見るので 1 列（根本原因の型 → メッセージ）
+- C08: `failsOnLibraryConfigErrorOverlappingSpaces` — 領域が一時領域と重なれば、基盤の検査で起動に失敗する。同じ起動の失敗を見るので 1 列（根本原因の型 → メッセージ）
+- C09: `failsOnLibraryConfigErrorInvalidSubPath` — 領域のサブパスが不正なら、基盤の検査で起動に失敗する。同じ起動の失敗を見るので 1 列（スタックトレースの例外の型 → メッセージ）
 - C10: `failsWhenBaseDirectoryCannotBeCreated` — 基底ディレクトリを作れなければ、起動に失敗する
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
-  - [設定]の `shared-spaces`（IN-2.6）は、どの列も省略（IN-2.6.1）です。README が起動の失敗として挙げる「`sub-path` を省く」「`function-ids` が空」「`function-ids` に `spaces` にない機能ID」（IN-2.6.3〜2.6.5）と、正しい定義での起動（IN-2.6.2）の列がありません。
+  - [設定]の `shared-spaces`（IN-2.6）は、どの列も省略（IN-2.6.1）です。正しい定義での起動（IN-2.6.2）と、README が起動の失敗として挙げる定義の誤り（IN-2.6.3〜2.6.5）の列がありません。
   - [設定]の `base-directory` が既にある場合（IN-2.1.3）の列がありません。
   - [起動の失敗]：基底ディレクトリを作れない場合（C10）は、メッセージだけを確かめ、原因の型（OU-3.1.3、`IllegalStateException`）を確かめていません。
-- 各 `@Test` は 1 列です。C03 の 4 つの既定値の assert は、同じ起動の結果を見るので、1 列にまとめています（OU-2.1〜2.4）。
+- 各 `@Test` は 1 列です。1 列にまとめた判断は対応表に書いています。
 - アサーションの弱い列：
   - C02 は、起動に成功することだけで、追加した接頭辞（`c`）の対応が設定に入ったことは確かめていません。
   - C03 は `shared-spaces` の既定値（空）を確かめていません（OU-2.7）。
   - C09・C10 はスタックトレースの文字列で確かめていて、根本原因の型は確かめていません（C09 は、原因が `InvalidSpacePathException` であることをコメントで述べているだけ）。基盤では、規則違反のサブパスの `IllegalArgumentException` に原因 `InvalidSpacePathException` が付くことを、`FileSpacesConfigTest.invalidSubPathCarriesInvalidSpacePathCause` で確かめています。
 - このクラスでは ◯ が付かない行：
-  - IN-2.1.3（`base-directory` が既にある）：どのテストクラスにも列がありません。このクラスと `FileApiIntegrationTest`・`SharedSpaceApiIntegrationTest` は、どれもまだない基底ディレクトリで起動します。
-  - IN-2.6.2〜2.6.5（`shared-spaces` の定義）、OU-3.2.6（共用領域の設定の誤り）：正しい定義での起動（IN-2.6.2）は、`SharedSpaceApiIntegrationTest` が `application.yml` の `exchange` で起動し、`app/shared/exchange` に書けることで確かめています。誤りによる起動の失敗（IN-2.6.3〜2.6.5、OU-3.2.6）は、事例のテストに列がありません。基盤では、`function-ids` が空を `SharedSpaceConfigTest.definitionRejectsEmptySetAndNullElement`、`spaces` にない機能ID を `SharedSpaceConfigTest.rejectsFunctionIdsThatAreNotDefinedFunctions` で確かめています。`sub-path` を省いた場合（サブパスが null）は、基盤にも列がありません。
-  - OU-2.7（`shared-spaces` が空）
-  - OU-3.1.3（`IllegalStateException`）
+  - IN-2.1.3（`base-directory` が既にある）：【未作成】どのテストクラスにも列がありません。このクラスと `FileApiIntegrationTest`・`SharedSpaceApiIntegrationTest` は、どれもまだない基底ディレクトリで起動します。
+  - IN-2.6.2（`shared-spaces` の正しい定義）：【他クラス】`SharedSpaceApiIntegrationTest.permittedPrefixWritesAndReads` で確かめています（範囲：`application.yml` の `exchange` の定義で起動し、`app/shared/exchange` に書けること）。
+  - IN-2.6.3（`sub-path` を省く）：【未作成】事例のテストにも、基盤のテストにも列がありません（基盤の `SharedSpaceDefinition` のサブパスが `null` の場合の拒否を確かめるテストがありません）。
+  - IN-2.6.4（`function-ids` が空）：【他クラス】基盤の `SharedSpaceConfigTest.definitionRejectsEmptySetAndNullElement` で確かめています（範囲：`SharedSpaceDefinition` が空の集合を `IllegalArgumentException` で拒否すること）。
+  - IN-2.6.5（`function-ids` に `spaces` にない機能ID を書く）：【他クラス】基盤の `SharedSpaceConfigTest.rejectsFunctionIdsThatAreNotDefinedFunctions` で確かめています（範囲：`FileSpacesConfig` が `IllegalArgumentException` で拒否すること）。
+  - IN-2.6.4・IN-2.6.5（事例の起動の失敗として出ること）、OU-3.2.6（共用領域の設定の誤りのメッセージ）：【未作成】事例のテストに列がありません。
+  - OU-2.7（`shared-spaces` の既定値が空）：【未作成】どのテストクラスにも列がありません。
+  - OU-3.1.3（基底ディレクトリを作れないときの `IllegalStateException`）：【未作成】どのテストクラスにも列がありません。

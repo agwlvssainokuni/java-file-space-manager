@@ -80,32 +80,32 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。一時
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `directOperationsOnOwnSpaceAreAllowed`（作成・書き・読み・削除の一連） — 自分の機能ID領域では、直接操作がすべてできる
+- C01: `directOperationsOnOwnSpaceAreAllowed`（作成・書き・読み・削除の一連） — 自分の機能ID領域では、直接操作がすべてできる。一連の流れとして 1 列（`createDirectories` → `write` → 読む → `delete` → ディレクトリが消えたことを確かめる）
 - C02: `directOperationsOnOtherFunctionSpaceAreDenied`（`newInputStream`） — 他の機能ID領域は読めない
-- C03: `directOperationsOnOtherFunctionSpaceAreDenied`（`newOutputStream`） — 他の機能ID領域には書けず、ファイルもできない
+- C03: `directOperationsOnOtherFunctionSpaceAreDenied`（`newOutputStream`） — 他の機能ID領域には書けず、ファイルもできない。一連の流れとして 1 列（`newOutputStream` → 拒否 → `x.txt` ができていないことを確かめる）
 - C04: `directOperationsOnOtherFunctionSpaceAreDenied`（`createDirectories`） — 他の機能ID領域にはディレクトリを作れない
-- C05: `directOperationsOnOtherFunctionSpaceAreDenied`（`delete`） — 他の機能ID領域のファイルは消せず、残る
+- C05: `directOperationsOnOtherFunctionSpaceAreDenied`（`delete`） — 他の機能ID領域のファイルは消せず、残る。一連の流れとして 1 列（`delete` → 拒否 → `secret.txt` が残ることを確かめる）
 - C06: `listFilesOnOtherSpaceRequiresRule`（`FUNC_INGEST` が `FUNC_SFTP_B_OUT` を一覧） — F → X のルールがあれば一覧できる
 - C07: `listFilesOnOtherSpaceRequiresRule`（`FUNC_SFTP_B_OUT` が `FUNC_INGEST` を一覧） — 逆向き（X → F）のルールでも一覧できる
 - C08: `listFilesOnOtherSpaceRequiresRule`（`FUNC_SFTP_A_ROOT` が `FUNC_SFTP_B_OUT` を一覧） — ルールがなければ一覧できない
-- C09: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_A_ROOT` の copy） — ルールに従って copy できる
-- C10: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_B_OUT` の copy） — `COPY` だけのルールで copy できる
-- C11: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_B_OUT` の move） — `COPY` だけのルールでは move できない
-- C12: `transfersFollowRules`（`FUNC_SFTP_B_OUT` → `FUNC_INGEST` の copy） — 逆向きのルールがなければ、自領域へ取り込めない
-- C13: `transfersFollowRules`（`FUNC_SFTP_A_ROOT` として `FUNC_INGEST` から copy） — 自領域が送信先の側でも、ルールがあれば copy できる
-- C14: `transferBetweenUnrelatedSpacesIsDenied` — ルールがあっても、送信元も送信先も自領域でなければ拒否される
+- C09: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_A_ROOT` の copy） — ルールに従って copy できる。一連の流れとして 1 列（copy → 送信先のファイルと、残った送信元を確かめる）
+- C10: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_B_OUT` の copy） — `COPY` だけのルールで copy できる。一連の流れとして 1 列（copy → 送信先のファイルと、残った送信元を確かめる）
+- C11: `transfersFollowRules`（`FUNC_INGEST` → `FUNC_SFTP_B_OUT` の move） — `COPY` だけのルールでは move できない。一連の流れとして 1 列（move → 拒否 → 送信元が残ることを確かめる）
+- C12: `transfersFollowRules`（`FUNC_SFTP_B_OUT` → `FUNC_INGEST` の copy） — 逆向きのルールがなければ、自領域へ取り込めない。一連の流れとして 1 列（copy → 拒否 → `b.txt` ができていないことを確かめる）
+- C13: `transfersFollowRules`（`FUNC_SFTP_A_ROOT` として `FUNC_INGEST` から copy） — 自領域が送信先の側でも、ルールがあれば copy できる。一連の流れとして 1 列（copy → 送信先のファイルと、残った送信元を確かめる）
+- C14: `transferBetweenUnrelatedSpacesIsDenied` — ルールがあっても、送信元も送信先も自領域でなければ拒否される。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
 - C15: `tempAndCurrentFunctionSpaceAreAutoAllowed`（一時領域への書き込み） — 自分の一時領域に書ける
 - C16: `tempAndCurrentFunctionSpaceAreAutoAllowed`（一時領域 → 自分の機能ID領域の copy） — ルールなしで copy できる
-- C17: `tempAndCurrentFunctionSpaceAreAutoAllowed`（自分の機能ID領域 → 一時領域の move） — ルールなしで move でき、送信元が消える
+- C17: `tempAndCurrentFunctionSpaceAreAutoAllowed`（自分の機能ID領域 → 一時領域の move） — ルールなしで move でき、送信元が消える。一連の流れとして 1 列（move → 送信元が消えたことを確かめる）
 - C18: `tempAndCurrentFunctionSpaceAreAutoAllowed`（一時領域 → 別の一時領域の copy） — 一時領域どうしは copy できる
-- C19: `tempAndCurrentFunctionSpaceAreAutoAllowed`（一時領域 → `FUNC_SFTP_B_OUT` の move） — 一時領域から他の機能ID領域へは、F のルールで判定される
+- C19: `tempAndCurrentFunctionSpaceAreAutoAllowed`（一時領域 → `FUNC_SFTP_B_OUT` の move） — 一時領域から他の機能ID領域へは、F のルールで判定される。一連の流れとして 1 列（move → 拒否 → 送信先にファイルができていないことを確かめる）
 - C20: `listFilesOnOtherSpaceWithoutFunctionIdIsDeniedEvenWithTemp` — 機能ID が無効なら、一時領域を払い出していても他の機能ID領域は一覧できない
 - C21: `otherInstancesTempSpaceIsDenied`（`newInputStream`） — 他のインスタンスの一時領域は読めない
 - C22: `otherInstancesTempSpaceIsDenied`（作り直したハンドルへの `newOutputStream`） — 同じ ID のハンドルを作っても書けない
-- C23: `otherInstancesTempSpaceIsDenied`（`delete`） — 他のインスタンスの一時領域のファイルは消せず、残る
+- C23: `otherInstancesTempSpaceIsDenied`（`delete`） — 他のインスタンスの一時領域のファイルは消せず、残る。一連の流れとして 1 列（`delete` → 拒否 → 持ち主のインスタンスで `f.txt` を読み、変わっていないことを確かめる）
 - C24: `otherInstancesTempSpaceIsDenied`（`listFiles`） — 他のインスタンスの一時領域は一覧できない
 - C25: `otherInstancesTempSpaceIsDenied`（自分の機能ID領域 → 他のインスタンスの一時領域の copy） — 送信先にできない
-- C26: `otherInstancesTempSpaceIsDenied`（他のインスタンスの一時領域 → 自分の機能ID領域の move） — 送信元にできず、ファイルは残り、送信先にもできない
+- C26: `otherInstancesTempSpaceIsDenied`（他のインスタンスの一時領域 → 自分の機能ID領域の move） — 送信元にできず、ファイルは残り、送信先にもできない。一連の流れとして 1 列（move → 拒否 → 送信元が残り、送信先に `stolen.txt` ができていないことを確かめる）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
@@ -115,14 +115,19 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。一時
   - [操作]：IN-5.3（`createDirectories`）は C01・C04 の 2 列だけで、どちらも機能ID領域が対象です。
   - [転送ルール]：IN-6.2.2（X → F が `COPY` だけ）は、一覧の C07 だけです。copy / move では確かめていません。
   - [拒否]：OU-3.4（拒否の文）が空です。機能ID領域・一時領域の拒否の文には仕様の決まりがないためです（下記）。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。8 メソッドで 26 列です。C01 は、作成・書き・読み・削除が前の手順の結果を使う一連の流れなので、分けずに 1 列にしています。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。8 メソッドで 26 列です。1 列にまとめた判断は対応表に書いています。
 - C15〜C18 は、成功したことを例外が出ないことでしか確かめていません（OU-1.1）。C17 の送信先にファイルができたこと、C16・C18 の送信先の中身は、アサーションがありません。
 - C03・C04 では、拒否の後に相手の領域が変わっていないことを確かめているのは C03（`x.txt` ができない）だけです。C04 では、ディレクトリ `d` ができていないことを確かめていません。
-- このクラスでは ◯ が付かない行と、ほかのクラスでの確かめ方：
-  - IN-1.3（機能ID が設定にない値に束縛されている）：確かめているのは、`currentSpace()`（`ExecutionContextTest.currentSpaceWithUndefinedFunctionIdIsDenied`）、共用領域への直接操作（`SharedSpaceAccessTest.unknownFunctionIdIsDeniedEverything`）、共用領域からの転送（`SharedSpaceTransferTest.unknownFunctionIdIsDenied`）です。機能ID領域・一時領域への直接操作と、一時領域 ⇔ 機能ID領域 の転送は、どのクラスにも列がありません。
-  - IN-2.5・IN-2.6・IN-3.5・IN-3.6・IN-4.5・IN-4.6（共用領域）：直接操作と一覧は `SharedSpaceAccessTest`、送信元・送信先は `SharedSpaceTransferTest` で確かめています。
-  - IN-2.7・IN-3.7・IN-4.7（設定にない機能ID の `FunctionSpace`）：確かめているのは送信先の側だけです（`SharedSpaceTransferTest.undefinedFunctionSpaceIsDenied`。送信元は共用領域で、例外の型だけを見ています）。直接操作・一覧・送信元の側は、どのクラスにも列がありません。
-  - OU-3.4（拒否の文）：仕様に拒否の文の決まりがあるのは、共用領域（5.8）と閉じたインスタンス（3.5）だけです。機能ID領域・一時領域の拒否の文には決まりがないので、この行は空のままで正しい状態です。共用領域の拒否の文は、`SharedSpaceAccessTest.denialMessageHasNoMemberListOrRealPath` と `SharedSpaceTransferTest` で確かめています。
+- このクラスでは ◯ が付かない行：
+  - IN-1.3（機能ID が設定にない値）：【他クラス】`ExecutionContextTest.currentSpaceWithUndefinedFunctionIdIsDenied`、`SharedSpaceAccessTest.unknownFunctionIdIsDeniedEverything`、`SharedSpaceTransferTest.unknownFunctionIdIsDenied` で確かめています（範囲：`currentSpace()`、共用領域への直接操作、共用領域からの転送）。
+  - IN-1.3（機能ID が設定にない値）：【未作成】機能ID領域・一時領域への直接操作と、一時領域 ⇔ 機能ID領域 の転送は、どのテストクラスにも列がありません。
+  - IN-2.5・IN-2.6（直接操作・一覧の対象が共用領域）：【他クラス】`SharedSpaceAccessTest.membersShareFilesAndCanOverwriteAndDeleteEachOthers`・`memberCanUseStreamsDirectoriesAndList`（使ってよい）、`SharedSpaceAccessTest.nonMemberIsDeniedEverything`・`permissionIsPerSharedSpace`（使ってよくない）で確かめています（範囲：7 つの直接操作と `listFiles` のすべて）。
+  - IN-3.5・IN-3.6・IN-4.5・IN-4.6（送信元・送信先が共用領域）：【他クラス】`SharedSpaceTransferTest.sharedAndOwnFunctionNeedNoRule`・`sharedAndOwnTempNeedNoRule`・`betweenPermittedSharedSpacesNeedsNoRule`（使ってよい）、`SharedSpaceTransferTest.nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（使ってよくない）で確かめています（範囲：copy / move の送信元と送信先の両方）。
+  - IN-2.7・IN-3.7（設定にない機能ID の `FunctionSpace` を、直接操作・一覧の対象や送信元にする）：【未作成】どのテストクラスにも列がありません。
+  - IN-4.7（設定にない機能ID の `FunctionSpace` を送信先にする）：【他クラス】`SharedSpaceTransferTest.undefinedFunctionSpaceIsDenied` で確かめています（範囲：送信元が共用領域の copy。例外の型だけ）。
+  - IN-4.7（設定にない機能ID の `FunctionSpace` を送信先にする）：【未作成】送信元が機能ID領域・一時領域の組み合わせは、どのテストクラスにも列がありません。
+  - OU-3.4（拒否の文に、設定の中身や実パスが出ない）：【対象外】機能ID領域・一時領域の拒否です。仕様に拒否の文の決まりがあるのは、共用領域（5.8）と閉じたインスタンス（3.5）だけで、機能ID領域・一時領域の拒否の文には決まりがありません。
+  - OU-3.4（拒否の文に、設定の中身や実パスが出ない）：【他クラス】`SharedSpaceAccessTest.denialMessageHasNoMemberListOrRealPath`、`SharedSpaceTransferTest.nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`・`otherManagersTempIsDenied` で確かめています（範囲：共用領域の拒否の文）。
 - 仕様 5.5 の結果表のうち、このクラスに列がなく、ほかのクラスで確かめている組み合わせ：
   - 機能ID が無効で、自分の一時領域 → 自分の一時領域（許可）：`TempSpacePermissionTest.withoutFunctionIdOnlyTempToTempIsAllowed`。copy だけで、move はありません。
   - 機能ID が無効で、自分の一時領域 ⇔ 機能ID領域（④で拒否）：同じテストで、一時領域 → `FUNC_INGEST` の copy、`FUNC_INGEST` → 一時領域の copy、一時領域 → `FUNC_SFTP_A_ROOT` の move を確かめています。

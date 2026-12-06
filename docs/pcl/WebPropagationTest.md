@@ -32,19 +32,19 @@ JDK 標準の `HttpServer` を仮想スレッドの実行器（`Executors.newVir
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` のリクエストの応答） — 15 件とも 200 で、本文が `FUNC_INGEST`
-- C02: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` のリクエストの応答） — 15 件とも 200 で、本文が `FUNC_SFTP_A_ROOT`
+- C01: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` のリクエストの応答） — 15 件とも 200 で、本文が `FUNC_INGEST`。同じ応答を見るので 1 列（状態コード → 本文）
+- C02: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` のリクエストの応答） — 15 件とも 200 で、本文が `FUNC_SFTP_A_ROOT`。同じ応答を見るので 1 列（状態コード → 本文）
 - C03: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（スレッド） — すべてのリクエストが仮想スレッドで処理される
-- C04: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` の領域） — 結果は 15 件とも `FUNC_INGEST` の処理のもの
-- C05: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` の領域） — 結果は 15 件とも `FUNC_SFTP_A_ROOT` の処理のもの
-- C06: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（一時領域） — 60 個の一時領域が払い出され、すべて消えている
+- C04: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_INGEST` の領域） — 結果は 15 件とも `FUNC_INGEST` の処理のもの。同じ結果のファイルを見るので 1 列（件数 → 名前 → 内容）
+- C05: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（`FUNC_SFTP_A_ROOT` の領域） — 結果は 15 件とも `FUNC_SFTP_A_ROOT` の処理のもの。同じ結果のファイルを見るので 1 列（件数 → 名前 → 内容）
+- C06: `concurrentRequestsOperateOnlyOnTheirOwnFunctionSpace`（一時領域） — 60 個の一時領域が払い出され、すべて消えている。一連の流れとして 1 列（処理の中の払い出し → ID の数 → 処理の後の一時領域のルート）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
   - [機能ID]：IN-1.3（束縛なし）には列がありません。
   - [スレッド]：IN-2.2（プラットフォームスレッド）は `BatchPropagationTest` の範囲です。
-- `@Test` は 1 つだけです。その中の独立した検証を、検証の単位（機能IDごとの応答・スレッド・機能IDごとの結果・一時領域）で 6 列に分けました。
+- `@Test` は 1 つだけです。その中の独立した検証を、検証の単位（機能IDごとの応答・スレッド・機能IDごとの結果・一時領域）で 6 列に分けています。1 列にまとめた判断は対応表に書いています。
 - `assertTrue(futures.size() >= 20)` は、IN-3.1 の前提（同時に送った件数）を確かめるもので、OU の行にはしていません。
 - アサーションの弱い列：
   - C01・C02 で、応答が 200 でないときの本文（例外の文字列）は、失敗の表示にだけ使っています。
@@ -53,5 +53,6 @@ JDK 標準の `HttpServer` を仮想スレッドの実行器（`Executors.newVir
   - C06 の OU-2.1 は、ID の数（60）で見ていて、どのリクエストが払い出したかは区別していません。
   - 「同時に」処理されたこと（処理が重なったこと）自体は確かめていません。`PropagationWorkload` の `Thread.sleep(5)` で重なりやすくしているだけです。
 - このクラスでは ◯ が付かない行：
-  - IN-1.3（束縛なしのリクエスト）：束縛なしの `currentSpace()` が `SpaceAccessDeniedException` になることは、`ExecutionContextTest.currentSpaceWithoutFunctionIdIsDenied` で確かめています。このクラスのサーバに束縛なしで処理を呼ぶリクエストを送り、応答が 500 になる組み合わせは、どのテストクラスにも列がありません。
-  - IN-2.2（プラットフォームスレッド）：`BatchPropagationTest.batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace` で確かめています（範囲：2 つのプラットフォームスレッドで別々の機能ID を束縛し、同じ `PropagationWorkload.process` を 10 回ずつ呼ぶ。HTTP サーバは使いません）。
+  - IN-1.3（束縛なし）：【他クラス】`ExecutionContextTest.currentSpaceWithoutFunctionIdIsDenied` で確かめています（範囲：束縛なしの `currentSpace()` が `SpaceAccessDeniedException` になること。HTTP サーバは使いません）。
+  - IN-1.3 のうち、このクラスのサーバに束縛なしで処理を呼ぶリクエストを送る組み合わせ：【未作成】どのテストクラスにも列がありません。
+  - IN-2.2（プラットフォームスレッド）：【他クラス】`BatchPropagationTest.batchJobsOnPlatformThreadsOperateOnlyOnTheirOwnFunctionSpace` で確かめています（範囲：2 つのプラットフォームスレッドで別々の機能ID を束縛し、同じ `PropagationWorkload.process` を 10 回ずつ呼ぶ。HTTP サーバは使いません）。

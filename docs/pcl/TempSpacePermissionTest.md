@@ -74,33 +74,33 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。自分
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
 - C01: `tempToOtherFunctionUsesCurrentFunctionRule`（`FUNC_INGEST` として一時領域 → `FUNC_SFTP_A_ROOT` の copy） — 一時領域 → X は F → X のルールで判定され、copy できる
-- C02: `tempToOtherFunctionUsesCurrentFunctionRule`（`FUNC_INGEST` として一時領域 → `FUNC_SFTP_A_ROOT` の move） — `COPY` だけのルールでは move できない
-- C03: `tempToOtherFunctionUsesCurrentFunctionRule`（`FUNC_SFTP_B_OUT` として自分の一時領域 → `FUNC_SFTP_A_ROOT` の copy） — ルールのない機能ID の処理では、一時領域から X へ送れない
-- C04: `otherFunctionToTempUsesReverseRule`（`FUNC_SFTP_A_ROOT` → 一時領域の copy） — X → 一時領域 は X → F のルールで判定され、copy できる
-- C05: `otherFunctionToTempUsesReverseRule`（`FUNC_SFTP_B_OUT` → 一時領域の copy） — F → X のルールしかなければ、X → 一時領域 は拒否される
+- C02: `tempToOtherFunctionUsesCurrentFunctionRule`（`FUNC_INGEST` として一時領域 → `FUNC_SFTP_A_ROOT` の move） — `COPY` だけのルールでは move できない。一連の流れとして 1 列（move → 拒否 → `moved.txt` ができていないことを確かめる）
+- C03: `tempToOtherFunctionUsesCurrentFunctionRule`（`FUNC_SFTP_B_OUT` として自分の一時領域 → `FUNC_SFTP_A_ROOT` の copy） — ルールのない機能ID の処理では、一時領域から X へ送れない。一連の流れとして 1 列（copy → 拒否 → `by-b.txt` ができていないことを確かめる）
+- C04: `otherFunctionToTempUsesReverseRule`（`FUNC_SFTP_A_ROOT` → 一時領域の copy） — X → 一時領域 は X → F のルールで判定され、copy できる。一連の流れとして 1 列（copy → 送信先を読み返す）
+- C05: `otherFunctionToTempUsesReverseRule`（`FUNC_SFTP_B_OUT` → 一時領域の copy） — F → X のルールしかなければ、X → 一時領域 は拒否される。一連の流れとして 1 列（copy → 拒否 → 送信先を読めないこと → 送信元が残ることを確かめる）
 - C06: `tempAndOwnFunctionNeedNoRule`（一時領域 → 別の一時領域の copy） — 一時領域どうしは、ルールなしで copy できる
 - C07: `tempAndOwnFunctionNeedNoRule`（一時領域 → 自分の機能ID領域の move） — 一時領域から自分の機能ID領域へ、ルールなしで move できる
-- C08: `tempAndOwnFunctionNeedNoRule`（自分の機能ID領域 → 一時領域の copy） — 自分の機能ID領域から一時領域へ、ルールなしで copy でき、送信元が残る
-- C09: `tempAndOwnFunctionNeedNoRule`（一時領域 → 別の一時領域の move） — 一時領域どうしは、ルールなしで move できる
-- C10: `tempAndOwnFunctionNeedNoRule`（一時領域 → `FUNC_SFTP_A_ROOT` の copy） — ルールがなければ、一時領域から X へは送れない
-- C11: `ownTempSupportsEveryDirectOperationWithoutFunctionId`（作成・書き・一覧・読み・削除の一連） — 束縛なしでも、自分の一時領域では `createDirectories`・`newOutputStream`・`write`・`listFiles`・`newInputStream`・`readAllBytes`・`delete` ができる
-- C12: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（自分の機能ID領域 → 一時領域のディレクトリの copy） — ルールなしで、ディレクトリを配下ごと copy できる
-- C13: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（自分の機能ID領域 → 一時領域のディレクトリの move） — ルールなしで、ディレクトリを配下ごと move でき、送信元は消える
-- C14: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（一時領域 → 自分の機能ID領域のディレクトリの copy） — ルールなしで、ディレクトリを配下ごと copy でき、送信元は残る
-- C15: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（一時領域 → 自分の機能ID領域のディレクトリの move） — ルールなしで、ディレクトリを配下ごと move でき、送信元は消える
-- C16: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → 別の一時領域の copy） — 束縛なしでも、一時領域どうしは copy できる
-- C17: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → `FUNC_INGEST` の copy） — 束縛なしでは、一時領域から機能ID領域へ送れない
+- C08: `tempAndOwnFunctionNeedNoRule`（自分の機能ID領域 → 一時領域の copy） — 自分の機能ID領域から一時領域へ、ルールなしで copy でき、送信元が残る。一連の流れとして 1 列（copy → 送信元が残ることを確かめる）
+- C09: `tempAndOwnFunctionNeedNoRule`（一時領域 → 別の一時領域の move） — 一時領域どうしは、ルールなしで move できる。一連の流れとして 1 列（move → 送信先を読み返す）
+- C10: `tempAndOwnFunctionNeedNoRule`（一時領域 → `FUNC_SFTP_A_ROOT` の copy） — ルールがなければ、一時領域から X へは送れない。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
+- C11: `ownTempSupportsEveryDirectOperationWithoutFunctionId`（作成・書き・一覧・読み・削除の一連） — 束縛なしでも、自分の一時領域では `createDirectories`・`newOutputStream`・`write`・`listFiles`・`newInputStream`・`readAllBytes`・`delete` ができる。一連の流れとして 1 列（`createDirectories` → `newOutputStream`・`write` で書く → `listFiles` → `newInputStream`・`readAllBytes` で読む → `delete` → `listFiles` で消えたことを確かめる）
+- C12: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（自分の機能ID領域 → 一時領域のディレクトリの copy） — ルールなしで、ディレクトリを配下ごと copy できる。一連の流れとして 1 列（copy → 送信先の `sub/b.txt` を読み返す）
+- C13: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（自分の機能ID領域 → 一時領域のディレクトリの move） — ルールなしで、ディレクトリを配下ごと move でき、送信元は消える。一連の流れとして 1 列（move → 送信先の `sub/b.txt` を読み返す → 送信元が消えたことを確かめる）
+- C14: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（一時領域 → 自分の機能ID領域のディレクトリの copy） — ルールなしで、ディレクトリを配下ごと copy でき、送信元は残る。一連の流れとして 1 列（copy → 送信先の配下を読む → `listFiles` で送信元が残ることを確かめる）
+- C15: `directoriesMoveBetweenTempAndOwnFunctionWithoutRule`（一時領域 → 自分の機能ID領域のディレクトリの move） — ルールなしで、ディレクトリを配下ごと move でき、送信元は消える。一連の流れとして 1 列（move → 送信先の配下を読む → `listFiles` で送信元が消えたことを確かめる）
+- C16: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → 別の一時領域の copy） — 束縛なしでも、一時領域どうしは copy できる。一連の流れとして 1 列（copy → 送信先を読み返す）
+- C17: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → `FUNC_INGEST` の copy） — 束縛なしでは、一時領域から機能ID領域へ送れない。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
 - C18: `withoutFunctionIdOnlyTempToTempIsAllowed`（`FUNC_INGEST` → 一時領域の copy） — 束縛なしでは、機能ID領域から一時領域へ取り込めない
-- C19: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → `FUNC_SFTP_A_ROOT` の move） — 束縛なしでは、ルールのある機能ID領域へも move できない
+- C19: `withoutFunctionIdOnlyTempToTempIsAllowed`（一時領域 → `FUNC_SFTP_A_ROOT` の move） — 束縛なしでは、ルールのある機能ID領域へも move できない。一連の流れとして 1 列（move → 拒否 → 送信先にファイルができていないことを確かめる）
 - C20: `listFilesAllowedWhenCurrentFunctionHasRule`（`FUNC_SFTP_A_ROOT` の一覧） — 両方向にルールがあれば一覧できる
 - C21: `listFilesAllowedWhenCurrentFunctionHasRule`（`FUNC_SFTP_B_OUT` の一覧） — F → X の片方向のルールでも一覧できる
 - C22: `listFilesDeniedWithoutRuleEvenAfterTempIssued`（払い出す前） — ルールがなければ一覧できない
 - C23: `listFilesDeniedWithoutRuleEvenAfterTempIssued`（払い出した後） — 一時領域を払い出しても、ルールがなければ一覧できない
-- C24: `listFilesDeniedWithoutFunctionId`（払い出す前。`FUNC_INGEST`・`FUNC_SFTP_A_ROOT`・`FUNC_SFTP_B_OUT` の 3 つ） — 束縛なしでは、どの機能ID領域も一覧できない
-- C25: `listFilesDeniedWithoutFunctionId`（払い出した後。同じ 3 つ） — 一時領域を払い出しても、束縛なしでは一覧できない
-- C26: `otherInstancesTempIsDeniedBeforePolicy`（他のインスタンスの一時領域 → 自分の一時領域の copy） — 他のインスタンスの一時領域は送信元にできない
-- C27: `otherInstancesTempIsDeniedBeforePolicy`（自分の一時領域 → 他のインスタンスの一時領域の copy） — 他のインスタンスの一時領域は送信先にできない
-- C28: `otherInstancesTempIsDeniedBeforePolicy`（他のインスタンスの一時領域 → `FUNC_SFTP_A_ROOT` の move） — F → X のルールがあっても、他のインスタンスの一時領域からは送れず、送信元は残る
+- C24: `listFilesDeniedWithoutFunctionId`（払い出す前。`FUNC_INGEST`・`FUNC_SFTP_A_ROOT`・`FUNC_SFTP_B_OUT` の 3 つ） — 束縛なしでは、どの機能ID領域も一覧できない。同じ組み合わせ（束縛なしで、他の機能ID領域を一覧する）を 3 つの領域で見るので 1 列
+- C25: `listFilesDeniedWithoutFunctionId`（払い出した後。同じ 3 つ） — 一時領域を払い出しても、束縛なしでは一覧できない。同じ組み合わせ（束縛なしで、他の機能ID領域を一覧する）を 3 つの領域で見るので 1 列
+- C26: `otherInstancesTempIsDeniedBeforePolicy`（他のインスタンスの一時領域 → 自分の一時領域の copy） — 他のインスタンスの一時領域は送信元にできない。一連の流れとして 1 列（copy → 拒否 → 自分の一時領域に `f.txt` ができていないことを確かめる）
+- C27: `otherInstancesTempIsDeniedBeforePolicy`（自分の一時領域 → 他のインスタンスの一時領域の copy） — 他のインスタンスの一時領域は送信先にできない。一連の流れとして 1 列（copy → 拒否 → 他のインスタンスの一時領域に `m.txt` ができていないことを確かめる）
+- C28: `otherInstancesTempIsDeniedBeforePolicy`（他のインスタンスの一時領域 → `FUNC_SFTP_A_ROOT` の move） — F → X のルールがあっても、他のインスタンスの一時領域からは送れず、送信元は残る。一連の流れとして 1 列（move → 拒否 → 送信元が残り、送信先にファイルができていないことを確かめる）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
@@ -111,18 +111,19 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。自分
   - [転送ルール]：IN-7.2.2（X → F が `COPY` だけ）には列がありません。X → 一時領域で、`COPY` だけのルールのときの move（拒否）は確かめていません。
   - [インスタンスの状態]：IN-8.3（同じ一時領域を別の機能ID の処理で使う）には列がありません。仕様 10.3 の 3「別の機能ID の処理では、同じ一時領域からの転送の可否がその機能ID のルールで変わる」に対し、C03 は `FUNC_SFTP_B_OUT` が自分で新しく払い出した別の一時領域から送っています。同じ一時領域で機能ID だけを変えた組み合わせではありません。
   - [送信元の種類]：ディレクトリ（IN-9.2）は、自分の機能ID領域 ⇔ 一時領域の C12〜C15 だけです。一時領域どうし、他の機能ID領域との間のディレクトリの転送はありません。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。10 メソッドで 28 列です。C06〜C09・C12〜C15 は、前の転送で作ったものを次の転送が使いますが、転送ごとに組み合わせが違うので列に分けています。C11 は、作ったものを書き・一覧・読み・削除する一連の流れなので 1 列にしています。
-- C24・C25 は、ループで 3 つの機能ID領域を順に一覧していますが、どれも「束縛なしで、他の機能ID領域を一覧する」同じ組み合わせなので、払い出しの前後で 1 列ずつにまとめました。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。10 メソッドで 28 列です。C06〜C09・C12〜C15 は、前の転送で作ったものを次の転送が使いますが、転送ごとに組み合わせが違うので列に分けています。1 列にまとめた判断は対応表に書いています。
 - アサーションの弱い列：
   - C06・C08 は、例外が出ないことでしか成功を確かめていません（C06 の送信先は、続く C07 の送信元として使われるだけです）。C07・C09 の move では、送信元が消えたことを確かめていません（OU-2.3 に ◯ がありません）。
   - C04 は、送信先の内容を確かめていますが、送信元が残ることは確かめていません。
   - C12・C13 は、一時領域の側の `sub/b.txt` だけを見ていて、`a.txt` は見ていません。C12 は、送信元が残ることも直接は見ていません（続く C13 で同じ送信元を move できることで、間接に分かるだけです）。
   - C18（`FUNC_INGEST` → 一時領域の拒否）は、送信先にファイルができないことを確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-1.3（設定にない値に束縛）
-  - IN-5.1（同じ一時領域の中）
-  - IN-7.2.2（X → F が `COPY` だけ）
-  - IN-8.3（同じ一時領域を別の機能ID の処理で使う）
+  - IN-1.3（設定にない値に束縛）：【他クラス】`SharedSpaceTransferTest.unknownFunctionIdIsDenied` で確かめています（範囲：設定にない機能ID `zzz` で払い出した一時領域を送信先にした、共用領域 → 一時領域 の copy の拒否だけ）。
+  - IN-1.3（設定にない値に束縛）：【未作成】一時領域どうしの転送（許可）と、一時領域 ⇔ 機能ID領域 の転送（④での拒否）、一時領域が絡む `listFiles` は、どのテストクラスにも列がありません。
+  - IN-5.1（同じ一時領域の中）：【未作成】同じ一時領域の中の copy / move は、どのテストクラスにも列がありません。
+  - IN-7.2.2（X → F が `COPY` だけ）：【他クラス】`AccessControlTest.listFilesOnOtherSpaceRequiresRule` で確かめています（範囲：`listFiles` だけ。`FUNC_SFTP_B_OUT` として `FUNC_INGEST` を一覧する）。
+  - IN-7.2.2（X → F が `COPY` だけ）：【未作成】X → 自分の一時領域 の copy / move（`COPY` だけのときの move の拒否を含む）は、どのテストクラスにも列がありません。
+  - IN-8.3（同じ一時領域を別の機能ID の処理で使う）：【未作成】どのテストクラスにも列がありません。
 - 仕様 5.5 の結果表のうち、このクラスに列のない組み合わせ：
   - 機能ID が無効なときの、一時領域どうしの move（C16 は copy だけ）
   - X → 自分の一時領域の move（C04・C05 は copy だけ）

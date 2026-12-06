@@ -205,6 +205,6 @@
   - C52〜C58：`SpacePathSupport.isReservedName` を直接呼ぶ列です。`listFiles` の除外と copy / move の送信元の検査がこの判定を使うことは、このクラスでは確かめていません。
   - C20：`hashCode` は、等しい組で等しいことだけを確かめています（等しくない組の `hashCode` は契約外なので、抜けではありません）。
 - このクラスでは ◯ が付かない行：
-  - IN-1.2・OU-5.2（`SpacePath.root(null)` / `SpacePath.of(null, ...)` の `NullPointerException`）：テストのソースを `root(null)`・`of(null` で探したかぎり、見当たりません。
-  - IN-2.4（`SharedSpace` とのパスの比較）：`SharedSpaceInitTest` に `new SharedSpace(A)` と `new FunctionSpace(A)` が等しくないことの確認（10.2 の 16）がありますが、領域どうしの比較で、パスの比較ではありません。
-  - IN-7.12・OU-1.11（`toString()`）：どのテストクラスにも列がありません。共用領域の copy / move の拒否の文（5.8）は後ろに `toString()` の形を続けますが、`SharedSpaceTransferTest.nonPermittedSharedSpaceIsDeniedAsSourceOrTarget` は文の先頭（`startsWith`）だけを確かめていて、その部分は見ていません。例外の文に対象を書く形（仕様 8）も、どのテストも確かめていません。
+  - IN-1.2・OU-5.2（`SpacePath.root(null)` / `SpacePath.of(null, ...)` の `NullPointerException`）：【未作成】どのテストクラスにも列がありません。
+  - IN-2.4（同じ ID の `SharedSpace` とのパスの比較）：【未作成】どのテストクラスにも列がありません。`SharedSpaceInitTest.handleValidatesIdAndDiffersFromFunctionSpace` は `new SharedSpace(A)` と `new FunctionSpace(A)` が等しくないこと（領域どうしの比較）と、`SharedSpace` どうしのパスが等しいことを確かめていますが、種類の違う領域のパスの比較ではありません。
+  - IN-7.12・OU-1.11（`toString()` が `<領域ID>:/<相対パス>` を返す）：【未作成】どのテストクラスにも列がありません。`SharedSpaceTransferTest.handcraftedUndefinedSharedSpaceIsDenied` は拒否の文の後ろの `<送信元> -> <送信先>` を確かめていますが、期待値を `SpacePath` の文字列の連結（`toString()` の結果）で作っているので、形そのものは見ていません。`SharedSpaceTransferTest.nonPermittedSharedSpaceIsDeniedAsSourceOrTarget` は文の先頭（`startsWith`）だけです。

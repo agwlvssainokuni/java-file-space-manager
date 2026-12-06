@@ -105,7 +105,9 @@
   - C17：書き込みが拒否された後、領域ルートの親に `escaped.txt` がないことは確かめていますが、`../escaped.txt` は領域ルートの親を指すので、それより外は見ていません。
   - C20〜C26：`PathGuard.resolveEntry` を直接呼ぶ列で、`FileSpaceManager` を通しません。6.3 の解決の単体の確認です。
 - このクラスでは ◯ が付かない行：
-  - IN-2.2（共用領域）：`SharedSpaceAccessTest.forgedPathIsRejected` で確かめています（範囲：使ってよい機能ID `a` で、`delete`（`dir/..`）・`newOutputStream`（`../escaped.txt`）・`listFiles`（`..`）・`write`（`a/../keep.txt`）が `InvalidSpacePathException` になり、中身が残り、領域の外に書かれない）。共用領域での読み・`createDirectories`・copy / move は、どのテストクラスにも列がありません。
-  - IN-5.2.2（`write`）：共用領域では `SharedSpaceAccessTest.forgedPathIsRejected` で確かめています。機能ID領域で、検証を経ない `SpacePath` を `write` に渡す組み合わせは、どのテストクラスにも列がありません。
-  - IN-5.1・IN-5.3（読み・`createDirectories`）
-  - IN-6.5（バックスラッシュ・NUL 文字・予約接頭辞を持つ、検証を経ない `SpacePath`）
+  - IN-2.2（共用領域の、検証を経ない `SpacePath`）：【他クラス】`SharedSpaceAccessTest.forgedPathIsRejected` で確かめています（範囲：使ってよい機能ID `a` で、`delete`（`dir/..`）・`newOutputStream`（`../escaped.txt`）・`listFiles`（`..`）・`write`（`a/../keep.txt`）が `InvalidSpacePathException` になり、中身が残り、領域の外に書かれない）。
+  - IN-2.2（共用領域での読み・`createDirectories`・copy / move）：【未作成】どのテストクラスにも列がありません。
+  - IN-5.2.2（`write`）：【他クラス】共用領域では `SharedSpaceAccessTest.forgedPathIsRejected` で確かめています（範囲：`a/../keep.txt`、`overwrite` = true）。
+  - IN-5.2.2（機能ID領域での `write`）：【未作成】どのテストクラスにも列がありません。仕様 10.8 の 5 は、`a/../keep.txt` への `write` を受け入れ基準に挙げています。
+  - IN-5.1・IN-5.3（読み・`createDirectories`）：【未作成】どのテストクラスにも列がありません。
+  - IN-6.5（バックスラッシュ・NUL 文字・予約接頭辞を持つ、検証を経ない `SpacePath`）：【未作成】どのテストクラスにも列がありません。

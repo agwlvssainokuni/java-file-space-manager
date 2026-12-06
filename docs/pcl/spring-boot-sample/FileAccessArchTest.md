@@ -40,7 +40,7 @@
 - C03: `excludesOnlyBaseDirectoryInitializer`（`FileController`） — `FileController` は取り込まれる
 - C04: `excludesOnlyBaseDirectoryInitializer`（`FileSpacesConfiguration`） — `FileSpacesConfiguration` は取り込まれる
 - C05: `excludesOnlyBaseDirectoryInitializer`（`FunctionIdFilter`） — `FunctionIdFilter` は取り込まれる
-- C06: `baseDirectoryInitializerViolatesRuleWithoutExclusion`（`BaseDirectoryInitializer`） — 除外しなければ、ルールに反し、違反の文に `BaseDirectoryInitializer` が出る
+- C06: `baseDirectoryInitializerViolatesRuleWithoutExclusion`（`BaseDirectoryInitializer`） — 除外しなければ、ルールに反し、違反の文に `BaseDirectoryInitializer` が出る。同じ違反を見るので 1 列（`AssertionError` になる → 違反の文にクラス名が出る）
 - C07: `baseDirectoryInitializerViolatesRuleWithoutExclusion`（`FileController`） — 違反の文に `FileController` は出ない
 - C08: `baseDirectoryInitializerViolatesRuleWithoutExclusion`（`FileSpacesConfiguration`） — 違反の文に `FileSpacesConfiguration` は出ない
 
@@ -49,8 +49,8 @@
 - 階層ごとに見た偏り：
   - [対象のクラス]：取り込まれることと違反の文に出ないことを、クラスごとに確かめているのは `FileController`・`FileSpacesConfiguration` だけです。`FunctionIdFilter` は取り込み（C05）だけで、違反の文に出ないことは確かめていません。`ApiExceptionHandler`・`SampleProperties`・`SampleApplication`（IN-2.6）は、C01 でルールを当てる対象に入るだけです。
   - [取り込み]：テストのクラスが取り込みから外れること（IN-2.7）を確かめる列がありません。
-- 1 つの `@Test` に入っている独立した assert を、クラスごとに列に分けました。2 メソッドと 1 つの `@ArchTest` で 8 列です。C06 の `isInstanceOf(AssertionError)` と `hasMessageContaining(BaseDirectoryInitializer)` は、同じ違反を見るので 1 列にしています。
+- 1 つの `@Test` に入っている独立した assert を、クラスごとに列に分けました。2 メソッドと 1 つの `@ArchTest` で 8 列です。1 列にまとめた判断は対応表に書いています。
 - C01 は、ルールが成功すること（OU-2.1）だけを見ます。どのクラスが対象に入ったかは、C03〜C05 で確かめています。
 - このクラスでは ◯ が付かない行：
-  - IN-2.2（`BaseDirectoryInitializer` のネストした型）：除外の正規表現（`BaseDirectoryInitializer(\$[^/]*)?\.class`）はネストした型も外しますが、今はネストした型がないので確かめていません。README は、このクラスにネストした型やラムダを持たせないとしています。
-  - IN-2.7（テストのクラス）：`noDirectFileAccess`（C01）で間接に確かめています。テストのクラスはファイル API を使う（`StartupValidationTest` の `Files.createFile` など）ので、取り込まれればルールの違反になります。C01 が通ることで、外れていると分かります。テストのクラスが取り込まれないことを直接見る assert はありません。
+  - IN-2.2（`BaseDirectoryInitializer` のネストした型）：【対象外】`BaseDirectoryInitializer` にはネストした型がなく（README は、このクラスにネストした型やラムダを持たせないとしています）、確かめる対象のクラスがありません。除外の正規表現（`BaseDirectoryInitializer(\$[^/]*)?\.class`）はネストした型も外します。
+  - IN-2.7（テストのクラス）：【対象外】テストのクラスを外すのは ArchUnit の `ImportOption.DoNotIncludeTests` の振る舞いで、基盤の外のライブラリのものです。なお、テストのクラスはファイル API を使う（`StartupValidationTest` の `Files.createFile` など）ので、取り込まれれば `noDirectFileAccess`（C01）が違反になり、C01 が通ることで外れていると間接に分かります。

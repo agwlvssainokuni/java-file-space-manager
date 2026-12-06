@@ -73,47 +73,47 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。使っ
 
 - C01: `sharedAndOwnFunctionNeedNoRule`（`s1` → `a` の copy） — 共用領域から自分の機能ID領域へ、ルールなしで copy できる
 - C02: `sharedAndOwnFunctionNeedNoRule`（`a` → `s1` の move） — 自分の機能ID領域から共用領域へ、ルールなしで move できる
-- C03: `sharedAndOwnFunctionNeedNoRule`（`s1` → `a` の move） — 共用領域から自分の機能ID領域へ move でき、送信元が消える
-- C04: `sharedAndOwnFunctionNeedNoRule`（`a` → `s1` の copy） — 自分の機能ID領域から共用領域へ copy でき、送信元が残る
+- C03: `sharedAndOwnFunctionNeedNoRule`（`s1` → `a` の move） — 共用領域から自分の機能ID領域へ move でき、送信元が消える。一連の流れとして 1 列（move → 送信先の内容と、送信元が消えたことを確かめる）
+- C04: `sharedAndOwnFunctionNeedNoRule`（`a` → `s1` の copy） — 自分の機能ID領域から共用領域へ copy でき、送信元が残る。一連の流れとして 1 列（copy → 送信先の内容と、送信元が残ることを確かめる）
 - C05: `sharedAndOwnTempNeedNoRule`（一時領域 → `s1` の copy） — 自分の一時領域から共用領域へ、ルールなしで copy できる
 - C06: `sharedAndOwnTempNeedNoRule`（`s1` → 一時領域の move） — 共用領域から自分の一時領域へ、ルールなしで move できる
 - C07: `sharedAndOwnTempNeedNoRule`（一時領域 → `s1` の move） — 自分の一時領域から共用領域へ move できる
-- C08: `sharedAndOwnTempNeedNoRule`（`s1` → 一時領域の copy） — 共用領域から自分の一時領域へ copy でき、送信元が残る
+- C08: `sharedAndOwnTempNeedNoRule`（`s1` → 一時領域の copy） — 共用領域から自分の一時領域へ copy でき、送信元が残る。一連の流れとして 1 列（copy → 送信先を読み返す → 送信元が残ることを確かめる）
 - C09: `betweenPermittedSharedSpacesNeedsNoRule`（`s1` → `s2` のディレクトリの copy） — 使ってよい別の共用領域へ、ルールなしでディレクトリを copy できる
-- C10: `betweenPermittedSharedSpacesNeedsNoRule`（`s2` → `s1` の move） — 使ってよい別の共用領域から move でき、送信元が消える
+- C10: `betweenPermittedSharedSpacesNeedsNoRule`（`s2` → `s1` の move） — 使ってよい別の共用領域から move でき、送信元が消える。一連の流れとして 1 列（move → 送信先の内容と、送信元が消えたことを確かめる）
 - C11: `withinSameSharedSpaceNeedsNoRule`（copy） — 同じ共用領域の中で、ルールなしで copy できる
 - C12: `withinSameSharedSpaceNeedsNoRule`（move） — 同じ共用領域の中で、ルールなしで move できる
-- C13: `sharedToOtherFunctionUsesCurrentFunctionRule`（`a` として `s1` → `c` の copy） — 共用領域 → X は F → X のルールで判定され、copy できる
-- C14: `sharedToOtherFunctionUsesCurrentFunctionRule`（`a` として `s1` → `c` の move） — `COPY` だけのルールでは move できない
+- C13: `sharedToOtherFunctionUsesCurrentFunctionRule`（`a` として `s1` → `c` の copy） — 共用領域 → X は F → X のルールで判定され、copy できる。一連の流れとして 1 列（copy → 送信先の内容と、送信元が残ることを確かめる）
+- C14: `sharedToOtherFunctionUsesCurrentFunctionRule`（`a` として `s1` → `c` の move） — `COPY` だけのルールでは move できない。一連の流れとして 1 列（move → 拒否 → 送信先にファイルができず、送信元が残ることを確かめる）
 - C15: `sharedToOtherFunctionUsesCurrentFunctionRule`（`a` として `s1` → `b` の copy） — F → X のルールがなければ copy できない
-- C16: `sharedToOtherFunctionUsesCurrentFunctionRule`（`b` として `s1` → `c` の copy） — 同じ共用領域からでも、ルールのない `b` は送れない
-- C17: `otherFunctionToSharedNeedsReverseRule`（ルール `a` → `c`、`c` → `s1` の copy） — 向きが逆のルールだけでは、X → 共用領域は拒否される
+- C16: `sharedToOtherFunctionUsesCurrentFunctionRule`（`b` として `s1` → `c` の copy） — 同じ共用領域からでも、ルールのない `b` は送れない。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
+- C17: `otherFunctionToSharedNeedsReverseRule`（ルール `a` → `c`、`c` → `s1` の copy） — 向きが逆のルールだけでは、X → 共用領域は拒否される。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
 - C18: `otherFunctionToSharedNeedsReverseRule`（ルール `c` → `a`、`c` → `s1` の copy） — X → F のルールがあれば、X → 共用領域へ copy できる
-- C19: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`b` として `s2` → `b` の copy） — 使ってよくない共用領域は、自分の機能ID領域との間でも送信元にできない
-- C20: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`b` として `b` → `s2` の move） — 送信先にもできず、送信元は残る
+- C19: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`b` として `s2` → `b` の copy） — 使ってよくない共用領域は、自分の機能ID領域との間でも送信元にできない。一連の流れとして 1 列（copy → 拒否と文の頭 → 文に設定の中身・実パスが出ないこと → 送信先にファイルができていないことを確かめる）
+- C20: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`b` として `b` → `s2` の move） — 送信先にもできず、送信元は残る。一連の流れとして 1 列（move → 拒否と文の頭 → 文に設定の中身・実パスが出ないこと → 送信先にファイルができず、送信元が残ることを確かめる）
 - C21: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`c` として `s1` → `c` の copy） — `c` は `s1` を送信元にできない
 - C22: `nonPermittedSharedSpaceIsDeniedAsSourceOrTarget`（`c` として `c` → `s1` の copy） — `c` は `s1` を送信先にできない
 - C23: `unboundIsDenied`（`s1` → 一時領域の copy） — 束縛なしでは、共用領域から自分の一時領域へも送れない
-- C24: `unboundIsDenied`（一時領域 → `s1` の move） — 束縛なしでは、自分の一時領域から共用領域へも送れない
-- C25: `unboundIsDenied`（`s1` → `a` の copy） — 束縛なしでは、共用領域から機能ID領域へ送れない
+- C24: `unboundIsDenied`（一時領域 → `s1` の move） — 束縛なしでは、自分の一時領域から共用領域へも送れない。一連の流れとして 1 列（move → 拒否 → 送信先にファイルができていないことを確かめる）
+- C25: `unboundIsDenied`（`s1` → `a` の copy） — 束縛なしでは、共用領域から機能ID領域へ送れない。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
 - C26: `unknownFunctionIdIsDenied`（`s1` → 一時領域の copy） — 設定にない機能ID `zzz` では、共用領域から自分の一時領域へ送れない
-- C27: `unknownFunctionIdIsDenied`（`s1` → `c` の copy） — 設定にない機能ID では、共用領域から機能ID領域へ送れない
-- C28: `otherManagersTempIsDenied`（`s1` → 他のインスタンスの一時領域の copy） — 他のインスタンスの一時領域は送信先にできない
-- C29: `otherManagersTempIsDenied`（他のインスタンスの一時領域 → `s1` の move） — 他のインスタンスの一時領域は送信元にできない
+- C27: `unknownFunctionIdIsDenied`（`s1` → `c` の copy） — 設定にない機能ID では、共用領域から機能ID領域へ送れない。一連の流れとして 1 列（copy → 拒否 → 送信先にファイルができていないことを確かめる）
+- C28: `otherManagersTempIsDenied`（`s1` → 他のインスタンスの一時領域の copy） — 他のインスタンスの一時領域は送信先にできない。同じ例外の型と文を見るので 1 列
+- C29: `otherManagersTempIsDenied`（他のインスタンスの一時領域 → `s1` の move） — 他のインスタンスの一時領域は送信元にできない。一連の流れとして 1 列（move → 拒否 → 文に設定の中身・実パスが出ないこと → 送信先にファイルができていないことを確かめる）
 - C30: `undefinedFunctionSpaceIsDenied` — 設定にない機能ID の `FunctionSpace` は送信先にできない
-- C31: `handcraftedUndefinedSharedSpaceIsDenied`（`nope` → `a` の copy） — 設定にない ID の `SharedSpace` は送信元にできず、拒否の文は 5.8 の文に送信元・送信先が続いた全文
-- C32: `handcraftedUndefinedSharedSpaceIsDenied`（`a` → `nope` の copy） — 設定にない ID の `SharedSpace` は送信先にできず、拒否の文は 5.8 の文に送信元・送信先が続いた全文
-- C33: `closedManagerIsDenied`（`s1` → `a` の copy） — 閉じた後は copy できず、送信元は残る
-- C34: `closedManagerIsDenied`（`s1` → `s2` の move） — 閉じた後は move できず、送信元は残る
+- C31: `handcraftedUndefinedSharedSpaceIsDenied`（`nope` → `a` の copy） — 設定にない ID の `SharedSpace` は送信元にできず、拒否の文は 5.8 の文に送信元・送信先が続いた全文。同じ例外の型と文を見るので 1 列
+- C32: `handcraftedUndefinedSharedSpaceIsDenied`（`a` → `nope` の copy） — 設定にない ID の `SharedSpace` は送信先にできず、拒否の文は 5.8 の文に送信元・送信先が続いた全文。同じ例外の型と文を見るので 1 列
+- C33: `closedManagerIsDenied`（`s1` → `a` の copy） — 閉じた後は copy できず、送信元は残る。一連の流れとして 1 列（copy → 拒否 → 送信元が残ることを確かめる）
+- C34: `closedManagerIsDenied`（`s1` → `s2` の move） — 閉じた後は move できず、送信元は残る。一連の流れとして 1 列（move → 拒否 → 送信元が残ることを確かめる）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
-  - [送信元]・[送信先]：IN-2.7（設定にない機能ID の `FunctionSpace` を送信元に）には列がありません。IN-3.7 は C30 だけで、送信元は共用領域です。IN-2.4・IN-3.4（他のインスタンスの一時領域）は、相手が共用領域の C28・C29 だけです。
+  - [送信元]・[送信先]：IN-2.7（設定にない機能ID の `FunctionSpace` を送信元に）には列がありません（下記）。IN-3.7 は C30 だけで、送信元は共用領域です。IN-2.4・IN-3.4（他のインスタンスの一時領域）は、相手が共用領域の C28・C29 だけです。
   - [共用領域どうしの関係]：IN-4.2（別の共用領域）は copy・move とも 1 列ずつ（C09・C10）で、どちらも `a` です。
-  - [転送ルール]：IN-6.1.1・IN-6.2.1（`COPY`・`MOVE` の両方）には列がありません。共用領域 → X の move が許可される組み合わせ、X → 共用領域の move は確かめていません。
-  - [拒否]：OU-3.4（束縛なしの文）が空です。OU-3.5（文の後ろの `: <送信元> -> <送信先>`）は C31・C32 だけです。C19・C20 は文の頭（`startsWith`）だけを確かめています。
-- 1 つの `@Test` に入っている独立した転送を、列に分けました。13 メソッドで 34 列です。C01〜C04・C05〜C08 は、前の転送で作ったファイルを次の転送が使いますが、転送ごとに組み合わせ（送信元・送信先・操作）が違うので、見本と同じく列に分けています。
+  - [転送ルール]：IN-6.1.1・IN-6.2.1（`COPY`・`MOVE` の両方）には列がありません（下記）。
+  - [拒否]：OU-3.4（束縛なしの文）が空です（下記）。OU-3.5（文の後ろの `: <送信元> -> <送信先>`）は C31・C32 だけです。C19・C20 は文の頭（`startsWith`）だけを確かめています。
+- 1 つの `@Test` に入っている独立した転送を、列に分けました。13 メソッドで 34 列です。C01〜C04・C05〜C08 は、前の転送で作ったファイルを次の転送が使いますが、転送ごとに組み合わせ（送信元・送信先・操作）が違うので、見本と同じく列に分けています。1 列にまとめた判断は対応表に書いています。
 - アサーションの弱い列：
   - C01・C05・C06 は、例外が出ないことしか確かめていません（できたファイルは次の転送が使うだけです）。C02・C06・C07・C12 の move では、送信元が消えたことを確かめていません。
   - C21・C22（`c` と `s1`）と C31（`nope` → `a`）は、送信元のファイルがない状態で拒否を確かめています。権限の判定がファイルの有無より先なので結論は変わりませんが、拒否の後にファイルができないことは確かめていません。
@@ -121,9 +121,10 @@ F は現在の機能ID、X は相手の機能ID領域の機能ID です。使っ
   - C21〜C27・C30・C33・C34 は、拒否の文を確かめていません。
   - C09 のディレクトリの copy は、送信先にディレクトリができたことだけを確かめています（配下のファイルは、続く C10 の move の送信元として使われるだけです）。
 - このクラスでは ◯ が付かない行：
-  - IN-2.7（設定にない機能ID の `FunctionSpace` を送信元に）
-  - IN-6.1.1・IN-6.2.1（`COPY`・`MOVE` のルール）
-  - OU-3.4（束縛なしの文）
+  - IN-2.7（設定にない機能ID の `FunctionSpace` を送信元に）：【未作成】どのテストクラスにも列がありません。
+  - IN-6.1.1・IN-6.2.1（`COPY`・`MOVE` のルール）：【未作成】共用領域が絡む転送で、`COPY`・`MOVE` の両方を持つルールの組み合わせ（共用領域 → X の move の許可、X → 共用領域 の move の許可）は、どのテストクラスにも列がありません。
+  - OU-3.4（束縛なしの文）：【他クラス】`SharedSpaceAccessTest.unboundIsDeniedEverything`・`handcraftedUndefinedSharedSpaceIsDenied` で確かめています（範囲：直接操作と `listFiles` の拒否の文だけ）。
+  - OU-3.4（束縛なしの文）：【未作成】copy / move の拒否で、束縛なしの文（と後ろに続く `: <送信元> -> <送信先>`）を確かめる列は、どのテストクラスにもありません。
 - 設定にない ID の `SharedSpace` を送信元・送信先にしたときの拒否の文：仕様 5.8 に、手作りした `SharedSpace` の ID が設定にないときも、自領域でないので 5.8 の表の文で拒否し、copy / move では後ろに `: <送信元> -> <送信先>` を続けると書いています（「設定にない共用領域です: <id>」は `sharedSpace(id)` だけの文）。C31・C32 で、`a` に束縛したときの全文（「共用領域 nope の使用は許可されていません（機能ID: a）: <送信元> -> <送信先>」）を確かめています。束縛なしで `nope` を送信元・送信先にする組み合わせには列がありません（直接操作の束縛なしは `SharedSpaceAccessTest` で確かめています）。
 - 仕様 5.5 の結果表のうち、このクラスに列のない組み合わせ：
   - S → S（同じ共用領域の中）を `a` で（C11・C12 は `b` だけ）

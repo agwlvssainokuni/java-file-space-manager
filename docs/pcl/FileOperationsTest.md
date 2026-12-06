@@ -85,13 +85,13 @@
 
 - C01: `listFilesReturnsSortedEntriesWithTypeAndSize` — 中身のあるファイル・空のファイル・ディレクトリを、名前の順に種別と大きさつきで返す
 - C02: `listFilesExcludesSymbolicLinks` — 領域内・領域外を指すリンクは一覧に入らない
-- C03: `listFilesOnMissingOrNonDirectoryFails`（存在しないディレクトリ） — `SpaceIoException`（原因 `NoSuchFileException`）になる
-- C04: `listFilesOnMissingOrNonDirectoryFails`（ファイルを指定） — `SpaceIoException`（原因 `NotDirectoryException`）になる
-- C05: `listFilesReturnsUnmodifiableList` — 返すリストに要素を足す・除くと `UnsupportedOperationException` になり、要素は変わらない
+- C03: `listFilesOnMissingOrNonDirectoryFails`（存在しないディレクトリ） — `SpaceIoException`（原因 `NoSuchFileException`）になる。同じ例外（型と原因）を見るので 1 列
+- C04: `listFilesOnMissingOrNonDirectoryFails`（ファイルを指定） — `SpaceIoException`（原因 `NotDirectoryException`）になる。同じ例外（型と原因）を見るので 1 列
+- C05: `listFilesReturnsUnmodifiableList` — 返すリストに要素を足す・除くと `UnsupportedOperationException` になり、要素は変わらない。一連の流れとして 1 列（一覧 → 要素の追加・削除を試みる → 件数を見る）
 - C06: `listFilesHidesNamesThatSpacePathCannotRepresent` — バックスラッシュを含む名前のファイル・ディレクトリを一覧に含めない（POSIX のときだけ）
-- C07: `newOutputStreamCreatesParentsAndHonoursOverwrite`（`x/y/z.txt` への最初の書き込み） — 途中のディレクトリを作って書け、読み出せる
-- C08: `newOutputStreamCreatesParentsAndHonoursOverwrite`（既にあるファイルへ `overwrite` = false） — `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、内容は変わらない
-- C09: `newOutputStreamCreatesParentsAndHonoursOverwrite`（既にあるファイルへ `overwrite` = true） — 内容が置き換わる
+- C07: `newOutputStreamCreatesParentsAndHonoursOverwrite`（`x/y/z.txt` への最初の書き込み） — 途中のディレクトリを作って書け、読み出せる。一連の流れとして 1 列（書き（途中のディレクトリを作る）→ 読み返し）
+- C08: `newOutputStreamCreatesParentsAndHonoursOverwrite`（既にあるファイルへ `overwrite` = false） — `SpaceIoException`（原因 `FileAlreadyExistsException`）になり、内容は変わらない。一連の流れとして 1 列（`overwrite` = false で開く（失敗）→ 原因を見る → 読み返し）
+- C09: `newOutputStreamCreatesParentsAndHonoursOverwrite`（既にあるファイルへ `overwrite` = true） — 内容が置き換わる。一連の流れとして 1 列（`overwrite` = true で書く → 読み返し）
 - C10: `newInputStreamOnMissingFileOrDirectoryFails`（存在しないファイル） — `SpaceIoException` になる
 - C11: `newInputStreamOnMissingFileOrDirectoryFails`（ディレクトリ） — `SpaceAccessDeniedException` になる
 - C12: `createDirectoriesCreatesIntermediateDirectories`（`a/b/c` の作成） — 途中のディレクトリを含めて作る
@@ -108,10 +108,10 @@
 - C23: `writingToSpaceRootIsDenied`（`FUNC_INGEST` のルートへ `write`、`overwrite` = false） — 同じく書けない
 - C24: `writingToSpaceRootIsDenied`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ `newOutputStream`、`overwrite` = true） — 基底ディレクトリ自体の領域ルートにも書けない
 - C25: `writingToSpaceRootIsDenied`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ `write`、`overwrite` = true） — 同じく書けない
-- C26: `transferToSpaceRootFails`（`FUNC_INGEST` のルートへ copy） — 既に存在するので `SpaceIoException` になる
-- C27: `transferToSpaceRootFails`（`FUNC_INGEST` のルートへ move） — 同じく失敗し、送信元は残る
-- C28: `transferToSpaceRootFails`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ copy） — 他の領域のルートへも、`SpaceIoException` になる
-- C29: `transferToSpaceRootFails`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ move） — 同じく失敗し、ルートと中身が残る
+- C26: `transferToSpaceRootFails`（`FUNC_INGEST` のルートへ copy） — 既に存在するので `SpaceIoException` になる。同じ例外（型と原因）を見るので 1 列
+- C27: `transferToSpaceRootFails`（`FUNC_INGEST` のルートへ move） — 同じく失敗し、送信元は残る。同じ例外（型と原因）を見るので 1 列
+- C28: `transferToSpaceRootFails`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ copy） — 他の領域のルートへも、`SpaceIoException` になる。同じ例外（型と原因）を見るので 1 列
+- C29: `transferToSpaceRootFails`（サブパスが空の `FUNC_SFTP_A_ROOT` のルートへ move） — 同じく失敗し、ルートと中身が残る。同じ例外（型と原因）を見るので 1 列
 - C30: `symbolicLinkInsideSpaceIsUsable`（ファイルを指すリンクの読み込み） — リンク先の内容を読める
 - C31: `symbolicLinkInsideSpaceIsUsable`（ディレクトリを指すリンクの一覧） — リンク先のディレクトリを一覧できる
 - C32: `symbolicLinkInsideSpaceIsUsable`（ディレクトリを指すリンクの削除） — リンクだけが消え、リンク先は残る
@@ -126,7 +126,7 @@
   - [上書き指定]：IN-5.1（true）は、既にあるファイル（C09）と領域ルート（C20・C22・C24・C25）だけで、存在しないファイルへの true はありません。
   - [一覧の結果]：OU-2.4 は、表せない名前（C06）だけです。
   - [入出力の失敗]：`SpaceIoException` の原因は、`listFiles`（C03・C04）、`newOutputStream`（C08）、`delete`（C17）、copy / move（C26〜C29）で確かめています。`newInputStream`（C10）と `createDirectories`（C14）は、例外の型だけです。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。13 メソッドで 32 列です。C07〜C09 は同じファイルを使いますが、C08・C09 はそれぞれ「既にあるファイル」を前提とする独立した検証なので分けています。
+- 1 つの `@Test` に入っている独立した検証を、列に分けました。13 メソッドで 32 列です。C07〜C09 は同じファイルを使いますが、C08・C09 はそれぞれ「既にあるファイル」を前提とする独立した検証なので分けています。1 列にまとめた判断は対応表に書いています。
 - C06 は、バックスラッシュを含む名前を作れる POSIX の環境だけで走ります（`assumeTrue`）。
 - C20〜C25 と C26〜C29 の後の状態（OU-5.x）は、テストの最後にまとめて確かめます。各列に ◯ を付けていますが、どの操作で崩れたかは区別できません。
 - アサーションの弱い列：
@@ -136,9 +136,10 @@
   - C16 の OU-1.6（領域ルートは残る）は、テストの最後にルートのディレクトリがあることを見ているだけです。
   - C18 の OU-5.1 は、`FUNC_INGEST` のルートのディレクトリがあることだけを見ています。中身は確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-2.4（一時領域）：自分の一時領域へのすべての直接操作（`createDirectories`・`write`・`newOutputStream`・`listFiles`・`newInputStream`・`readAllBytes`・`delete`）は、`TempSpacePermissionTest.ownTempSupportsEveryDirectOperationWithoutFunctionId`（束縛なし）で確かめています。束縛ありでの書き・読みは、`TempSpacePermissionTest.tempAndOwnFunctionNeedNoRule` です。
-  - IN-3.6・IN-4.7（FIFO など）：`newInputStream`・`readAllBytes`・`newOutputStream`・`write` に FIFO を渡す組み合わせは、`SpecialFileTest.fifoIsRejectedWithoutBlocking` と `SpecialFileTest.fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking` で確かめています。配下に FIFO があるディレクトリの copy / move は、`SpecialFileTest.copyOfDirectoryContainingFifoFails` と `SpecialFileTest.moveAcrossFileSystemsOfDirectoryContainingFifoFails` です。`listFiles` が FIFO を一覧に含めないこと（IN-4.7）は `SpecialFileTest.listFilesHidesFifo`、`delete` で FIFO を消せること（仕様 6.4）は `SpecialFileTest.deleteRemovesFifo` です。どれも、POSIX で `mkfifo` が使える環境だけです。
-  - IN-4.6（予約接頭辞の名前）：`AtomicCopyTest`（`listFilesHidesReservedNames` など）で確かめています。
+  - IN-2.4（自分が払い出した一時領域）：【他クラス】`TempSpacePermissionTest.ownTempSupportsEveryDirectOperationWithoutFunctionId` で確かめています（範囲：束縛なしで、`createDirectories`・`write`・`newOutputStream`・`listFiles`・`newInputStream`・`readAllBytes`・`delete` が成功すること）。束縛ありでの書き・読みは `TempSpacePermissionTest.tempAndOwnFunctionNeedNoRule`、束縛ありでの `write` と `readAllBytes` は `BytesOperationsTest.writeThenReadReturnsSameContent` です。
+  - IN-3.6（通常のファイルでもディレクトリでもないもの）：【他クラス】`SpecialFileTest.fifoIsRejectedWithoutBlocking`・`SpecialFileTest.fifoIsRejectedByReadAllBytesAndWriteWithoutBlocking`（読み・書きの拒否）、`SpecialFileTest.copyOfDirectoryContainingFifoFails`・`SpecialFileTest.moveAcrossFileSystemsOfDirectoryContainingFifoFails`（配下に FIFO があるディレクトリの copy / move）、`SpecialFileTest.deleteRemovesFifo`（`delete` で消せる）で確かめています（範囲：FIFO だけ。POSIX で `mkfifo` が使える環境だけ）。
+  - IN-4.6（予約接頭辞 `.filespace-tmp-` で始まる名前）：【他クラス】`AtomicCopyTest.listFilesHidesReservedNames` と `AtomicCopyTest.reservedNamesInOtherCaseAreHiddenAndDenied`（大文字を交えた名前）で確かめています。
+  - IN-4.7（一覧するディレクトリの中の FIFO など）：【他クラス】`SpecialFileTest.listFilesHidesFifo` で確かめています（範囲：FIFO だけ。POSIX で `mkfifo` が使える環境だけ）。
 - 仕様にあって、このクラスに列のない組み合わせ：
   - `newOutputStream` の対象がディレクトリ（`SpaceAccessDeniedException`、仕様 6.4）：`SpecialFileTest.directoryIsRejectedForInputAndOutput` で確かめています（`overwrite` = true・false。ディレクトリが残ることも）。
   - `newInputStream` の存在しない対象の原因 `NoSuchFileException`：基盤のテストで確かめているのは、`readAllBytes`（`BytesOperationsTest.readAllBytesOfMissingFileFails`）だけです。

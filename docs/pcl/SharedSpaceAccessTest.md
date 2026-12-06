@@ -70,47 +70,47 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `membersShareFilesAndCanOverwriteAndDeleteEachOthers`（`a`・`b` の読み・上書き・削除の一連） — 使ってよい機能ID どうしは、互いのファイルを読み、上書きし、削除できる
-- C02: `memberCanUseStreamsDirectoriesAndList`（`b` のディレクトリ作成・ストリーム・一覧・削除の一連） — 使ってよい機能ID は、ストリームでの読み書き・ディレクトリ作成・一覧・削除ができる
+- C01: `membersShareFilesAndCanOverwriteAndDeleteEachOthers`（`a`・`b` の読み・上書き・削除の一連） — 使ってよい機能ID どうしは、互いのファイルを読み、上書きし、削除できる。一連の流れとして 1 列（`a` が書く → `b` が読み、上書きし、別のファイルを書く → `a` が読み、`b` のファイルを削除する → 消えたことと上書きした内容を確かめる）
+- C02: `memberCanUseStreamsDirectoriesAndList`（`b` のディレクトリ作成・ストリーム・一覧・削除の一連） — 使ってよい機能ID は、ストリームでの読み書き・ディレクトリ作成・一覧・削除ができる。一連の流れとして 1 列（`createDirectories` → `newOutputStream` で書く → `newInputStream` で読む → `listFiles` → `delete` → 消えたことを確かめる）
 - C03: `permissionIsPerSharedSpace`（`a` が `s2` に `write`） — `a` は `s2` に書ける
 - C04: `permissionIsPerSharedSpace`（`b` が `s2` を `listFiles`） — `s1` を使ってよい `b` でも、`s2` は一覧できない
 - C05: `permissionIsPerSharedSpace`（`b` が `s2` を `readAllBytes`） — `b` は `s2` のファイルを読めない
-- C06: `handcraftedHandleWorksForMember` — 手作りのハンドルでも、使ってよい機能ID なら読み書きできる
-- C07: `nonMemberIsDeniedEverything`（`listFiles`（ルート）） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C08: `nonMemberIsDeniedEverything`（`newInputStream`） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C09: `nonMemberIsDeniedEverything`（`readAllBytes`） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C10: `nonMemberIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C11: `nonMemberIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C12: `nonMemberIsDeniedEverything`（`createDirectories`（`newdir`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C13: `nonMemberIsDeniedEverything`（`delete`（`keep.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る
-- C14: `unboundIsDeniedEverything`（`listFiles`（ルート）） — 束縛なしでは拒否され、束縛なしの文になる
-- C15: `unboundIsDeniedEverything`（`newInputStream`） — 束縛なしでは拒否され、束縛なしの文になる
-- C16: `unboundIsDeniedEverything`（`readAllBytes`） — 束縛なしでは拒否され、束縛なしの文になる
-- C17: `unboundIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 束縛なしでは拒否され、束縛なしの文になる
-- C18: `unboundIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 束縛なしでは拒否され、束縛なしの文になる
-- C19: `unboundIsDeniedEverything`（`createDirectories`（`newdir`）） — 束縛なしでは拒否され、束縛なしの文になる
-- C20: `unboundIsDeniedEverything`（`delete`（`keep.txt`）） — 束縛なしでは拒否され、束縛なしの文になる
-- C21: `unknownFunctionIdIsDeniedEverything`（`listFiles`（ルート）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C22: `unknownFunctionIdIsDeniedEverything`（`newInputStream`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C23: `unknownFunctionIdIsDeniedEverything`（`readAllBytes`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C24: `unknownFunctionIdIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C25: `unknownFunctionIdIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C26: `unknownFunctionIdIsDeniedEverything`（`createDirectories`（`newdir`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C27: `unknownFunctionIdIsDeniedEverything`（`delete`（`keep.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される
-- C28: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `listFiles`（ルート）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C29: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `newInputStream`） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C30: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `readAllBytes`） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C31: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `newOutputStream`（`new.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C32: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `write`（`keep.txt` に上書き）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C33: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `createDirectories`（`newdir`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C34: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `delete`（`keep.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない
-- C35: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `listFiles`（ルート）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C36: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `newInputStream`） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C37: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `readAllBytes`） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C38: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `newOutputStream`（`new.txt`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C39: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `write`（`keep.txt` に上書き）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C40: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `createDirectories`（`newdir`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
-- C41: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `delete`（`keep.txt`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない
+- C06: `handcraftedHandleWorksForMember` — 手作りのハンドルでも、使ってよい機能ID なら読み書きできる。一連の流れとして 1 列（手作りのハンドルで読む → 書く → 書いた内容を基盤を通さずに読み返す）
+- C07: `nonMemberIsDeniedEverything`（`listFiles`（ルート）） — 使ってよくない `c` は拒否され、文に機能ID が出る。同じ例外の型と文を見るので 1 列
+- C08: `nonMemberIsDeniedEverything`（`newInputStream`） — 使ってよくない `c` は拒否され、文に機能ID が出る。同じ例外の型と文を見るので 1 列
+- C09: `nonMemberIsDeniedEverything`（`readAllBytes`） — 使ってよくない `c` は拒否され、文に機能ID が出る。同じ例外の型と文を見るので 1 列
+- C10: `nonMemberIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る。一連の流れとして 1 列（`newOutputStream` → 拒否と文 → `new.txt` ができていないことを確かめる）
+- C11: `nonMemberIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 使ってよくない `c` は拒否され、文に機能ID が出る。一連の流れとして 1 列（`write` → 拒否と文 → `keep.txt` が変わらないことを確かめる）
+- C12: `nonMemberIsDeniedEverything`（`createDirectories`（`newdir`）） — 使ってよくない `c` は拒否され、文に機能ID が出る。一連の流れとして 1 列（`createDirectories` → 拒否と文 → `newdir` ができていないことを確かめる）
+- C13: `nonMemberIsDeniedEverything`（`delete`（`keep.txt`）） — 使ってよくない `c` は拒否され、文に機能ID が出る。一連の流れとして 1 列（`delete` → 拒否と文 → `keep.txt` が残ることを確かめる）
+- C14: `unboundIsDeniedEverything`（`listFiles`（ルート）） — 束縛なしでは拒否され、束縛なしの文になる。同じ例外の型と文を見るので 1 列
+- C15: `unboundIsDeniedEverything`（`newInputStream`） — 束縛なしでは拒否され、束縛なしの文になる。同じ例外の型と文を見るので 1 列
+- C16: `unboundIsDeniedEverything`（`readAllBytes`） — 束縛なしでは拒否され、束縛なしの文になる。同じ例外の型と文を見るので 1 列
+- C17: `unboundIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 束縛なしでは拒否され、束縛なしの文になる。一連の流れとして 1 列（`newOutputStream` → 拒否と文 → `new.txt` ができていないことを確かめる）
+- C18: `unboundIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 束縛なしでは拒否され、束縛なしの文になる。一連の流れとして 1 列（`write` → 拒否と文 → `keep.txt` が変わらないことを確かめる）
+- C19: `unboundIsDeniedEverything`（`createDirectories`（`newdir`）） — 束縛なしでは拒否され、束縛なしの文になる。一連の流れとして 1 列（`createDirectories` → 拒否と文 → `newdir` ができていないことを確かめる）
+- C20: `unboundIsDeniedEverything`（`delete`（`keep.txt`）） — 束縛なしでは拒否され、束縛なしの文になる。一連の流れとして 1 列（`delete` → 拒否と文 → `keep.txt` が残ることを確かめる）
+- C21: `unknownFunctionIdIsDeniedEverything`（`listFiles`（ルート）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。同じ例外の型と文を見るので 1 列
+- C22: `unknownFunctionIdIsDeniedEverything`（`newInputStream`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。同じ例外の型と文を見るので 1 列
+- C23: `unknownFunctionIdIsDeniedEverything`（`readAllBytes`） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。同じ例外の型と文を見るので 1 列
+- C24: `unknownFunctionIdIsDeniedEverything`（`newOutputStream`（`new.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。一連の流れとして 1 列（`newOutputStream` → 拒否と文 → `new.txt` ができていないことを確かめる）
+- C25: `unknownFunctionIdIsDeniedEverything`（`write`（`keep.txt` に上書き）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。一連の流れとして 1 列（`write` → 拒否と文 → `keep.txt` が変わらないことを確かめる）
+- C26: `unknownFunctionIdIsDeniedEverything`（`createDirectories`（`newdir`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。一連の流れとして 1 列（`createDirectories` → 拒否と文 → `newdir` ができていないことを確かめる）
+- C27: `unknownFunctionIdIsDeniedEverything`（`delete`（`keep.txt`）） — 設定にない機能ID `zzz` は、使ってよくない機能ID と同じ文で拒否される。一連の流れとして 1 列（`delete` → 拒否と文 → `keep.txt` が残ることを確かめる）
+- C28: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `listFiles`（ルート）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`listFiles` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C29: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `newInputStream`） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`newInputStream` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C30: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `readAllBytes`） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`readAllBytes` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C31: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `newOutputStream`（`new.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`newOutputStream` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C32: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `write`（`keep.txt` に上書き）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`write` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C33: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `createDirectories`（`newdir`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`createDirectories` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C34: `handcraftedUndefinedSharedSpaceIsDenied`（`a` で `delete`（`keep.txt`）） — 設定にない ID の `SharedSpace` は、`a` でも 5.8 の文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`delete` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C35: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `listFiles`（ルート）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`listFiles` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C36: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `newInputStream`） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`newInputStream` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C37: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `readAllBytes`） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`readAllBytes` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C38: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `newOutputStream`（`new.txt`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`newOutputStream` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C39: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `write`（`keep.txt` に上書き）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`write` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C40: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `createDirectories`（`newdir`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`createDirectories` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
+- C41: `handcraftedUndefinedSharedSpaceIsDenied`（束縛なしで `delete`（`keep.txt`）） — 設定にない ID の `SharedSpace` は、束縛なしでは束縛なしの文で拒否され、ディレクトリもできない。一連の流れとして 1 列（`delete` → 拒否と文 → `app/shared/nope` ができていないことを確かめる）
 - C42: `closedManagerIsDenied`（`sharedSpace("s1")`） — 閉じた後はハンドルも得られない
 - C43: `closedManagerIsDenied`（`listFiles`（ルート）） — 閉じた後は、使ってよい共用領域でも拒否される
 - C44: `closedManagerIsDenied`（`newInputStream`） — 閉じた後は、使ってよい共用領域でも拒否される
@@ -119,31 +119,32 @@
 - C47: `closedManagerIsDenied`（`write`（`keep.txt` に上書き）） — 閉じた後は、使ってよい共用領域でも拒否される
 - C48: `closedManagerIsDenied`（`createDirectories`（`newdir`）） — 閉じた後は、使ってよい共用領域でも拒否される
 - C49: `closedManagerIsDenied`（`delete`（`keep.txt`）） — 閉じた後は、使ってよい共用領域でも拒否される
-- C50: `rootCannotBeDeletedAndContentsSurviveClose`（ルートの `delete`） — 共用領域のルートは削除できない
-- C51: `rootCannotBeDeletedAndContentsSurviveClose`（書いてから `close()`） — `close()` の後も共用領域のルートと中身が残る
-- C52: `forgedPathIsRejected`（`dir/..` の `delete`） — 偽造したパスでは削除されず、`dir/inner.txt` が残る
-- C53: `forgedPathIsRejected`（`../escaped.txt` の `newOutputStream`） — 領域の外にファイルができない
+- C50: `rootCannotBeDeletedAndContentsSurviveClose`（ルートの `delete`） — 共用領域のルートは削除できない。一連の流れとして 1 列（ルートの `delete` → 拒否 → `close()` の後にルートが残ることを確かめる）
+- C51: `rootCannotBeDeletedAndContentsSurviveClose`（書いてから `close()`） — `close()` の後も共用領域のルートと中身が残る。一連の流れとして 1 列（`write` → `close()` → ルートと中身が残ることを確かめる）
+- C52: `forgedPathIsRejected`（`dir/..` の `delete`） — 偽造したパスでは削除されず、`dir/inner.txt` が残る。一連の流れとして 1 列（`delete` → `InvalidSpacePathException` → `dir/inner.txt` が残ることを確かめる）
+- C53: `forgedPathIsRejected`（`../escaped.txt` の `newOutputStream`） — 領域の外にファイルができない。一連の流れとして 1 列（`newOutputStream` → `InvalidSpacePathException` → 領域の外に `escaped.txt` ができていないことを確かめる）
 - C54: `forgedPathIsRejected`（`..` の `listFiles`） — 偽造したパスでは一覧できない
-- C55: `forgedPathIsRejected`（`a/../keep.txt` の `write`） — 偽造したパスでは書けず、`keep.txt` は変わらない
-- C56: `denialMessageHasNoMemberListOrRealPath` — `b` が `s2` に書くと拒否され、文に使ってよい機能ID（`a`）も実パスも出ない
+- C55: `forgedPathIsRejected`（`a/../keep.txt` の `write`） — 偽造したパスでは書けず、`keep.txt` は変わらない。一連の流れとして 1 列（`write` → `InvalidSpacePathException` → `keep.txt` が変わらないことを確かめる）
+- C56: `denialMessageHasNoMemberListOrRealPath` — `b` が `s2` に書くと拒否され、文に使ってよい機能ID（`a`）も実パスも出ない。同じ例外の型と文を見るので 1 列
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
 - 階層ごとに見た偏り：
   - [機能ID]：IN-1.2（束縛なし）は拒否の列（C14〜C20、C35〜C41）だけ、IN-1.3（設定にない値）は拒否の列（C21〜C27）だけです。束縛なし・設定にない値のときの拒否は、7 つの直接操作すべてで確かめています。束縛なしは、設定にある共用領域（`s1`）と設定にない ID（`nope`）の両方で確かめています。
-  - [ハンドル]：すべての列が IN-3.1（`new SharedSpace(id)` で作ったもの）です。テストのフィールド `s1`・`s2` も `new SharedSpace(...)` なので、C06（`handcraftedHandleWorksForMember`）はほかの許可の列と条件が変わりません。IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）には列がありません。仕様では両者は等しい record なので、実害は小さいです。
+  - [ハンドル]：すべての列が IN-3.1（`new SharedSpace(id)` で作ったもの）です。テストのフィールド `s1`・`s2` も `new SharedSpace(...)` なので、C06（`handcraftedHandleWorksForMember`）はほかの許可の列と条件が変わりません。IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）には列がありません（下記）。仕様では両者は等しい record なので、実害は小さいです。
   - [操作]：IN-5.6（`sharedSpace(id)`）は閉じた後の C42 だけです。開いているときの `sharedSpace(id)` は、このクラスでは確かめていません。`SharedSpaceInitTest.sharedSpaceReturnsHandleRegardlessOfPermission`（ハンドルを返す）と `rejectsUndefinedIdsAndCrossKindLookups`（拒否）で確かめています。
   - [転送ルール]：IN-6.1 は C07（`c` の一覧。ルール `a` → `c` があっても拒否）だけ、IN-6.2 は C04 だけです。
   - [ファイルの置き主]：IN-7.2（別の機能ID が置いたもの）は C01 だけです。
 - `allOperations` の 7 つの操作は、ループの中の独立した assert なので、操作ごとに列を分けました（`assertAllDenied` の C07〜C13、C14〜C20、C21〜C27、設定にない ID の C28〜C34、C35〜C41、閉じた後の C43〜C49）。`keep.txt` が変わらないこと・`new.txt` と `newdir` ができないことは、ループの後でまとめて確かめています。OU-2.3・OU-2.4 は、その確認に関係する操作（`newOutputStream`・`write`・`createDirectories`・`delete`）の列にだけ ◯ を付けました。C28〜C41 の OU-2.5（`app/shared/nope` ができない）も、2 つのループの後でまとめて確かめているので、14 列すべてに付けました。
-- 13 メソッドで 56 列です。C01・C02 は、前の手順の結果を次が使う一連の流れなので、分けずに 1 列にしています。
+- 13 メソッドで 56 列です。1 列にまとめた判断は対応表に書いています。
 - アサーションの弱い列：
   - C03（`a` が `s2` に書く）は、例外が出ないことしか確かめていません。書いた内容を読み出していません。
   - C02 の `createDirectories("made/deep")` は、一覧に `made` が出ることでしか確かめていません。`delete("dir")` は、配下ごと消えたことを `dir` がないことで確かめています。
   - C42〜C49（閉じた後）は、例外の型だけを確かめています。仕様 3.5 の文「閉じた FileSpaceManager は使えません」（OU-2.10）は確かめていません。共用領域の中身が変わらないことも確かめていません。
 - このクラスでは ◯ が付かない行：
-  - IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）
-  - OU-2.10（閉じたときの拒否の文）
+  - IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）：【他クラス】`SharedSpaceApiIntegrationTest.permittedPrefixWritesAndReads`・`permittedPrefixWritesNestedPathAndLists`・`nonPermittedPrefixIs403ForWriteReadAndList` で確かめています（範囲：組み込みの事例のコントローラが `sharedSpace(id)` で得たハンドルでの `write`・`readAllBytes`・`listFiles`。許可と拒否の両方）。
+  - IN-3.2（`sharedSpace(id)` で得たハンドルでの操作）：【未作成】`newInputStream`・`newOutputStream`・`createDirectories`・`delete` を、`sharedSpace(id)` で得たハンドルで使う列は、どのテストクラスにもありません。
+  - OU-2.10（閉じたときの拒否の文「閉じた FileSpaceManager は使えません」）：【未作成】どのテストクラスにも、この文を確かめる列がありません。
 - 設定にない ID の `SharedSpace` への操作の拒否の文：仕様 5.8 に、手作りした `SharedSpace` の ID が設定にないときも、自領域でないので 5.8 の表の文で拒否すると書いています（「設定にない共用領域です: <id>」は `sharedSpace(id)` だけの文）。C28〜C34（`a` に束縛。「共用領域 nope の使用は許可されていません（機能ID: a）」）と C35〜C41（束縛なし。「機能ID が束縛されていないため、共用領域 nope は使えません」）で、7 つの操作それぞれの文を確かめています。設定にない機能ID に束縛して `nope` を操作する組み合わせには列がありません。
 - 仕様 10.2 のうち、このクラスに列のないもの：
   - 15（`sharedSpace(id)` は、使ってよくない機能ID・束縛なしでもハンドルを返す。設定にない ID などは拒否）：`SharedSpaceInitTest.sharedSpaceReturnsHandleRegardlessOfPermission`（束縛なし・使ってよい `a`・使ってよくない `c` で、ハンドルを返す）と `rejectsUndefinedIdsAndCrossKindLookups`（設定にない ID・機能ID・`@temp` は文まで、null は例外の型だけ。どれも `a` に束縛）で確かめています。束縛なしで、拒否される ID を渡す組み合わせは、どのテストクラスにも列がありません。

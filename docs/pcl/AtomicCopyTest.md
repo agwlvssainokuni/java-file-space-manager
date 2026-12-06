@@ -94,35 +94,35 @@
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 
-- C01: `copiesFileAndDirectoryWithoutLeavingTemp`（ファイルを `out/a.txt` へ） — copy でき、一時名は残らず、送信元は残る
-- C02: `copiesFileAndDirectoryWithoutLeavingTemp`（ディレクトリを `out/tree` へ） — 配下ごと copy でき、一時名は残らない
-- C03: `finalNameIsAbsentUntilInstalled`（ファイル） — 付け替えの直前に、完成したものは同じディレクトリの一時名にあり、最終名はまだない。ハードリンクで 1 回付け替える
-- C04: `finalNameIsAbsentUntilInstalled`（ディレクトリ） — 同じく、アトミックな移動で 1 回付け替える
-- C05: `fileCopyFallsBackWhenHardLinkUnsupported`（`UnsupportedOperationException`） — 移動の方法に切り替えて成功する
-- C06: `fileCopyFallsBackWhenHardLinkUnsupported`（`FileSystemException`） — 移動の方法に切り替えて成功する
-- C07: `fileCopyFailsWhenLinkReportsAlreadyExists` — 切り替えずに `SpaceIoException`（原因 `FileAlreadyExistsException`）
-- C08: `failureToDeleteTempAfterLinkLeavesCompletedFinalName` — ハードリンクを作った後に一時名を削除できないと `SpaceIoException` になり、最終名は完成したまま残る。一時名のものは後始末で消え、送信元は変わらない
-- C09: `interruptBeforeFileInstallKeepsIntrudersFile` — ハードリンクの直前に別の主体がファイルを作ると失敗し、そのファイルは変わらない
-- C10: `interruptBeforeFallbackCheckKeepsIntrudersFile` — ハードリンクを使えないときも、直前確認で別の主体のファイルを見つけて失敗する
-- C11: `interruptBeforeDirectoryInstallKeepsIntrudersFile` — ディレクトリの付け替えの直前に別の主体がファイルを作ると失敗し、そのファイルは変わらない（`@DisabledOnOs(WINDOWS)`：Windows では走らない）
-- C12: `directoryCopyFailureLeavesNothing` — ディレクトリの copy が途中で失敗すると、最終名も一時名も残らない（POSIX・root 以外のときだけ）
-- C13: `moveAcrossFileSystemsUsesAtomicCopy` — 別ファイルシステムの move も、一時名で完成させてから付け替え、その後に元を消す
-- C14: `listFilesHidesReservedNames` — 予約接頭辞で始まるファイル・ディレクトリを一覧から除き、似た名前は残す
+- C01: `copiesFileAndDirectoryWithoutLeavingTemp`（ファイルを `out/a.txt` へ） — copy でき、一時名は残らず、送信元は残る。同じ copy の結果を見るので 1 列（copy → 送信先の内容 → 一時名のものがない → 送信元の内容）
+- C02: `copiesFileAndDirectoryWithoutLeavingTemp`（ディレクトリを `out/tree` へ） — 配下ごと copy でき、一時名は残らない。同じ copy の結果を見るので 1 列（copy → 配下のファイルの内容 → 一時名のものがない）
+- C03: `finalNameIsAbsentUntilInstalled`（ファイル） — 付け替えの直前に、完成したものは同じディレクトリの一時名にあり、最終名はまだない。ハードリンクで 1 回付け替える。一連の流れとして 1 列（付け替えを観測する差し替え → copy → 観測した一時名の名前・場所・中身と最終名がないこと → 付け替えの回数 → 最終名の内容 → 一時名のものがない）
+- C04: `finalNameIsAbsentUntilInstalled`（ディレクトリ） — 同じく、アトミックな移動で 1 回付け替える。一連の流れとして 1 列（付け替えを観測する差し替え → copy → 観測した一時名の名前・場所・中身と最終名がないこと → 付け替えの回数 → 最終名の内容 → 一時名のものがない）
+- C05: `fileCopyFallsBackWhenHardLinkUnsupported`（`UnsupportedOperationException`） — 移動の方法に切り替えて成功する。一連の流れとして 1 列（ハードリンクを使えない差し替え → copy → 移動の回数 → 送信先の内容 → 一時名のものがない）
+- C06: `fileCopyFallsBackWhenHardLinkUnsupported`（`FileSystemException`） — 移動の方法に切り替えて成功する。一連の流れとして 1 列（ハードリンクを拒否する差し替え → copy → 移動の回数 → 送信先の内容 → 一時名のものがない）
+- C07: `fileCopyFailsWhenLinkReportsAlreadyExists` — 切り替えずに `SpaceIoException`（原因 `FileAlreadyExistsException`）。一連の流れとして 1 列（「既にある」で失敗する差し替え → copy の失敗と原因 → 移動の回数が 0 → 最終名がない → 一時名のものがない）
+- C08: `failureToDeleteTempAfterLinkLeavesCompletedFinalName` — ハードリンクを作った後に一時名を削除できないと `SpaceIoException` になり、最終名は完成したまま残る。一時名のものは後始末で消え、送信元は変わらない。一連の流れとして 1 列（ハードリンクの後に一時名を入れ替える → copy の失敗と原因 → 最終名の内容 → 一時名のものがない → 送信元の内容）
+- C09: `interruptBeforeFileInstallKeepsIntrudersFile` — ハードリンクの直前に別の主体がファイルを作ると失敗し、そのファイルは変わらない。一連の流れとして 1 列（ハードリンクの直前に別の主体がファイルを作る → copy の失敗 → そのファイルの内容 → 一時名のものがない）
+- C10: `interruptBeforeFallbackCheckKeepsIntrudersFile` — ハードリンクを使えないときも、直前確認で別の主体のファイルを見つけて失敗する。一連の流れとして 1 列（直前確認の前に別の主体がファイルを作る → copy の失敗と原因 → そのファイルの内容 → 一時名のものがない）
+- C11: `interruptBeforeDirectoryInstallKeepsIntrudersFile` — ディレクトリの付け替えの直前に別の主体がファイルを作ると失敗し、そのファイルは変わらない（`@DisabledOnOs(WINDOWS)`：Windows では走らない）。一連の流れとして 1 列（移動の直前に別の主体がファイルを作る → copy の失敗 → そのファイルの種別と内容 → 一時名のものがない）
+- C12: `directoryCopyFailureLeavesNothing` — ディレクトリの copy が途中で失敗すると、最終名も一時名も残らない（POSIX・root 以外のときだけ）。一連の流れとして 1 列（読めないファイルを作る → copy の失敗と原因 → 最終名がない → 一時名のものがない）
+- C13: `moveAcrossFileSystemsUsesAtomicCopy` — 別ファイルシステムの move も、一時名で完成させてから付け替え、その後に元を消す。一連の流れとして 1 列（付け替えの観測 → move → 付け替えの回数・最終名がないこと・一時名の中身・付け替えのときの元の存在 → 送信先の内容 → 元が消える → 一時名のものがない）
+- C14: `listFilesHidesReservedNames` — 予約接頭辞で始まるファイル・ディレクトリを一覧から除き、似た名前は残す。同じ一覧の結果を見るので 1 列
 - C15: `reservedNamesAreRejectedAsPaths`（`ingest.path("a/.filespace-tmp-x")`） — `InvalidSpacePathException`
 - C16: `reservedNamesAreRejectedAsPaths`（`path("a").resolve(".filespace-tmp-x")`） — `InvalidSpacePathException`
 - C17: `reservedNamesAreRejectedAsPaths`（サブパス `functions/.filespace-tmp-x` の定義） — `IllegalArgumentException`
-- C18: `sourceContainingReservedNameIsDenied`（`tree` の copy） — 配下の予約名で拒否し、送信先に何もできない
-- C19: `sourceContainingReservedNameIsDenied`（`tree` の move） — 同じく拒否する
-- C20: `sourceContainingReservedNameIsDenied`（`tree` の別ファイルシステムの move） — 同じく拒否する
-- C21: `sourceContainingReservedNameIsDenied`（深い階層に予約名のディレクトリがある `tree2` の copy） — 同じく拒否する
-- C22: `rejectionDuringCopyWalkRemovesOnlyOwnTemp`（copy） — 走査の中で拒否し、自分の一時名だけを消して、送信先のほかのファイルは残す
-- C23: `rejectionDuringCopyWalkRemovesOnlyOwnTemp`（move のフォールバック） — フォールバックのコピーの走査の中でも拒否し、送信元は残る
-- C24: `symlinkDeepInTreeIsDeniedDuringCopyWalk` — 深い階層のリンクも走査の中で拒否し、送信先に何も残らない（リンクを作れない環境では飛ばす）
-- C25: `symlinkFoundDuringMoveFallbackIsDenied` — 別ファイルシステム用のコピーに切り替えた move でも、走査の中で当たったリンクを拒否し、送信先に何も残さず、送信元とリンク先は残る
-- C26: `reservedNamesInOtherCaseAreHiddenAndDenied`（`listFiles`） — 大文字・混在の予約名も一覧から除く
-- C27: `reservedNamesInOtherCaseAreHiddenAndDenied`（copy） — 配下の大文字の予約名で拒否する
-- C28: `reservedNamesInOtherCaseAreHiddenAndDenied`（move） — 同じく拒否する
-- C29: `reservedNamesInOtherCaseAreHiddenAndDenied`（別ファイルシステムの move） — 同じく拒否する
+- C18: `sourceContainingReservedNameIsDenied`（`tree` の copy） — 配下の予約名で拒否し、送信先に何もできない。同じ copy の拒否を見るので 1 列（copy の拒否 → 送信先 `c` がない → 一時名のものがない → 送信元が変わらない）
+- C19: `sourceContainingReservedNameIsDenied`（`tree` の move） — 同じく拒否する。同じ move の拒否を見るので 1 列（move の拒否 → 送信先 `m` がない → 一時名のものがない → 送信元が変わらない）
+- C20: `sourceContainingReservedNameIsDenied`（`tree` の別ファイルシステムの move） — 同じく拒否する。同じ move の拒否を見るので 1 列（move の拒否 → 送信先 `f` がない → 一時名のものがない → 送信元が変わらない）
+- C21: `sourceContainingReservedNameIsDenied`（深い階層に予約名のディレクトリがある `tree2` の copy） — 同じく拒否する。同じ copy の拒否を見るので 1 列（copy の拒否 → 送信先 `c2` がない → 一時名のものがない → 送信元が変わらない）
+- C22: `rejectionDuringCopyWalkRemovesOnlyOwnTemp`（copy） — 走査の中で拒否し、自分の一時名だけを消して、送信先のほかのファイルは残す。同じ copy の拒否を見るので 1 列（copy の拒否 → 送信先 `c` がない → 一時名のものがない → 送信先のほかのファイル・送信元が変わらない）
+- C23: `rejectionDuringCopyWalkRemovesOnlyOwnTemp`（move のフォールバック） — フォールバックのコピーの走査の中でも拒否し、送信元は残る。一連の流れとして 1 列（移動の直前に予約名を足す → move の拒否 → 送信先 `m` がない → 一時名のものがない → 送信先のほかのファイルが変わらず、送信元が残る）
+- C24: `symlinkDeepInTreeIsDeniedDuringCopyWalk` — 深い階層のリンクも走査の中で拒否し、送信先に何も残らない（リンクを作れない環境では飛ばす）。同じ copy の拒否を見るので 1 列（copy の拒否 → 送信先 `c` がない → 一時名のものがない）
+- C25: `symlinkFoundDuringMoveFallbackIsDenied` — 別ファイルシステム用のコピーに切り替えた move でも、走査の中で当たったリンクを拒否し、送信先に何も残さず、送信元とリンク先は残る。一連の流れとして 1 列（移動の直前にリンクを足す → move の拒否 → 送信先 `m` がない → 一時名のものがない → 送信元・リンク・リンク先が残る）
+- C26: `reservedNamesInOtherCaseAreHiddenAndDenied`（`listFiles`） — 大文字・混在の予約名も一覧から除く。同じ一覧の結果を見るので 1 列
+- C27: `reservedNamesInOtherCaseAreHiddenAndDenied`（copy） — 配下の大文字の予約名で拒否する。同じ copy の拒否を見るので 1 列（copy の拒否 → 送信先 `c` がない → 一時名のものがない → 送信元が変わらない）
+- C28: `reservedNamesInOtherCaseAreHiddenAndDenied`（move） — 同じく拒否する。同じ move の拒否を見るので 1 列（move の拒否 → 送信先 `m` がない → 一時名のものがない → 送信元が変わらない）
+- C29: `reservedNamesInOtherCaseAreHiddenAndDenied`（別ファイルシステムの move） — 同じく拒否する。同じ move の拒否を見るので 1 列（move の拒否 → 送信先 `f` がない → 一時名のものがない → 送信元が変わらない）
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 
@@ -132,7 +132,7 @@
   - [相対パス・サブパス]：IN-7.1 の列（C15〜C17）は小文字の予約接頭辞（IN-8.1）だけです。大文字・混在の予約接頭辞を含む相対パスの拒否（仕様 10.6 の 9）は、このクラスにはありません。
   - [予約接頭辞の大文字小文字]：IN-8.3（混在）は `listFiles` の C26 と move のフォールバックの C23 だけで、copy・同じファイルシステムの move にはありません。
   - [送信元の状態]：リンク（IN-2.4）は、copy の走査（C24）と、move のフォールバックの走査（C25）だけです。同じファイルシステムの move（IN-5.1）で、配下にリンクがあるディレクトリを渡す組み合わせは、このクラスにはありません。
-- 1 つの `@Test` に入っている独立した検証を、列に分けました。17 メソッドで 29 列です。C13 は、観測・結果・元の削除が一連の流れなので 1 列にしています。
+- 1 つの `@Test` に入っている独立した検証は、列に分けています。17 メソッドで 29 列です。1 列にまとめた判断は対応表に書いています。
 - OS や環境で走らない列：
   - C11 は `@DisabledOnOs(OS.WINDOWS)` で、Windows では走りません。Windows のアトミックな移動は移動先のファイルを置き換えるので、この保証がないためです（仕様 7.7・11 章の既知の限界）。
   - C12 は、POSIX でないファイルシステムと root 権限では `assumeTrue` で飛ばします。
@@ -144,3 +144,4 @@
   - C09・C11 は、例外の型だけを見ていて、原因（`FileAlreadyExistsException`）は見ていません（C10 は見ています）。
   - C25 は、移動の前の検査をすり抜けた想定で、差し替えの `AtomicMover` が移動の直前にリンクを足します。拒否の例外の型だけを見ていて、拒否の文は確かめていません。
   - C13 では、一時名が予約接頭辞で始まり送信先と同じディレクトリにあること（OU-2.1）は観測していますが、アサーションがありません。
+- このクラスでは ◯ が付かない行：ありません（どのリーフ行にも ◯ があります）。

@@ -130,7 +130,7 @@ F は現在の機能ID、X・Y は相手の機能ID領域の機能ID です。�
 - C28: `newFileWhoseParentIsSymlinkToOutsideIsDenied`（`evildir/new.txt`） — 親がリンクの新規ファイルを作れない
 - C29: `newFileWhoseParentIsSymlinkToOutsideIsDenied`（`evildir/sub/deeper/new.txt`） — 途中のディレクトリがまだなくても作れない
 - C30: `newFileWhoseParentIsSymlinkToOutsideIsDenied`（`createDirectories`） — `evildir/x/y` を作れない
-- C31: `newFileWhoseParentIsSymlinkToOutsideIsDenied`（一時領域 → `evildir/copied.txt` の copy） — リンクの先を送信先にできない
+- C31: `newFileWhoseParentIsSymlinkToOutsideIsDenied`（一時領域 → `evildir/copied.txt` の copy） — リンクの先を送信先にできない。一連の流れとして 1 列（一時領域の払い出し → 書き → copy）
 - C32: `danglingSymlinkToOutsideIsDenied`（`overwrite` = false） — リンク先のないリンクに書けない
 - C33: `danglingSymlinkToOutsideIsDenied`（`overwrite` = true） — 上書きでも書けない
 - C34: `symlinkToOtherBaseDirectoryIsDenied`（`newInputStream`） — 別の基底ディレクトリの領域をリンク経由で読めない
@@ -171,9 +171,11 @@ F は現在の機能ID、X・Y は相手の機能ID領域の機能ID です。�
   - C41：他の機能ID領域の既存ファイルへの上書きの拒否の後、`partner.txt` が残っていることだけを確かめ、内容が変わらないことは確かめていません。
   - C19〜C25・C28〜C33：拒否の後の状態は `@AfterEach`（領域外）だけで確かめています。どれもリンクの先が `outside` なので、`@AfterEach` で足ります。
 - このクラスでは ◯ が付かない行：
-  - IN-2.3・IN-4.3（自分の一時領域を対象・送信先にした境界の検査）
-  - IN-2.5・IN-3.5・IN-4.5（共用領域の境界の検査）：共用領域で確かめているのは、検証を経ない `SpacePath` の拒否（`SharedSpaceAccessTest.forgedPathIsRejected`）と、領域ルートの `delete` の拒否（`SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose`）だけです。共用領域の中の、領域外を指すリンクの検査（対象・送信元・送信先）は、`SharedSpaceSymlinkTest` で確かめています（範囲：領域外のファイル・ディレクトリと、使ってよくない機能ID領域のルートを指すリンク。読み・書き・一覧・`createDirectories`・`delete`・copy / move。リンクの `delete` がリンク自体だけを消すことも）。
-  - IN-7.4・IN-7.5（10.1 の 4）：`SpacePathTest.rejectsInvalidPatterns`（10 値すべて）と `allowsDotsInsideNames`（`a..b/.hidden/c...`）で確かめています。範囲は `Space#path` です。`SpacePath#resolve` では、`SpacePathTest.resolveValidatesChild` が一部の値（`./a`・`a//b`・`a/`・`a\b`）だけを確かめています。
-  - IN-8.7・OU-1.4（10.1 の 17、領域内を指すリンク）：`FileOperationsTest.symbolicLinkInsideSpaceIsUsable` で確かめています（範囲：ファイルを指すリンクの読み、ディレクトリを指すリンクの `listFiles`（件数だけ）と `delete`（リンクだけが消える））。ファイルを指すリンクへの書きは、`BytesOperationsTest.writeWithOverwriteThroughSymlinkReplacesTarget` で確かめています。
-  - IN-8.8（領域内の存在しないパスを指すリンク。仕様 6.2）：テストのソースを `dangling` で探したかぎり、このクラスのほかに見当たりません。
-  - IN-9.2（サブパスのある領域のルートの `delete`）：`FileOperationsTest.deleteOfSpaceRootIsDenied`（`FUNC_INGEST` の `delete(rootPath())`）と `SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose`（共用領域 `s1`）で確かめています。サブパスのある領域のルートの `move` は、`CopyMoveTest.moveOfSpaceRootIsDenied` で確かめています。
+  - IN-2.3・IN-4.3（自分の一時領域を対象・送信先にした境界の検査）：【未作成】どのテストクラスにも列がありません。一時領域の中に領域外を指すリンクを置くのは `TempSpaceLifecycleTest.closeDeletesLinksInsideTempWithoutFollowing` だけで、確かめているのは `close()` での削除です。
+  - IN-2.5・IN-3.5・IN-4.5（共用領域の境界の検査）：【他クラス】`SharedSpaceSymlinkTest.linkToOutsideFileIsDeniedForReadAndWrite`・`linkToOutsideDirectoryIsDeniedForEveryOperation`・`linkToAnotherSpaceIsDenied`・`transfersThroughLinksAreDenied`・`directoryContainingLinkCannotBeTransferred`・`deleteOfLinkRemovesOnlyTheLink` で確かめています（範囲：領域外のファイル・ディレクトリと、使ってよくない機能ID領域のルートを指すリンク。読み・書き・一覧・`createDirectories`・`delete`・copy / move の送信元と送信先。リンクの `delete` がリンク自体だけを消すことも）。検証を経ない `SpacePath` の拒否は `SharedSpaceAccessTest.forgedPathIsRejected`、領域ルートの `delete` の拒否は `SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose` です。
+  - IN-2.5・IN-3.5・IN-4.5（共用領域の中の、リンク先のないリンク・領域ルートの親を指すリンク）：【未作成】どのテストクラスにも列がありません。
+  - IN-7.4・IN-7.5（10.1 の 4 のそのほかの規則違反、要素の一部にドットを含む名前）：【他クラス】`SpacePathTest.rejectsInvalidPatterns`（10 値すべて）と `SpacePathTest.allowsDotsInsideNames`（`a..b/.hidden/c...`）で確かめています（範囲：`Space#path`。`SpacePath#resolve` では、`SpacePathTest.resolveValidatesChild` が `./a`・`a//b`・`a/`・`a\b` だけを確かめています）。
+  - IN-7.4・IN-7.5（`SpacePath#resolve` に渡す残りの値：`a/../b`・`.`・`a/..`・`a/.`・`//`・`a\0b`・`a..b/.hidden/c...`）：【未作成】どのテストクラスにも列がありません。
+  - IN-8.7.1・IN-8.7.2・OU-1.4（領域内を指すリンク。10.1 の 17）：【他クラス】`FileOperationsTest.symbolicLinkInsideSpaceIsUsable` で確かめています（範囲：ファイルを指すリンクの読み、ディレクトリを指すリンクの `listFiles`（件数だけ）と `delete`（リンクだけが消える））。ファイルを指すリンクへの書きは `BytesOperationsTest.writeWithOverwriteThroughSymlinkReplacesTarget`、一覧に含めないことは `FileOperationsTest.listFilesExcludesSymbolicLinks`、copy / move の送信元にできないことは `CopyMoveTest.sourceThatIsSymbolicLinkIsDenied` です。
+  - IN-8.8（領域内の存在しないパスを指すリンク。仕様 6.2）：【未作成】どのテストクラスにも列がありません。
+  - IN-9.2（サブパスのある領域のルート）：【他クラス】`FileOperationsTest.deleteOfSpaceRootIsDenied`（`FUNC_INGEST` の `delete(rootPath())`）、`SharedSpaceAccessTest.rootCannotBeDeletedAndContentsSurviveClose`（共用領域 `s1` の `delete`）、`CopyMoveTest.moveOfSpaceRootIsDenied`（`FUNC_INGEST` のルートの `move`）で確かめています。
