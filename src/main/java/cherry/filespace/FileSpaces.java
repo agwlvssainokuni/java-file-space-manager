@@ -18,6 +18,7 @@ package cherry.filespace;
 
 import cherry.filespace.config.BaseDirectory;
 import cherry.filespace.config.FileSpacesConfig;
+import cherry.filespace.config.RunSpaceDefinition;
 import cherry.filespace.config.SharedSpaceDefinition;
 import cherry.filespace.config.SpaceDefinition;
 import java.io.IOException;
@@ -59,28 +60,31 @@ public final class FileSpaces {
     private final Map<String, Path> sharedRoots;
     /** 共用領域の ID → 使ってよい機能ID の集合。集合は {@link SharedSpaceDefinition} が不変にしている。 */
     private final Map<String, Set<String>> sharedMembers;
+    /** 実行領域（機能ID と実行識別名の組）→ ルートの実パス。 */
+    private final Map<RunSpace, Path> runRoots;
 
     private FileSpaces(FileSpacesConfig config, Map<String, Path> functionRoots, @Nullable Path tempRoot,
-            Map<String, Path> sharedRoots, Map<String, Set<String>> sharedMembers) {
+            Map<String, Path> sharedRoots, Map<String, Set<String>> sharedMembers, Map<RunSpace, Path> runRoots) {
         this.config = config;
         this.policy = TransferPolicy.from(config);
         this.functionRoots = Map.copyOf(functionRoots);
         this.tempRoot = tempRoot;
         this.sharedRoots = Map.copyOf(sharedRoots);
         this.sharedMembers = Map.copyOf(sharedMembers);
+        this.runRoots = Map.copyOf(runRoots);
     }
 
     /**
      * 設定に従って領域ルートを初期化する。存在しない領域ルートは作る。
      *
-     * <p>共用領域のルートも、領域の定義に続けて同じ手順で作り、検査する。重なりの検査は、
-     * 共用領域を含むすべての領域のルートについて、基底ディレクトリをまたいで実パスで行う。
+     * <p>共用領域と実行領域のルートも、領域の定義に続けて同じ手順で作り、検査する。重なりの検査は、
+     * 共用領域と実行領域を含むすべての領域のルートについて、基底ディレクトリをまたいで実パスで行う。
      *
      * @param config 設定
      * @return 初期化済みの基盤
      * @throws IllegalArgumentException 基底ディレクトリが存在しない・ディレクトリでない場合、
-     *     領域ルート（共用領域を含む）がシンボリックリンクなどで基底ディレクトリの外に出る場合、領域ルートどうしが
-     *     重なる場合
+     *     領域ルート（共用領域・実行領域を含む）がシンボリックリンクなどで基底ディレクトリの外に出る場合、
+     *     領域ルートどうしが重なる場合
      * @throws SpaceIoException 領域ルートを作れなかった、または実パスを解決できなかった場合
      */
     public static FileSpaces initialize(FileSpacesConfig config) {
@@ -118,7 +122,16 @@ public final class FileSpaces {
             sharedRoots.put(shared.id(), rootReal);
             sharedMembers.put(shared.id(), shared.functionIds());
         }
-        return new FileSpaces(config, functionRoots, tempRoot, sharedRoots, sharedMembers);
+
+        // 実行領域も同じ手順で作り、それまでのすべての領域のルートと重ならないことを確かめる
+        Map<RunSpace, Path> runRoots = new HashMap<>();
+        for (RunSpaceDefinition run : config.runSpaces()) {
+            // FileSpacesConfig が、基底ディレクトリが定義済みであることを確かめているので、null にならない
+            Path baseReal = Objects.requireNonNull(baseReals.get(run.baseDirectory()), "baseReal");
+            Path rootReal = createRoot("実行領域 " + run.id(), run.id(), baseReal, run.subPath(), allRoots);
+            runRoots.put(new RunSpace(run.functionId(), run.runName()), rootReal);
+        }
+        return new FileSpaces(config, functionRoots, tempRoot, sharedRoots, sharedMembers, runRoots);
     }
 
     /**
@@ -210,6 +223,20 @@ public final class FileSpaces {
     boolean isSharedMember(String sharedSpaceId, String functionId) {
         Set<String> members = sharedMembers.get(sharedSpaceId);
         return members != null && members.contains(functionId);
+    }
+
+    /** 実行領域のルートの実パス。設定にない組なら空。 */
+    Optional<Path> runRoot(RunSpace run) {
+        return Optional.ofNullable(runRoots.get(run));
+    }
+
+    /** 機能ID と実行識別名の組が、設定にある実行領域か。 */
+    boolean isRunDefined(String functionId, String runName) {
+        // RunSpace は空文字・/ を含む実行識別名を受け付けないので、先に見る
+        if (functionId.isEmpty() || runName.isEmpty() || runName.indexOf('/') >= 0) {
+            return false;
+        }
+        return runRoots.containsKey(new RunSpace(functionId, runName));
     }
 
     private static Path toRealPath(Path path) {

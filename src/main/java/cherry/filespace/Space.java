@@ -19,15 +19,16 @@ package cherry.filespace;
 /**
  * 操作対象となる論理的な領域。
  *
- * <p>次の 3 種類がある。
+ * <p>次の 4 種類がある。
  * <ul>
  *   <li>一時領域 {@link TempSpace}：{@link FileSpaceManager} のインスタンスが払い出し、閉じると消える</li>
  *   <li>機能ID領域 {@link FunctionSpace}：機能ID ごとの永続の領域</li>
  *   <li>共用領域 {@link SharedSpace}：設定で許可した複数の機能ID が使える永続の領域</li>
+ *   <li>実行領域 {@link RunSpace}：機能ID の実行（実行識別名）ごとの永続の領域</li>
  * </ul>
  * 領域はハンドルにすぎず、操作の可否は {@link FileSpaceManager} が操作時に判定する。
  */
-public sealed interface Space permits TempSpace, FunctionSpace, SharedSpace {
+public sealed interface Space permits TempSpace, FunctionSpace, SharedSpace, RunSpace {
 
     /**
      * 領域IDを返す。

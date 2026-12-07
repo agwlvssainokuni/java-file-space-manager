@@ -37,9 +37,9 @@
 
 ### Step 4: 基盤の型と初期化 — 実装（FR1・FR3・FR4.1・FR4.2・BR1.x・BR4.x・BR5.1・BR5.2）
 
-- [ ] `ExecutionContext` に `RUN_NAME`（`ScopedValue<String>`）を足し、Javadoc に束縛の仕方と伝わり方を書く（BR1.1・BR1.2）。
-- [ ] `RunSpace`（record：`functionId`・`runName`）を足し、`Space` の `permits` に加える。null は `NullPointerException`、空文字と `/` を含む実行識別名は `IllegalArgumentException`（BR5.1）。`id()` は `functionId + "/" + runName`（BR5.2）。
-- [ ] `FileSpaces.initialize` で、共用領域の後に実行領域のルートを作り（既存なら使い）、実パスに解決し、基底外と実パスの重なりを拒否して、組 → 実パスの対応表を持つ（BR4.1・BR4.2）。設定にある組かどうかを引けるようにする。
+- [x] `ExecutionContext` に `RUN_NAME`（`ScopedValue<String>`）を足し、Javadoc に束縛の仕方と伝わり方を書く（BR1.1・BR1.2）。
+- [x] `RunSpace`（record：`functionId`・`runName`）を足し、`Space` の `permits` に加える。null は `NullPointerException`、空文字と `/` を含む実行識別名は `IllegalArgumentException`（BR5.1）。`id()` は `functionId + "/" + runName`（BR5.2）。
+- [x] `FileSpaces.initialize` で、共用領域の後に実行領域のルートを作り（既存なら使い）、実パスに解決し、基底外と実パスの重なりを拒否して、組 → 実パスの対応表を持つ（BR4.1・BR4.2）。設定にある組かどうかを引けるようにする。
 
 ### Step 5: 基盤の型と初期化 — テスト
 

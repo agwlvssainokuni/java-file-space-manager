@@ -467,6 +467,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
                 String current = ownFunctionId();
                 yield current != null && spaces.isSharedMember(shared.id(), current);
             }
+            // 実行領域の自領域の判定は、次の手順（権限の判定）で足す。それまではどの実行領域も自領域としない
+            case RunSpace run -> false;
         };
     }
 
@@ -511,6 +513,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             // 設定にない共用領域は拒否する
             case SharedSpace shared -> spaces.sharedRoot(shared.id())
                     .orElseThrow(() -> new SpaceAccessDeniedException("設定にない共用領域です: " + shared.id()));
+            // 設定にない組の実行領域は拒否する
+            case RunSpace run -> spaces.runRoot(run)
+                    .orElseThrow(() -> new SpaceAccessDeniedException("設定にない実行領域です: " + run.id()));
         };
     }
 
