@@ -19,9 +19,13 @@ package cherry.filespace.example;
 import cherry.filespace.FileSpaces;
 import cherry.filespace.config.BaseDirectory;
 import cherry.filespace.config.FileSpacesConfig;
+import cherry.filespace.config.RunSpaceDefinition;
 import cherry.filespace.config.SharedSpaceDefinition;
 import cherry.filespace.config.SpaceDefinition;
+import cherry.filespace.config.TransferRule;
+import cherry.filespace.example.SampleProperties.RunSpaceProperties;
 import cherry.filespace.example.SampleProperties.SharedSpaceProperties;
+import cherry.filespace.example.SampleProperties.TransferProperties;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,11 +47,12 @@ import org.springframework.context.annotation.Configuration;
  * </ol>
  *
  * <p>{@link FileSpaces} は不変でスレッド間で共有できるので、シングルトンの Bean にする。
- * 一時領域とのあいだの移動は、現在の機能ID の領域とだけ行うので、許可ルール（transfers）は設定しない
- * （基盤は、一時領域と現在の機能ID の領域とのあいだを許可ルールなしで認める）。
+ * 一時領域とのあいだの移動は、現在の機能ID の領域とだけ行うので、許可ルールはいらない
+ * （基盤は、一時領域と現在の機能ID の領域とのあいだを許可ルールなしで認める）。許可ルール（{@code sample.transfers}）は、
+ * 機能ID どうし（実行領域の送る・受け取るを含む）の copy / move のために、基盤の {@link TransferRule} に変換する。
  *
- * <p>共用領域（{@code sample.shared-spaces}）は、基底ディレクトリ {@code app} の中に置く基盤の
- * {@link SharedSpaceDefinition} に変換する。
+ * <p>共用領域（{@code sample.shared-spaces}）と実行領域（{@code sample.run-spaces}）は、基底ディレクトリ {@code app} の
+ * 中に置く基盤の {@link SharedSpaceDefinition}・{@link RunSpaceDefinition} に変換する。
  */
 @Configuration(proxyBeanMethods = false)
 public class FileSpacesConfiguration {
@@ -102,10 +107,19 @@ public class FileSpacesConfiguration {
             sharedSpaces.add(new SharedSpaceDefinition(shared.getKey(), app, shared.getValue().subPath(),
                     Set.copyOf(shared.getValue().functionIds())));
         }
+        List<RunSpaceDefinition> runSpaces = new ArrayList<>();
+        for (RunSpaceProperties run : properties.runSpaces()) {
+            runSpaces.add(new RunSpaceDefinition(run.functionId(), run.runName(), app, run.subPath()));
+        }
+        List<TransferRule> transfers = new ArrayList<>();
+        for (TransferProperties transfer : properties.transfers()) {
+            transfers.add(new TransferRule(transfer.from(), transfer.to(), Set.copyOf(transfer.actions())));
+        }
         return new FileSpacesConfig(
                 List.of(new BaseDirectory(app, Path.of(properties.baseDirectory()))),
                 spaces,
-                List.of(),
-                sharedSpaces);
+                transfers,
+                sharedSpaces,
+                runSpaces);
     }
 }

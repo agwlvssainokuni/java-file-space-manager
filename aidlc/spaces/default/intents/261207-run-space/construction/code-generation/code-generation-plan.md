@@ -66,9 +66,9 @@
 
 ### Step 8: 事例 — 実装（FR8・BR10.1〜BR10.4）
 
-- [ ] `SampleProperties` に、実行領域の定義（機能ID・実行識別名・サブパス）と許可ルール（送信元・送信先・操作）を足し、`FileSpacesConfiguration` で `FileSpacesConfig` に渡す（BR10.1）。
-- [ ] `application.yml` に、機能ID `func-batch`、その実行領域 2 つ、許可ルール `func-ingest → func-batch`・`func-batch → func-report`（どちらも `COPY`）を足す。
-- [ ] `FileController` に「送る」「受け取る」API を足す（BR10.2・BR10.3）。URL の形は既存のファイル API と共用領域の API にそろえる。`runSpace(...)` の拒否は 404、操作の拒否は既存の対応表（`ApiExceptionHandler`）で 403・404・409・400 にする（BR10.4）。
+- [x] `SampleProperties` に、実行領域の定義（機能ID・実行識別名・サブパス）と許可ルール（送信元・送信先・操作）を足し、`FileSpacesConfiguration` で `FileSpacesConfig` に渡す（BR10.1）。
+- [x] `application.yml` に、機能ID `func-batch`、その実行領域 2 つ、許可ルール `func-ingest → func-batch`・`func-batch → func-report`（どちらも `COPY`）を足す。
+- [x] `FileController` に「送る」「受け取る」API を足す（BR10.2・BR10.3）。URL の形は既存のファイル API と共用領域の API にそろえる。`runSpace(...)` の拒否は 404、操作の拒否は既存の対応表（`ApiExceptionHandler`）で 403・404・409・400 にする（BR10.4）。
 
 ### Step 9: 事例 — テスト
 

@@ -18,6 +18,7 @@ package cherry.filespace.example;
 
 import cherry.filespace.FileSpaceManager;
 import cherry.filespace.FileSpaces;
+import cherry.filespace.RunSpace;
 import cherry.filespace.SharedSpace;
 import cherry.filespace.SpaceAccessDeniedException;
 import cherry.filespace.SpaceEntry;
@@ -42,11 +43,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイントと、共用領域の読み書き・一覧の 3 つの
- * エンドポイント。
+ * エンドポイントと、別の機能ID の実行領域へ送る・実行領域から受け取る 2 つのエンドポイント。
  *
  * <p>{@code {p}} は URL の接頭辞で、{@link FunctionIdFilter} が機能ID に変えて束縛する。コントローラは接頭辞を見ず、
  * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。共用領域のエンドポイントは
  * {@link FileSpaceManager#sharedSpace(String)} の共用領域を操作し、使えるかどうかは基盤が束縛された機能ID で判定する。
+ * 実行領域のエンドポイントは {@link FileSpaceManager#runSpace(String, String)} の実行領域と、束縛された機能ID の領域の
+ * あいだで copy し、許可されるかどうかは基盤が許可ルールで判定する。
  *
  * <p>どのメソッドでも、{@link FileSpaces#openManager()} でマネージャを開き、try-with-resources で閉じる。
  * マネージャはスレッドセーフではなく、閉じると払い出した一時領域を消すので、1 リクエストの中だけで使う。
@@ -218,6 +221,66 @@ public class FileController {
             return manager.sharedSpace(sharedId);
         } catch (SpaceAccessDeniedException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "共用領域がありません", e);
+        }
+    }
+
+    // ---- 実行領域（送る・受け取る） ----
+
+    /**
+     * 自分の機能ID の領域にあるファイルを、別の機能ID の実行領域の同じ相対パスへ送る（copy）。
+     *
+     * <p>バッチの実行ごとの入力を、Web の処理が実行領域に置く例。実行領域のハンドルは
+     * {@link FileSpaceManager#runSpace(String, String)} で取る。送れるかどうかは、基盤が自分の機能ID から
+     * 実行領域の持ち主の機能ID への許可ルール（{@code COPY}）で判定する。送信元は残る。
+     *
+     * @param functionId 実行領域の持ち主の機能ID
+     * @param runName 実行識別名
+     * @param path 両方の領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @return 201。実行領域が設定にない場合は 404、許可ルールがない場合は 403、送信元がない場合は 404、
+     *     送信先が既にある場合は 409、パスが規則に合わない場合は 400
+     */
+    @PostMapping(path = "/{p}/runs/{functionId}/{runName}/send/{*path}")
+    public ResponseEntity<Void> sendToRun(
+            @PathVariable String functionId, @PathVariable String runName, @PathVariable String path) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            RunSpace run = runSpace(manager, functionId, runName);
+            String relative = stripLeadingSlash(path);
+            manager.copy(manager.currentSpace().path(relative), run.path(relative));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    /**
+     * 別の機能ID の実行領域にあるファイルを、自分の機能ID の領域の同じ相対パスへ受け取る（copy）。
+     *
+     * <p>バッチの実行ごとの結果を、Web の処理が受け取る例。受け取れるかどうかは、基盤が実行領域の持ち主の機能ID から
+     * 自分の機能ID への許可ルール（{@code COPY}）で判定する。実行領域のファイルは残る。
+     *
+     * @param functionId 実行領域の持ち主の機能ID
+     * @param runName 実行識別名
+     * @param path 両方の領域の中の相対パス（先頭に {@code /} が付いた値）
+     * @return 201。状態コードは {@link #sendToRun} と同じ
+     */
+    @PostMapping(path = "/{p}/runs/{functionId}/{runName}/receive/{*path}")
+    public ResponseEntity<Void> receiveFromRun(
+            @PathVariable String functionId, @PathVariable String runName, @PathVariable String path) {
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            RunSpace run = runSpace(manager, functionId, runName);
+            String relative = stripLeadingSlash(path);
+            manager.copy(run.path(relative), manager.currentSpace().path(relative));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    /**
+     * 実行領域のハンドルを取る。設定にない実行領域（{@link FileSpaceManager#runSpace} の拒否）は 404 にする。
+     * ハンドルを取った後の操作の拒否（許可ルールがない）は、{@link ApiExceptionHandler} が 403 にする。
+     */
+    private static RunSpace runSpace(FileSpaceManager manager, String functionId, String runName) {
+        try {
+            return manager.runSpace(functionId, runName);
+        } catch (SpaceAccessDeniedException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "実行領域がありません", e);
         }
     }
 
