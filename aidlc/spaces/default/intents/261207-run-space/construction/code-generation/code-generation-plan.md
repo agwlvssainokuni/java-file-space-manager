@@ -20,8 +20,8 @@
 
 ### Step 1: 構成の確認とテストの実行方法
 
-- [ ] 依存を足さない（本体は JDK と JSpecify だけのまま。NFR4）ことを確かめ、変更前の全体のテストを走らせて基準を記録する（`./gradlew build`：ライブラリ 320 件、事例 `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample build`）。
-- [ ] unit-test-instructions.md のコマンドで、既存のテストクラスを 1 つ指定して走ることを確かめる。
+- [x] 依存を足さない（本体は JDK と JSpecify だけのまま。NFR4）ことを確かめ、変更前の全体のテストを走らせて基準を記録する（`./gradlew build`：ライブラリ 320 件、事例 `examples/spring-boot-sample/gradlew -p examples/spring-boot-sample build`）。
+- [x] unit-test-instructions.md のコマンドで、既存のテストクラスを 1 つ指定して走ることを確かめる。
 
 ### Step 2: 設定の層 — 実装（FR2・BR2.1〜BR3.6）
 
