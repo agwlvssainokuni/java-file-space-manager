@@ -89,7 +89,7 @@
 
 ### Step 12: コードの要約と追跡表
 
-- [ ] `code-summary.md` を書き、`traceability.json` を作って、BR1.1〜BR11.1 と NFR2・NFR3 の行を、実装とテストのファイルに対応づける（R-04）。
+- [x] `code-summary.md` を書き、`traceability.json` を作って、BR1.1〜BR11.1 と NFR2・NFR3 の行を、実装とテストのファイルに対応づける（R-04）。
 
 ## Testing Contract
 
