@@ -59,10 +59,10 @@
 
 ### Step 7: 権限の判定とハンドル — テスト（NFR2・NFR3）
 
-- [ ] `src/test/java/cherry/filespace/RunSpaceAccessTest` を足す：`currentRunSpace()`・`runSpace(...)` の取得と拒否、自領域の判定（F と R、F だけ、F と宣言していない R、R だけ、機能ID が無効）、自領域の実行領域でのすべての直接操作と一覧、別の実行の実行領域への直接操作と一覧の拒否、設定にない組の手作りのハンドル、ほかの機能ID の実行領域の一覧（ルールあり・なし）、閉じたインスタンス、ルートの保護、`close()` で中身が残ること、拒否の文に実パスが出ないこと。
-- [ ] `src/test/java/cherry/filespace/RunSpaceTransferTest` を足す：functional-spec.md の WF6 の結果表の全行。R-02 の必須の確認として、自領域の `RunSpace(F, R)` と `FunctionSpace(F)` の間は許可ルールなしで許可されること。NFR3 として、同じ F の別の実行領域が、①'' で許可テーブルより先に拒否されること（`FunctionSpace(F)` → `RunSpace(F, R2)` を含む）。
-- [ ] `src/test/java/cherry/filespace/RunSpaceIsolationTest` を足す（NFR2）：同じ機能ID の 2 つの実行を、プラットフォームスレッドと仮想スレッドで並行に動かし、それぞれが自分の実行領域にだけファイルを作り、相手の実行領域を読めず書けないことを確かめる。
-- [ ] ライブラリ全体のテストを走らせる（既存の 320 件を含む。NFR1）。
+- [x] `src/test/java/cherry/filespace/RunSpaceAccessTest` を足す：`currentRunSpace()`・`runSpace(...)` の取得と拒否、自領域の判定（F と R、F だけ、F と宣言していない R、R だけ、機能ID が無効）、自領域の実行領域でのすべての直接操作と一覧、別の実行の実行領域への直接操作と一覧の拒否、設定にない組の手作りのハンドル、ほかの機能ID の実行領域の一覧（ルールあり・なし）、閉じたインスタンス、ルートの保護、`close()` で中身が残ること、拒否の文に実パスが出ないこと。
+- [x] `src/test/java/cherry/filespace/RunSpaceTransferTest` を足す：functional-spec.md の WF6 の結果表の全行。R-02 の必須の確認として、自領域の `RunSpace(F, R)` と `FunctionSpace(F)` の間は許可ルールなしで許可されること。NFR3 として、同じ F の別の実行領域が、①'' で許可テーブルより先に拒否されること（`FunctionSpace(F)` → `RunSpace(F, R2)` を含む）。
+- [x] `src/test/java/cherry/filespace/RunSpaceIsolationTest` を足す（NFR2）：同じ機能ID の 2 つの実行を、プラットフォームスレッドと仮想スレッドで並行に動かし、それぞれが自分の実行領域にだけファイルを作り、相手の実行領域を読めず書けないことを確かめる。
+- [x] ライブラリ全体のテストを走らせる（既存の 320 件を含む。NFR1）。
 
 ### Step 8: 事例 — 実装（FR8・BR10.1〜BR10.4）
 
