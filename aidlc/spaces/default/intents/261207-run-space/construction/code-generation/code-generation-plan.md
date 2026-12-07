@@ -31,9 +31,9 @@
 
 ### Step 3: 設定の層 — テスト
 
-- [ ] `src/test/java/cherry/filespace/config/RunSpaceConfigTest` を足す：定義の入力検証、機能ID の未定義・一時領域・共用領域 ID、組の重複、基底ディレクトリの未定義、重なり（同じサブパス・祖先・子孫・空のサブパス・機能ID領域と・一時領域と・共用領域と・ほかの実行領域と）、一覧の null と変更不可、3 引数・4 引数のコンストラクタ。
-- [ ] R-03 の回帰テスト：許可ルールの送信元・送信先に実行領域の ID（`F/R`）を書くと、未定義の領域ID として拒否される。
-- [ ] テストを走らせ、既存の `FileSpacesConfigTest`・`SharedSpaceConfigTest` も通ることを確かめる。
+- [x] `src/test/java/cherry/filespace/config/RunSpaceConfigTest` を足す：定義の入力検証、機能ID の未定義・一時領域・共用領域 ID、組の重複、基底ディレクトリの未定義、重なり（同じサブパス・祖先・子孫・空のサブパス・機能ID領域と・一時領域と・共用領域と・ほかの実行領域と）、一覧の null と変更不可、3 引数・4 引数のコンストラクタ。
+- [x] R-03 の回帰テスト：許可ルールの送信元・送信先に実行領域の ID（`F/R`）を書くと、未定義の領域ID として拒否される。
+- [x] テストを走らせ、既存の `FileSpacesConfigTest`・`SharedSpaceConfigTest` も通ることを確かめる。
 
 ### Step 4: 基盤の型と初期化 — 実装（FR1・FR3・FR4.1・FR4.2・BR1.x・BR4.x・BR5.1・BR5.2）
 
