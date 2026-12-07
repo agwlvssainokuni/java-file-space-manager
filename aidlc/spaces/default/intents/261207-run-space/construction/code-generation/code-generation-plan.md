@@ -25,9 +25,9 @@
 
 ### Step 2: 設定の層 — 実装（FR2・BR2.1〜BR3.6）
 
-- [ ] `config/RunSpaceDefinition`（record：`functionId`・`runName`・`baseDirectory`・`subPath`）を足す。null・空文字（BR2.1）、実行識別名の `/`（BR2.2）、サブパスの null と規則違反（原因に `InvalidSpacePathException`。BR2.3）を `IllegalArgumentException` で拒否する。
-- [ ] `config/FileSpacesConfig` に 5 つ目の一覧 `runSpaces` を足し、正準コンストラクタを 5 引数にする。今の 3 引数・4 引数のコンストラクタは空の一覧を渡す（BR3.6）。
-- [ ] `FileSpacesConfig` の検証に足す：一覧の null と null の要素（BR3.5）、機能ID が定義済みの機能ID か（BR3.1）、組の重複（BR3.2）、基底ディレクトリ名（BR3.3）、すべての領域とのサブパスの重なり（空のサブパスを含む。既存の `Placement`・`checkNoOverlap` に実行領域を加える。BR3.4）。アクセサは変更できない一覧を返す（BR3.5）。
+- [x] `config/RunSpaceDefinition`（record：`functionId`・`runName`・`baseDirectory`・`subPath`）を足す。null・空文字（BR2.1）、実行識別名の `/`（BR2.2）、サブパスの null と規則違反（原因に `InvalidSpacePathException`。BR2.3）を `IllegalArgumentException` で拒否する。
+- [x] `config/FileSpacesConfig` に 5 つ目の一覧 `runSpaces` を足し、正準コンストラクタを 5 引数にする。今の 3 引数・4 引数のコンストラクタは空の一覧を渡す（BR3.6）。
+- [x] `FileSpacesConfig` の検証に足す：一覧の null と null の要素（BR3.5）、機能ID が定義済みの機能ID か（BR3.1）、組の重複（BR3.2）、基底ディレクトリ名（BR3.3）、すべての領域とのサブパスの重なり（空のサブパスを含む。既存の `Placement`・`checkNoOverlap` に実行領域を加える。BR3.4）。アクセサは変更できない一覧を返す（BR3.5）。
 
 ### Step 3: 設定の層 — テスト
 

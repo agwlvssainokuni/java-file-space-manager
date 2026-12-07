@@ -45,21 +45,30 @@ import java.util.Set;
  *   <li>未定義の基底ディレクトリを参照する共用領域は不可</li>
  *   <li>送信元または送信先に共用領域の ID を書いた許可ルールは不可。共用領域は、許可判定では
  *       現在の機能IDの領域として扱うため、共用領域の ID のルールは意味を持たない</li>
+ *   <li>実行領域の機能ID は、定義済みの機能ID（一時領域でない領域の定義の ID）でなければならない。
+ *       未定義の ID、{@code @temp}、共用領域の ID は不可</li>
+ *   <li>実行領域の機能ID と実行識別名の組の重複は不可。未定義の基底ディレクトリを参照する実行領域は不可</li>
+ *   <li>実行領域も、同じ基底ディレクトリの重なりの検査の対象にする（ほかの実行領域を含むすべての領域と比べる）</li>
  * </ul>
  *
- * <p>正準コンストラクタは、要素 {@code sharedSpaces} を含む 4 引数である。共用領域を使わない設定は、
- * 3 引数のコンストラクタでも作れる。
+ * <p>許可ルールには実行領域の ID（{@code <機能ID>/<実行識別名>}）は書けない。実行領域の ID は領域の定義の ID では
+ * ないので、未定義の領域ID として拒否する。ほかの機能ID の実行領域は、許可判定では持ち主の機能ID の領域として扱う。
+ *
+ * <p>正準コンストラクタは、要素 {@code runSpaces} を含む 5 引数である。実行領域を使わない設定は 4 引数の、
+ * 共用領域も使わない設定は 3 引数のコンストラクタでも作れる。
  *
  * @param baseDirectories 基底ディレクトリ
  * @param spaces 領域の定義
  * @param transfers 明示の許可ルール（機能ID領域どうし）
  * @param sharedSpaces 共用領域の定義
+ * @param runSpaces 実行領域の定義
  */
 public record FileSpacesConfig(
         List<BaseDirectory> baseDirectories,
         List<SpaceDefinition> spaces,
         List<TransferRule> transfers,
-        List<SharedSpaceDefinition> sharedSpaces
+        List<SharedSpaceDefinition> sharedSpaces,
+        List<RunSpaceDefinition> runSpaces
 ) {
 
     /** 必須の、アプリ単独用の基底ディレクトリ名。 */
@@ -72,6 +81,7 @@ public record FileSpacesConfig(
      * @param spaces 領域の定義（null 不可）
      * @param transfers 明示の許可ルール（null 不可。空でよい）
      * @param sharedSpaces 共用領域の定義（null 不可。空でよい）
+     * @param runSpaces 実行領域の定義（null 不可。空でよい）
      * @throws IllegalArgumentException 設定が不正な場合
      */
     public FileSpacesConfig {
@@ -79,6 +89,7 @@ public record FileSpacesConfig(
         spaces = copy(spaces, "領域");
         transfers = copy(transfers, "許可ルール");
         sharedSpaces = copy(sharedSpaces, "共用領域");
+        runSpaces = copy(runSpaces, "実行領域");
 
         Set<String> baseNames = new HashSet<>();
         for (BaseDirectory base : baseDirectories) {
@@ -133,6 +144,26 @@ public record FileSpacesConfig(
             byBase.computeIfAbsent(shared.baseDirectory(), k -> new ArrayList<>())
                     .add(new Placement(shared.id(), shared.baseDirectory(), shared.subPath()));
         }
+
+        Set<String> runIds = new HashSet<>();
+        for (RunSpaceDefinition run : runSpaces) {
+            // 未定義の ID、@temp、共用領域の ID は、どれも functionIds にないのでここで拒否される
+            if (!functionIds.contains(run.functionId())) {
+                throw new IllegalArgumentException(
+                        "実行領域 " + run.id() + " の機能ID が、定義済みの機能ID ではありません: " + run.functionId());
+            }
+            // 実行識別名は / を含まないので、ID の重複は組の重複と同じ
+            if (!runIds.add(run.id())) {
+                throw new IllegalArgumentException("実行領域の機能ID と実行識別名の組が重複しています: " + run.id());
+            }
+            if (!baseNames.contains(run.baseDirectory())) {
+                throw new IllegalArgumentException(
+                        "実行領域 " + run.id() + " が未定義の基底ディレクトリを参照しています: " + run.baseDirectory());
+            }
+            // 実行領域も、同じ基底ディレクトリの重なりの検査に加える
+            byBase.computeIfAbsent(run.baseDirectory(), k -> new ArrayList<>())
+                    .add(new Placement(run.id(), run.baseDirectory(), run.subPath()));
+        }
         for (List<Placement> sameBase : byBase.values()) {
             checkNoOverlap(sameBase);
         }
@@ -157,8 +188,22 @@ public record FileSpacesConfig(
     }
 
     /**
-     * 共用領域なしの設定を作る。{@code sharedSpaces} を空にして、4 引数のコンストラクタと
-     * 同じ検証を行う。
+     * 実行領域なしの設定を作る。{@code runSpaces} を空にして、5 引数のコンストラクタと同じ検証を行う。
+     *
+     * @param baseDirectories 基底ディレクトリ（null 不可）
+     * @param spaces 領域の定義（null 不可）
+     * @param transfers 明示の許可ルール（null 不可。空でよい）
+     * @param sharedSpaces 共用領域の定義（null 不可。空でよい）
+     * @throws IllegalArgumentException 設定が不正な場合
+     */
+    public FileSpacesConfig(List<BaseDirectory> baseDirectories, List<SpaceDefinition> spaces,
+            List<TransferRule> transfers, List<SharedSpaceDefinition> sharedSpaces) {
+        this(baseDirectories, spaces, transfers, sharedSpaces, List.of());
+    }
+
+    /**
+     * 共用領域と実行領域なしの設定を作る。{@code sharedSpaces} と {@code runSpaces} を空にして、5 引数の
+     * コンストラクタと同じ検証を行う。
      *
      * @param baseDirectories 基底ディレクトリ（null 不可）
      * @param spaces 領域の定義（null 不可）
@@ -167,7 +212,7 @@ public record FileSpacesConfig(
      */
     public FileSpacesConfig(List<BaseDirectory> baseDirectories, List<SpaceDefinition> spaces,
             List<TransferRule> transfers) {
-        this(baseDirectories, spaces, transfers, List.of());
+        this(baseDirectories, spaces, transfers, List.of(), List.of());
     }
 
     /**
@@ -190,9 +235,9 @@ public record FileSpacesConfig(
     }
 
     /**
-     * 重なりの検査の対象（領域の定義と共用領域の定義に共通する、ID と置き場所）。公開しない。
+     * 重なりの検査の対象（領域・共用領域・実行領域の定義に共通する、ID と置き場所）。公開しない。
      *
-     * @param id 領域ID または共用領域の ID
+     * @param id 領域ID、共用領域の ID、または実行領域の ID
      * @param baseDirectory 基底ディレクトリ名
      * @param subPath サブパス
      */
