@@ -14,11 +14,12 @@ Web アプリケーションとバッチアプリケーションの双方から�
 ### 達成する要件
 
 * **領域外アクセスの構造的排除**：アプリに生の実パス（`java.nio.file.Path`）を扱わせず、領域（`Space`）と検証済みの相対パスの組である `SpacePath` を通じて操作させる。すべての操作で、対象の実パスが領域ルートの実パス配下に収まることを検証する。
-* **Web / Batch 共通化**：HTTP やバッチフレームワークに依存しないコア API とし、現在の機能ID は `ScopedValue`（`ExecutionContext.FUNCTION_ID`）から解決する。
-* **3 種類の領域**：
+* **Web / Batch 共通化**：HTTP やバッチフレームワークに依存しないコア API とし、現在の機能ID は `ScopedValue`（`ExecutionContext.FUNCTION_ID`）から、現在の実行識別名は `ExecutionContext.RUN_NAME` から解決する。
+* **4 種類の領域**：
   * 処理単位で払い出し、`close()` で一括削除する**一時領域（`TempSpace`）**。1 つの処理で複数作れる。
   * 機能ID に紐づき、同じ機能ID の処理どうしで共用する**機能ID領域（`FunctionSpace`）**。
   * 設定で許可した複数の機能ID が、自分の機能ID領域と同じように使える**共用領域（`SharedSpace`）**。
+  * 同じ機能ID の処理を並行に動かすとき、実行（実行識別名）ごとに分けて使う**実行領域（`RunSpace`）**。
 * **複数の基底ディレクトリと許可ルール**：アプリ単独用の基底ディレクトリ `app`（必須）に加え、SFTP ルートなど転送方式・相手先ごとの基底ディレクトリを任意個扱える。他の機能ID領域との `copy` / `move` は、設定に書いた許可ルールで制御する。
 * **書きかけを見せない**：`copy`・`write`・別ファイルシステム間の `move` は、作業中の内容を最終名で見せない。
 * **利用側の迂回の検出**：利用側アプリが基盤を迂回してファイル API を直接使っていないかを検査する ArchUnit ルールを配布する。
@@ -37,18 +38,20 @@ Web アプリケーションとバッチアプリケーションの双方から�
 
 ### 2.2 領域（`Space`）
 
-操作対象となる論理的な領域。`sealed interface Space permits TempSpace, FunctionSpace, SharedSpace`。領域は基底ディレクトリとサブパスで置き場を決める。サブパスが空文字なら、基底ディレクトリそのものが領域ルートになる。
+操作対象となる論理的な領域。`sealed interface Space permits TempSpace, FunctionSpace, SharedSpace, RunSpace`。領域は基底ディレクトリとサブパスで置き場を決める。サブパスが空文字なら、基底ディレクトリそのものが領域ルートになる。
 
 | 種類 | 型 | 領域ID | 寿命 | 使える処理 |
 |---|---|---|---|---|
 | 機能ID領域 | `FunctionSpace(functionId)` | 機能ID | 永続。`close()` では削除しない | 現在の機能ID がその機能ID である処理。他の機能ID の処理は、許可ルールの範囲で一覧と copy / move だけ |
 | 一時領域 | `TempSpace(id)` | `@temp` 領域のルート直下に作る一意なディレクトリ名（UUID の文字列） | 払い出した `FileSpaceManager` の `close()` で配下ごと削除 | 払い出した `FileSpaceManager` のインスタンスだけ。機能ID の束縛は問わない |
 | 共用領域 | `SharedSpace(sharedSpaceId)` | 設定の共用領域 ID | 永続。`close()` では削除しない | 設定で使ってよい機能ID に挙げた機能ID の処理だけ |
+| 実行領域 | `RunSpace(functionId, runName)` | `<機能ID>/<実行識別名>` | 永続。`close()` では削除しない | 持ち主の機能ID の処理のうち、その実行識別名を束縛した処理と、実行識別名を束縛していない処理。他の機能ID の処理は、許可ルールの範囲で一覧と copy / move だけ |
 
 * 領域はハンドル（ID を持つだけの値）であり、権限を与えない。操作の可否は `FileSpaceManager` が操作のたびに判定する。
 * 一時領域の置き場（`@temp`）は設定で 1 つまで定義できる。定義は任意である。
-* 機能ID・`@temp`・共用領域 ID は 1 つの名前空間を成し、重複できない。
+* 機能ID・`@temp`・共用領域 ID は 1 つの名前空間を成し、重複できない。実行領域の ID は `/` を含むので、これらとぶつからない。
 * 共用領域の中では、ファイルの持ち主を区別しない。使ってよい機能ID は、他の機能ID が置いたファイルも読み、上書きし、削除できる。
+* 実行領域は、機能ID と実行識別名の組ごとに設定で宣言する。持ち主の機能ID は 1 つで、copy / move の許可判定では持ち主の機能ID の領域として扱う（5.5）。
 
 ### 2.3 領域内パス（`SpacePath`）
 
@@ -57,7 +60,7 @@ Web アプリケーションとバッチアプリケーションの双方から�
 * 保持情報：`space()`（所属する領域）、`relativePath()`（`/` 区切り。領域ルートは空文字）。
 * `sealed interface` であり、実装は基盤の中の 1 つ（record）だけに限る。利用側が独自に実装することはできない。
 * 同じ領域（record として等しい領域）と同じ相対パスを持つものは等しい（`equals` / `hashCode`）。`FunctionSpace("A")` と `SharedSpace("A")`、`TempSpace("A")` は別の領域であり、それらのパスも等しくない。
-* `toString()` は `<領域ID>:/<相対パス>` の形を返す（例：`FUNC_INGEST:/inbox/a.csv`、領域ルートは `FUNC_INGEST:/`）。
+* `toString()` は `<領域ID>:/<相対パス>` の形を返す（例：`FUNC_INGEST:/inbox/a.csv`、領域ルートは `FUNC_INGEST:/`。実行領域では `FUNC_BATCH/run-1:/in/a.csv`）。
 * 相対パスの規則は 6.1 による。
 
 ### 2.4 一覧要素（`SpaceEntry`）
@@ -69,9 +72,16 @@ Web アプリケーションとバッチアプリケーションの双方から�
 ### 2.5 機能ID
 
 * 現在の機能ID は `ExecutionContext.FUNCTION_ID`（`ScopedValue<String>`）の束縛から読む。基盤は操作のたびにこれを読む。
-* 「機能ID が有効」とは、束縛されており、かつその値が設定の機能ID領域の ID であることをいう。束縛されていても設定にない値は、機能ID領域・一時領域に関する判定では束縛なしと同じに扱う（共用領域の拒否の文には、束縛された値をそのまま書く。5.8）。
+* 「機能ID が有効」とは、束縛されており、かつその値が設定の機能ID領域の ID であることをいう。束縛されていても設定にない値は、機能ID領域・一時領域・実行領域に関する判定では束縛なしと同じに扱う（共用領域の拒否の文には、束縛された値をそのまま書く。5.8）。
 
-### 2.6 `FileSpaces` と `FileSpaceManager`
+### 2.6 実行識別名
+
+* 現在の実行識別名は `ExecutionContext.RUN_NAME`（`ScopedValue<String>`）の束縛から読む。機能ID と並べて束縛する（`ScopedValue.where(FUNCTION_ID, f).where(RUN_NAME, r)`）。束縛は任意である。
+* 実行識別名は機能ID ごとの名前で、同じ機能ID の実行を区別する。単独では意味を持たない。
+* 束縛した値が空文字、`/` を含む、または現在の機能ID との組が設定にない場合は、どの実行領域とも組にならない（無効な実行識別名）。このとき、実行領域はどれも自領域にならない（5.1）。
+* 束縛の伝わり方は機能ID と同じである（9.2）。
+
+### 2.7 `FileSpaces` と `FileSpaceManager`
 
 * `FileSpaces`：設定を検証して領域ルートを初期化した結果。設定・許可テーブル・各領域ルートの実パスを持つ。アプリ起動時に 1 回作り、アプリ全体で共有する。
 * `FileSpaceManager`：処理単位（1 リクエスト、1 バッチ処理）ごとに `FileSpaces#openManager()` で作るファイル操作の窓口。払い出した一時領域を記録し、`close()` で削除する。
@@ -88,10 +98,11 @@ package cherry.filespace;
 
 public final class ExecutionContext {
     public static final ScopedValue<String> FUNCTION_ID;
+    public static final ScopedValue<String> RUN_NAME;
     private ExecutionContext();
 }
 
-public sealed interface Space permits TempSpace, FunctionSpace, SharedSpace {
+public sealed interface Space permits TempSpace, FunctionSpace, SharedSpace, RunSpace {
     String id();
     SpacePath rootPath();
     SpacePath path(String relativePath);
@@ -113,6 +124,13 @@ public record FunctionSpace(String functionId) implements Space {
 public record SharedSpace(String sharedSpaceId) implements Space {
     public SharedSpace { /* null → NullPointerException、空文字 → IllegalArgumentException */ }
     public String id();                 // sharedSpaceId を返す
+    public SpacePath rootPath();
+    public SpacePath path(String relativePath);
+}
+
+public record RunSpace(String functionId, String runName) implements Space {
+    public RunSpace { /* null → NullPointerException、空文字・/ を含む runName → IllegalArgumentException */ }
+    public String id();                 // functionId + "/" + runName を返す
     public SpacePath rootPath();
     public SpacePath path(String relativePath);
 }
@@ -159,6 +177,8 @@ public interface FileSpaceManager extends AutoCloseable {
     FunctionSpace currentSpace();
     FunctionSpace space(String functionId);
     SharedSpace sharedSpace(String id);
+    RunSpace currentRunSpace();
+    RunSpace runSpace(String functionId, String runName);
     List<SpaceEntry> listFiles(SpacePath directory);
     InputStream newInputStream(SpacePath file);
     byte[] readAllBytes(SpacePath file);
@@ -221,6 +241,11 @@ public record SharedSpaceDefinition(String id, String baseDirectory, String subP
     public SharedSpaceDefinition { ... }
 }
 
+public record RunSpaceDefinition(String functionId, String runName, String baseDirectory, String subPath) {
+    public RunSpaceDefinition { ... }
+    public String id();                 // functionId + "/" + runName を返す
+}
+
 public enum TransferAction {
     COPY,
     MOVE
@@ -235,9 +260,12 @@ public record FileSpacesConfig(
         List<BaseDirectory> baseDirectories,
         List<SpaceDefinition> spaces,
         List<TransferRule> transfers,
-        List<SharedSpaceDefinition> sharedSpaces) {
+        List<SharedSpaceDefinition> sharedSpaces,
+        List<RunSpaceDefinition> runSpaces) {
     public static final String APP_BASE_DIRECTORY = "app";
     public FileSpacesConfig { ... }
+    public FileSpacesConfig(List<BaseDirectory> baseDirectories, List<SpaceDefinition> spaces,
+            List<TransferRule> transfers, List<SharedSpaceDefinition> sharedSpaces);
     public FileSpacesConfig(List<BaseDirectory> baseDirectories, List<SpaceDefinition> spaces,
             List<TransferRule> transfers);
     public Optional<SpaceDefinition> tempSpace();
@@ -253,16 +281,17 @@ public record FileSpacesConfig(
 | 要素 | 契約 |
 |---|---|
 | `FUNCTION_ID` | `ScopedValue.newInstance()` で作った `ScopedValue<String>`。利用側が `ScopedValue.where(FUNCTION_ID, id).run(...)` / `.call(...)` で束縛する |
+| `RUN_NAME` | `ScopedValue.newInstance()` で作った `ScopedValue<String>`。利用側が `FUNCTION_ID` と並べて `ScopedValue.where(FUNCTION_ID, id).where(RUN_NAME, name).run(...)` で束縛する。束縛は任意 |
 | コンストラクタ | private。インスタンスは作らない |
 
 #### `Space` と各 record
 
 | メソッド | 契約 |
 |---|---|
-| `id()` | 領域ID を返す。`FunctionSpace` は `functionId`、`SharedSpace` は `sharedSpaceId`、`TempSpace` は `id` |
+| `id()` | 領域ID を返す。`FunctionSpace` は `functionId`、`SharedSpace` は `sharedSpaceId`、`TempSpace` は `id`、`RunSpace` は `functionId + "/" + runName` |
 | `rootPath()` | `SpacePath.root(this)` と同じ。相対パスが空文字の `SpacePath` |
 | `path(relativePath)` | `SpacePath.of(this, relativePath)` と同じ。規則違反は `InvalidSpacePathException` |
-| コンストラクタ | ID が null なら `NullPointerException`、空文字なら `IllegalArgumentException`。それ以外の文字列はすべて受理する（設定にあるかどうかは見ない） |
+| コンストラクタ | ID が null なら `NullPointerException`、空文字なら `IllegalArgumentException`。`RunSpace` は、`functionId`・`runName` のどちらかが null なら `NullPointerException`、空文字、または `runName` が `/` を含めば `IllegalArgumentException`。それ以外の文字列はすべて受理する（設定にあるかどうかは見ない） |
 
 #### `SpacePath`
 
@@ -321,7 +350,7 @@ public record FileSpacesConfig(
   2. `SpacePath`（とその `space()`）が null なら `NullPointerException`
   3. `relativePath()` を 6.1 の規則で検証し直し、違反なら `InvalidSpacePathException`
   4. 権限（第 5 章）。違反なら `SpaceAccessDeniedException`
-  5. 領域ルートの実パスを引く。設定にない機能ID・共用領域、このインスタンスが払い出していない一時領域は `SpaceAccessDeniedException`
+  5. 領域ルートの実パスを引く。設定にない機能ID・共用領域・実行領域の組、このインスタンスが払い出していない一時領域は `SpaceAccessDeniedException`
   6. 実パスでの境界検証（第 6 章）
 * 戻り値のストリームは呼び出し側が閉じる。
 
@@ -348,9 +377,19 @@ public record FileSpacesConfig(
 * 動作：設定にある共用領域 ID なら、その `SharedSpace` を返す。現在の機能ID が使ってよいかは見ない（操作のときに判定する）。束縛の有無も問わない。
 * 例外：閉じている、`id` が null、または設定の共用領域 ID でない（機能ID・`@temp` を含む）なら `SpaceAccessDeniedException`（「設定にない共用領域です: <id>」）。
 
+`RunSpace currentRunSpace()`
+
+* 動作：現在の機能ID と現在の実行識別名の組の `RunSpace` を返す。
+* 例外：閉じている、機能ID が束縛されていない、設定にない機能ID、実行識別名が束縛されていない、または組が設定にない（空文字・`/` を含む実行識別名を含む）なら `SpaceAccessDeniedException`。組が設定にない場合の文は「設定にない実行領域です: <機能ID>/<実行識別名>」。
+
+`RunSpace runSpace(String functionId, String runName)`
+
+* 動作：設定にある組なら、その `RunSpace` を返す。ハンドルの取得は権限を与えない。束縛の有無、現在の機能ID と実行識別名は問わない（操作のときに判定する）。
+* 例外：閉じている、引数のどちらかが null、または組が設定にない（空文字・`/` を含む実行識別名を含む）なら `SpaceAccessDeniedException`（「設定にない実行領域です: <functionId>/<runName>」）。
+
 `List<SpaceEntry> listFiles(SpacePath directory)`
 
-* 権限：自領域。加えて、5.4 の条件を満たす他の機能ID領域。
+* 権限：自領域。加えて、5.4 の条件を満たす他の機能ID領域と、他の機能ID の実行領域。
 * 動作：対象を実パスに解決し（6.2）、直下の要素を 7.1 の規則で一覧する。変更不可のリストを返す。
 * 例外：権限がない、領域外に到達する、リンク先のないリンクを経由する場合は `SpaceAccessDeniedException`。ディレクトリが存在しない・ディレクトリでない・読めない場合は `SpaceIoException`（原因はそれぞれ `NoSuchFileException`、`NotDirectoryException`、元の `IOException`）。
 
@@ -454,6 +493,18 @@ public record FileSpacesConfig(
 
 `functionIds` は変更不可の複製にする。
 
+**`RunSpaceDefinition(functionId, runName, baseDirectory, subPath)`**
+
+| 条件 | 結果 |
+|---|---|
+| `functionId` が null または空文字 | `IllegalArgumentException` |
+| `runName` が null、空文字、または `/` を含む | `IllegalArgumentException` |
+| `baseDirectory` が null または空文字 | `IllegalArgumentException` |
+| `subPath` が null | `IllegalArgumentException` |
+| `subPath` が 6.1 の規則に違反（空文字は受理） | `IllegalArgumentException`（原因に `InvalidSpacePathException`） |
+
+`id()` は `functionId + "/" + runName` を返す。
+
 **`TransferRule(from, to, actions)`**
 
 | 条件 | 結果 |
@@ -467,7 +518,7 @@ public record FileSpacesConfig(
 
 ### 4.2 `FileSpacesConfig` の検証
 
-4 引数のコンストラクタが正準である。3 引数のコンストラクタは `sharedSpaces` を空リストにして同じ検証を行う。
+5 引数のコンストラクタが正準である。4 引数のコンストラクタは `runSpaces` を、3 引数のコンストラクタは `sharedSpaces` と `runSpaces` を空リストにして同じ検証を行う。
 
 | 検証 | 失敗 |
 |---|---|
@@ -479,13 +530,18 @@ public record FileSpacesConfig(
 | 共用領域 ID が、機能ID・`@temp`・他の共用領域 ID と重なる | `IllegalArgumentException` |
 | 共用領域が未定義の基底ディレクトリを参照する | `IllegalArgumentException` |
 | 共用領域の使ってよい機能ID に、定義済みの機能ID（一時領域でない領域定義の ID）でないもの（未定義の ID、`@temp`、共用領域 ID）が含まれる | `IllegalArgumentException` |
-| 同じ基底ディレクトリの中で、ある領域（機能ID・一時・共用のいずれも）のサブパスが別の領域のサブパスと同じか、その祖先になる。比較は `/` 区切りの要素単位で行い、空文字のサブパスは他のすべての祖先とみなす | `IllegalArgumentException` |
+| 実行領域の機能ID が、定義済みの機能ID でない（未定義の ID、`@temp`、共用領域 ID） | `IllegalArgumentException` |
+| 実行領域の機能ID と実行識別名の組が重複する | `IllegalArgumentException` |
+| 実行領域が未定義の基底ディレクトリを参照する | `IllegalArgumentException` |
+| 同じ基底ディレクトリの中で、ある領域（機能ID・一時・共用・実行のいずれも）のサブパスが別の領域のサブパスと同じか、その祖先になる。比較は `/` 区切りの要素単位で行い、空文字のサブパスは他のすべての祖先とみなす | `IllegalArgumentException` |
 | 許可ルールの送信元または送信先が `@temp` | `IllegalArgumentException` |
 | 許可ルールの送信元または送信先が共用領域 ID | `IllegalArgumentException` |
 | 許可ルールの送信元または送信先が未定義の領域ID | `IllegalArgumentException` |
 
 * 要素単位の比較なので、`functions/A` と `functions/AB` は重ならない。
 * 送信元と送信先が同じ機能ID のルールは拒否しない。
+* 許可ルールの送信元・送信先に、実行領域の ID（`<機能ID>/<実行識別名>`）は書けない。実行領域の ID は領域定義の ID ではないので、未定義の領域ID として拒否する。実行領域との copy / move は、持ち主の機能ID のルールで判定する（5.5）。
+* 別の機能ID には、同じ実行識別名の実行領域を定義できる（組が異なるため）。
 * `tempSpace()` は、`ephemeral` が true の領域定義を `Optional` で返す（なければ空）。
 * record の各リストのアクセサは変更不可のリストを返す。
 
@@ -494,12 +550,12 @@ public record FileSpacesConfig(
 次の順に行う。どこかで失敗すれば例外を投げ、`FileSpaces` を返さない（それまでに作ったディレクトリは残る）。
 
 1. 各基底ディレクトリについて、`path` がディレクトリとして存在することを確かめる（リンクはたどる）。なければ、またはディレクトリでなければ `IllegalArgumentException`。実パスに解決する（失敗は `SpaceIoException`）。
-2. 領域定義（`spaces`）を順に、続けて共用領域定義（`sharedSpaces`）を順に、次の手順で処理する。
+2. 領域定義（`spaces`）を順に、続けて共用領域定義（`sharedSpaces`）を順に、続けて実行領域定義（`runSpaces`）を順に、次の手順で処理する。
    1. 領域ルートを `基底ディレクトリの実パス`（サブパスが空文字）または `基底ディレクトリの実パス/サブパス` とし、途中も含めてディレクトリを作る。既にあればそのまま使う。作れなければ `SpaceIoException`。
    2. 領域ルートを実パスに解決する（失敗は `SpaceIoException`）。
    3. 実パスが基底ディレクトリの実パス配下（同じを含む）になければ `IllegalArgumentException`（サブパスの途中がシンボリックリンクで外を指す場合など）。
    4. それまでに処理したすべての領域ルートの実パスと比べ、どちらかがもう一方と同じか配下にあれば `IllegalArgumentException`。比較は基底ディレクトリをまたいで行う（基底ディレクトリどうしが重なる場合や、リンクで別の領域の中を指す場合を拒否する）。
-3. 機能ID領域・一時領域の置き場・共用領域それぞれのルートの実パスと、共用領域ごとの使ってよい機能ID の集合、`TransferPolicy.from(config)` を保持する。
+3. 機能ID領域・一時領域の置き場・共用領域それぞれのルートの実パスと、実行領域の組ごとのルートの実パス、共用領域ごとの使ってよい機能ID の集合、`TransferPolicy.from(config)` を保持する。
 
 ---
 
@@ -507,40 +563,47 @@ public record FileSpacesConfig(
 
 ### 5.1 自領域
 
-`FileSpaceManager` のインスタンスから見た自領域は、次の 3 つである。
+`FileSpaceManager` のインスタンスから見た自領域は、次の 4 つである。
 
 | 領域 | 自領域になる条件 |
 |---|---|
-| 機能ID領域 | その機能ID が、現在の有効な機能ID（2.5）と等しい |
+| 機能ID領域 | その機能ID が、現在の有効な機能ID（2.5）と等しい。実行識別名の束縛は問わない |
 | 一時領域 | その ID が、このインスタンスの払い出しの記録にある（判定は ID で行う） |
 | 共用領域 | 現在の機能ID が有効で、その共用領域が設定にあり、現在の機能ID がその共用領域の使ってよい機能ID に含まれる |
+| 実行領域 `RunSpace(G, R')` | 現在の機能ID F が有効で G = F、組 (G, R') が設定にあり、かつ実行識別名が束縛されていないか、束縛された実行識別名が R' と等しい |
 
 * 別のインスタンスが払い出した一時領域は、同じ ID の `TempSpace` を作っても自領域にならない。
-* 設定にない ID の `FunctionSpace` / `SharedSpace` は、どの処理にとっても自領域にならない。
+* 設定にない ID の `FunctionSpace` / `SharedSpace`、設定にない組の `RunSpace` は、どの処理にとっても自領域にならない。
+* 実行識別名を束縛した処理にとって、同じ機能ID の別の実行の実行領域は自領域でない。束縛した実行識別名が無効（2.6）なら、実行領域はどれも自領域にならない。
+* 実行識別名を束縛していない処理（振り分け・準備など）にとって、現在の機能ID のすべての実行領域が自領域である。
+* 機能ID が無効なら、実行識別名を束縛していても、実行領域はどれも自領域にならない。
 
 ### 5.2 操作ごとの許可マトリクス
 
-| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 使ってよい共用領域 | 他の機能ID領域 | 他のインスタンスの一時領域 | 使ってよくない共用領域 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| `listFiles` | 可 | 可 | 可 | 条件付き可（5.4） | 不可 | 不可 |
-| `newInputStream` / `readAllBytes` / `newOutputStream` / `write` / `createDirectories` / `delete` | 可 | 可 | 可 | 不可 | 不可 | 不可 |
-| `copy` / `move` の送信元・送信先 | 可 | 可 | 可 | 条件付き可（5.5） | 不可 | 不可 |
+| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 使ってよい共用領域 | 自分の実行領域 | 他の機能ID領域・他の機能ID の実行領域 | 他のインスタンスの一時領域 | 使ってよくない共用領域 | 同じ機能ID の別の実行の実行領域 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `listFiles` | 可 | 可 | 可 | 可 | 条件付き可（5.4） | 不可 | 不可 | 不可 |
+| `newInputStream` / `readAllBytes` / `newOutputStream` / `write` / `createDirectories` / `delete` | 可 | 可 | 可 | 可 | 不可 | 不可 | 不可 | 不可 |
+| `copy` / `move` の送信元・送信先 | 可 | 可 | 可 | 可 | 条件付き可（5.5） | 不可 | 不可 | 不可 |
 
+* 「自分の実行領域」は、5.1 で自領域になる実行領域である。「同じ機能ID の別の実行の実行領域」は、持ち主が現在の機能ID でありながら自領域でない実行領域（別の実行識別名、または無効な実行識別名を束縛したとき、設定にない組のとき）である。
 * 権限があっても、パスと境界の検査（第 6 章）は領域の種類によらず同じく行う。
-* 直接操作で権限がない場合の例外は `SpaceAccessDeniedException` である。共用領域の拒否の文は 5.8 による。
+* 直接操作で権限がない場合の例外は `SpaceAccessDeniedException` である。共用領域の拒否の文は 5.8、実行領域の拒否の文は 5.9 による。
 
 ### 5.3 ハンドルと権限
 
-* `space(functionId)`・`sharedSpace(id)` は、設定にない ID だけを拒否する。取得したハンドルは権限を与えない。
-* 利用側が `new FunctionSpace(...)`・`new SharedSpace(...)`・`new TempSpace(...)` で作ったハンドルも使える。可否はすべて操作のときに 5.1 の定義で判定する。設定にない ID のハンドルは、操作のときに `SpaceAccessDeniedException` になる。
+* `space(functionId)`・`sharedSpace(id)`・`runSpace(functionId, runName)` は、設定にない ID・組だけを拒否する。取得したハンドルは権限を与えない。
+* 利用側が `new FunctionSpace(...)`・`new SharedSpace(...)`・`new TempSpace(...)`・`new RunSpace(...)` で作ったハンドルも使える。可否はすべて操作のときに 5.1 の定義で判定する。設定にない ID・組のハンドルは、操作のときに `SpaceAccessDeniedException` になる。
 
 ### 5.4 他の機能ID領域の `listFiles`
 
 自領域でない領域の `listFiles` は、次の順に判定する。
 
 1. 共用領域なら拒否する（許可ルールの有無によらない）。
-2. `FunctionSpace` で、その機能ID が設定にあり、現在の機能ID が有効で、`policy().hasAnyRule(現在の機能ID, その機能ID)` が true なら許可する。
-3. それ以外（他のインスタンスの一時領域、ルールのない機能ID領域、機能ID が無効な場合など）は拒否する。
+2. 実行領域で、持ち主が現在の有効な機能ID と等しければ拒否する（同じ機能ID の別の実行の実行領域。許可ルールの有無によらない）。
+3. `FunctionSpace` で、その機能ID が設定にあり、現在の機能ID が有効で、`policy().hasAnyRule(現在の機能ID, その機能ID)` が true なら許可する。
+4. `RunSpace(G, R')` で、組が設定にあり、現在の機能ID が有効で G と異なり、`policy().hasAnyRule(現在の機能ID, G)` が true なら許可する。
+5. それ以外（他のインスタンスの一時領域、ルールのない機能ID領域・実行領域、機能ID が無効な場合など）は拒否する。
 
 一時領域を払い出しているかどうかは条件にしない。
 
@@ -552,13 +615,16 @@ public record FileSpacesConfig(
 |---|---|---|
 | ① | `from` または `to` が一時領域で、自領域でない | 拒否 |
 | ①' | `from` または `to` が共用領域で、自領域でない | 拒否（文は 5.8） |
+| ①'' | `from` または `to` が実行領域 `RunSpace(G, R')` で、現在の機能ID F が有効で G = F、かつ自領域でない | 拒否（文は 5.9） |
 | ② | `from` も `to` も自領域でない | 拒否 |
-| ②（続き） | `from`・`to` の領域ルートを引く。設定にない機能ID領域があれば | 拒否 |
+| ②（続き） | `from`・`to` の領域ルートを引く。設定にない機能ID領域・設定にない組の実行領域があれば | 拒否 |
 | ③ | `from` も `to` も一時領域（ここではどちらも自分のもの） | 許可（機能ID の束縛を問わない） |
 | ④ | 置き換える領域（一時領域・共用領域）が `from` または `to` にあり、現在の機能ID が無効 | 拒否 |
-| ④（続き） | 置き換える領域の ID を現在の機能ID に置き換え、それ以外（機能ID領域）は自分の機能ID をそのまま使う。これを `fromId`・`toId` とする | ― |
+| ④（続き） | 置き換える領域の ID を現在の機能ID に置き換える。機能ID領域は自分の機能ID を、実行領域は持ち主の機能ID（`RunSpace#functionId()`。領域ID の `<機能ID>/<実行識別名>` ではない）をそのまま使う。これを `fromId`・`toId` とする | ― |
 | ⑤ | `fromId` と `toId` が等しい | 許可 |
 | ⑥ | `policy().allows(fromId, toId, action)` | true なら許可、false なら拒否 |
+
+* ①'' を ② と ⑤ より前に置くのは、同じ機能ID の別の実行の実行領域が、⑤ で「どちらも F」として許可されることを防ぐためである。①'' は、持ち主が F でない実行領域には当てはまらない。そうした実行領域は、機能ID領域と同じく ② と ⑥ で判定する。
 
 この手順から、次の結果になる。現在の有効な機能ID を F、F に許可された共用領域を S・S2、ほかの設定済み機能ID を X・Y とする。
 
@@ -583,14 +649,29 @@ public record FileSpacesConfig(
 | どこでも | 使ってよくない共用領域、設定にない共用領域 | 拒否（①'） |
 | 自領域 | 設定にない機能ID の `FunctionSpace` | 拒否（② の続き） |
 
+実行領域が絡む場合の結果は次のとおり。R・R1・R2 は F に宣言した実行識別名、R' は X に宣言した実行識別名とする。
+
+| 束縛 | 送信元 | 送信先 | 結果 |
+|---|---|---|---|
+| F と R | `RunSpace(F, R)` | F の領域、自分の一時領域、S | 許可（ルール不要） |
+| F と R | F の領域、自分の一時領域、S | `RunSpace(F, R)` | 許可（ルール不要） |
+| F と R | `RunSpace(F, R)` | `RunSpace(F, R2)`（R ≠ R2） | 拒否（①''） |
+| F と R | F の領域 | `RunSpace(F, R2)`（R ≠ R2） | 拒否（①''） |
+| F だけ | `RunSpace(F, R1)` | `RunSpace(F, R2)` | 許可（どちらも自領域。ルール不要） |
+| F だけ | F の領域 | `RunSpace(F, R1)` | 許可（ルール不要） |
+| F（実行識別名の有無によらない） | F の領域、自分の実行領域 | `RunSpace(X, R')` | `F → X` のルールが `action` を含めば許可 |
+| F（実行識別名の有無によらない） | `RunSpace(X, R')` | F の領域、自分の実行領域 | `X → F` のルールが `action` を含めば許可 |
+| F と、F に宣言していない実行識別名 | F の領域 | `RunSpace(F, R1)` | 拒否（①''） |
+| 何でも | 設定にない組の実行領域 | どこでも | 拒否（①'' または ② の続き） |
+
 機能ID が無効な場合（束縛なし、または設定にない値）の結果：
 
 | 送信元 | 送信先 | 結果 |
 |---|---|---|
 | 自分の一時領域 | 自分の一時領域 | 許可 |
-| 自分の一時領域 | 任意の機能ID領域 | 拒否（④） |
-| 任意の機能ID領域 | 自分の一時領域 | 拒否（④） |
-| 機能ID領域 | 機能ID領域 | 拒否（②） |
+| 自分の一時領域 | 任意の機能ID領域・実行領域 | 拒否（④） |
+| 任意の機能ID領域・実行領域 | 自分の一時領域 | 拒否（④） |
+| 機能ID領域・実行領域 | 機能ID領域・実行領域 | 拒否（②） |
 | 共用領域が絡む | ― | 拒否（①'） |
 
 * ルールには向きがある。`F → X` のルールでは `X → F` は許可されない。
@@ -599,15 +680,15 @@ public record FileSpacesConfig(
 
 ### 5.6 機能ID が無効な場合のまとめ
 
-* `currentSpace()` は拒否される。`space(id)`・`sharedSpace(id)` は設定にある ID ならハンドルを返す。
+* `currentSpace()`・`currentRunSpace()` は拒否される。`space(id)`・`sharedSpace(id)`・`runSpace(functionId, runName)` は設定にある ID・組ならハンドルを返す。
 * 自分が払い出した一時領域は、すべての直接操作と `listFiles` ができる。一時領域どうしの copy / move もできる。
-* 機能ID領域は自領域にならない。直接操作・`listFiles`（他の機能ID領域の例外を含む）は拒否される。
+* 機能ID領域と実行領域は自領域にならない。直接操作・`listFiles`（他の機能ID領域の例外を含む）は拒否される。実行識別名を束縛していても同じである。
 * 共用領域は、一覧を含めて一切使えない。
 * `createTempSpace()` は機能ID を問わずできる。
 
 ### 5.7 閉じたインスタンス
 
-`close()` の後は、`createTempSpace`・`currentSpace`・`space`・`sharedSpace`・`listFiles`・読み書き・`createDirectories`・`delete`・`copy`・`move` のすべてが、ほかのどの検査よりも先に `SpaceAccessDeniedException` になる（`write` は `data` の null 検査だけが先に行われる）。`close()` 自身は何もしない。
+`close()` の後は、`createTempSpace`・`currentSpace`・`space`・`sharedSpace`・`currentRunSpace`・`runSpace`・`listFiles`・読み書き・`createDirectories`・`delete`・`copy`・`move` のすべてが、ほかのどの検査よりも先に `SpaceAccessDeniedException` になる（`write` は `data` の null 検査だけが先に行われる）。`close()` 自身は何もしない。
 
 ### 5.8 共用領域の拒否の文
 
@@ -621,6 +702,17 @@ public record FileSpacesConfig(
 copy / move ではこの文の後ろに `: <送信元> -> <送信先>`（`SpacePath#toString` の形）を続ける。
 
 * 設定にない ID で手作りした `SharedSpace`（`new SharedSpace("nope")`）を操作に使った場合も、自領域でないので、この表の文で拒否する（例：`共用領域 nope の使用は許可されていません（機能ID: a）`）。「設定にない共用領域です: <id>」は `sharedSpace(id)` だけの文であり、操作では使わない。
+
+### 5.9 実行領域の拒否の文
+
+実行領域の拒否も `SpaceAccessDeniedException` で行う。例外の文には、実行領域の ID（`<機能ID>/<実行識別名>`）と対象の `SpacePath#toString` の形だけを書く。実際のパスと、宣言済みのほかの実行識別名の一覧は書かない。
+
+| 状況 | 文 |
+|---|---|
+| 同じ機能ID の別の実行の実行領域（直接操作・`listFiles`） | `実行領域 <ID> は自分の実行の領域ではないため使えません: <対象>` |
+| 同じ機能ID の別の実行の実行領域（copy / move の ①''） | `実行領域 <ID> は自分の実行の領域ではないため使えません: <送信元> -> <送信先>` |
+| 設定にない組（`runSpace`・`currentRunSpace`、操作で領域ルートを引くとき） | `設定にない実行領域です: <機能ID>/<実行識別名>` |
+| 他の機能ID の実行領域への直接操作 | `自領域ではないため操作できません: <対象>`（機能ID領域と同じ） |
 
 ---
 
@@ -840,7 +932,7 @@ copy / move ではこの文の後ろに `: <送信元> -> <送信先>`（`SpaceP
 4. 払い出しの記録を空にする。
 5. 失敗があれば、最初の失敗の `IOException` を原因とする `SpaceIoException`（失敗の件数を文に含む）を投げ、2 件目以降を suppressed に加える。
 
-* 機能ID領域と共用領域は削除しない。
+* 機能ID領域・共用領域・実行領域は削除しない。実行領域の中身の削除は、利用側の操作とアプリの外による。
 * 削除に失敗した一時領域は `@temp` の置き場に残り、以後は追跡しない。
 
 ### 7.11 `extension` と `baseName`
@@ -884,13 +976,13 @@ NullPointerException                 null の引数（一部）
 | 例外 | 使う場面 |
 |---|---|
 | `InvalidSpacePathException` | 相対パスが 6.1 の規則に違反（`Space#path`、`SpacePath#of` / `#resolve`、`SpacePathSupport#validate`、受け取った `SpacePath` の再検証）。末尾の要素が `.` / `..` の検証を経ない `SpacePath`（6.6）。copy / move の送信先が送信元自身またはその配下 |
-| `SpaceAccessDeniedException` | 自領域でない・許可ルールがない・使ってよくない共用領域（第 5 章）。リンクなどによる領域外への到達、リンク先のないリンク（6.2）。領域ルートの削除・move・書き込み（6.7）。閉じたインスタンスの操作。設定にない機能ID・共用領域、払い出していない一時領域。`@temp` が設定されていないときの `createTempSpace()`。機能ID が無効なときの `currentSpace()`。通常のファイルでない対象の読み書き（6.4）。copy / move の送信元自体やその配下のシンボリックリンク、配下の予約接頭辞の名前 |
+| `SpaceAccessDeniedException` | 自領域でない・許可ルールがない・使ってよくない共用領域・同じ機能ID の別の実行の実行領域（第 5 章）。リンクなどによる領域外への到達、リンク先のないリンク（6.2）。領域ルートの削除・move・書き込み（6.7）。閉じたインスタンスの操作。設定にない機能ID・共用領域・実行領域の組、払い出していない一時領域。`@temp` が設定されていないときの `createTempSpace()`。機能ID が無効なときの `currentSpace()`。機能ID が無効、実行識別名が束縛されていない、または組が設定にないときの `currentRunSpace()`。通常のファイルでない対象の読み書き（6.4）。copy / move の送信元自体やその配下のシンボリックリンク、配下の予約接頭辞の名前 |
 | `SpaceIoException` | I/O エラー。存在しない対象、既にある送信先・書き込み先、ディレクトリでない対象の一覧、`readAllBytes` の上限の超過、copy の配下の特殊ファイル、`close()` での一時領域の削除の失敗、初期化時にルートを作れない・実パスを解決できない場合 |
 | `IllegalArgumentException` | 第 4 章の設定の不正。初期化時の基底ディレクトリの不在、領域ルートが基底ディレクトリの外、領域ルートの重なり。値の record の空文字の ID、`SpaceEntry` の負の大きさ |
-| `NullPointerException` | `write` の `data`、`SpacePath` 引数そのもの、`SpacePath.of` / `root` の `space`、領域の record の null の ID、`SharedSpaceDefinition` の `id` / `functionIds`、`SpaceIoException` の `cause`、`TransferPolicy#from` / `#allows` の null |
+| `NullPointerException` | `write` の `data`、`SpacePath` 引数そのもの、`SpacePath.of` / `root` の `space`、領域の record の null の ID（`RunSpace` の `functionId` / `runName` を含む）、`SharedSpaceDefinition` の `id` / `functionIds`、`SpaceIoException` の `cause`、`TransferPolicy#from` / `#allows` の null |
 
 * `SpaceIoException#getCause()` の戻り値の型は `IOException` で、null にならない。I/O の失敗でない拒否（`readAllBytes` の上限の超過など）でも、理由を書いた `IOException` を原因に付ける。
-* 例外の文には `SpacePath#toString()` の形（`<領域ID>:/<相対パス>`）で対象を書く。共用領域の拒否の文は 5.8 による。
+* 例外の文には `SpacePath#toString()` の形（`<領域ID>:/<相対パス>`）で対象を書く。共用領域の拒否の文は 5.8、実行領域の拒否の文は 5.9 による。
 
 ---
 
@@ -902,18 +994,19 @@ NullPointerException                 null の引数（一部）
 |---|---|
 | Java | Java 25（Gradle のツールチェーンで指定） |
 | ビルド | Gradle Wrapper（`gradlew`）。プラグインは `java-library`、`java-test-fixtures`、`net.ltgt.errorprone`、`com.diffplug.spotless`、`jacoco` |
-| 座標 | `cherry.filespace:java-file-space-manager:0.0.0`（`group = "cherry.filespace"`、`version = "0.0.0"`、`rootProject.name = "java-file-space-manager"`） |
-| 実行時の依存 | JSpecify（`org.jspecify:jspecify:1.0.0`）だけ。`api` で依存する |
+| 座標 | `cherry.filespace:java-file-space-manager:0.1.2`（`group = "cherry.filespace"`、`version = "0.1.2"`、`rootProject.name = "java-file-space-manager"`） |
+| 実行時の依存 | JSpecify（`org.jspecify:jspecify:1.0.1`）だけ。`api` で依存する |
 | `testFixtures` の依存 | ArchUnit（`com.tngtech.archunit:archunit-junit5:1.5.1`）を `testFixturesApi` で依存する |
 | コンパイル時だけの依存 | Error Prone（`error_prone_core:2.53.0`）、NullAway（`nullaway:0.14.4`） |
-| テスト | JUnit 5（`junit-bom:5.13.4`） |
+| テスト | JUnit（`junit-bom:6.1.3`。JUnit Jupiter） |
 | ソースの文字コード | UTF-8 |
 
 ### 9.2 スレッドと同時実行
 
 * `FileSpaces`・`TransferPolicy`・設定の record は不変で、スレッド間で共有できる。
 * `FileSpaceManager` はスレッドセーフでない。1 つのインスタンスは 1 スレッドから使う。
-* 機能ID の束縛（`ScopedValue`）は、同じスレッド内の呼び出しにだけ伝わる。スコープを抜けると束縛は消える。別のスレッドへは伝わらない。
+* 機能ID と実行識別名の束縛（`ScopedValue`）は、同じスレッド内の呼び出しにだけ伝わる。スコープを抜けると束縛は消える。別のスレッドへは伝わらない。
+* 同じ機能ID の実行を、別々のスレッドでそれぞれの実行識別名を束縛して並行に動かすと、各実行は自分の実行領域だけを使い、相手の実行領域を使えない。
 * 仮想スレッドでもプラットフォームスレッドでも同じように動く。
 * 基盤はロックを取らない。
 
@@ -995,7 +1088,19 @@ NullPointerException                 null の引数（一部）
 14. `space(id)` は設定にある機能ID のハンドルを返し、設定にない ID・共用領域 ID では `SpaceAccessDeniedException` になる。
 15. `sharedSpace(id)` は、設定にある共用領域 ID なら、使ってよくない機能ID・束縛なしでもハンドルを返す。設定にない ID・機能ID・`@temp`・null では `SpaceAccessDeniedException`（「設定にない共用領域です: <id>」）になる。
 16. `new SharedSpace(null)` は `NullPointerException`、`new SharedSpace("")` は `IllegalArgumentException` になる。`new SharedSpace("A")` と `new FunctionSpace("A")` は等しくない。
-17. 閉じたインスタンスでは、`createTempSpace`・`sharedSpace`・`space`・`currentSpace` と、すべての領域の操作が `SpaceAccessDeniedException` になる。
+17. 閉じたインスタンスでは、`createTempSpace`・`sharedSpace`・`space`・`currentSpace`・`currentRunSpace`・`runSpace` と、すべての領域の操作が `SpaceAccessDeniedException` になる。
+18. 機能ID と実行識別名を束縛した処理は、自分の実行領域で、一覧・読み込み・書き込み（ストリームと `write`）・ディレクトリ作成・削除のすべてができる。
+19. 機能ID だけを束縛した処理は、その機能ID のすべての実行領域で、すべての直接操作と一覧ができる。
+20. 実行識別名を束縛した処理では、同じ機能ID の別の実行の実行領域への一覧を含むすべての操作が `SpaceAccessDeniedException`（5.9 の文）になり、その実行領域は変わらない。
+21. 設定にない実行識別名を束縛した処理では、その機能ID のどの実行領域も使えない。機能ID領域は今までどおり使える。
+22. 機能ID が束縛されていない、または設定にない処理では、実行識別名を束縛していても、どの実行領域も使えない。
+23. 設定にない組で手作りした `RunSpace` は、持ち主の機能ID の処理でも、すべての操作が `SpaceAccessDeniedException` になり、ディレクトリは作られない。
+24. 他の機能ID の実行領域への直接の読み書きは、許可ルールがあっても `SpaceAccessDeniedException` になる。他の機能ID の実行領域の `listFiles` は、その機能ID との間に（どちらかの向きに）ルールがあればでき、なければ `SpaceAccessDeniedException` になる。
+25. `currentRunSpace()` は、束縛した機能ID と実行識別名の組の実行領域を返す。束縛なし、機能ID だけ、実行識別名だけ、設定にない機能ID、設定にない組、空文字・`/` を含む実行識別名では `SpaceAccessDeniedException` になる。
+26. `runSpace(functionId, runName)` は、設定にある組なら束縛によらずハンドルを返す。設定にない組・null では `SpaceAccessDeniedException`（「設定にない実行領域です: <機能ID>/<実行識別名>」）になる。
+27. `new RunSpace(null, r)`・`new RunSpace(f, null)` は `NullPointerException`、空文字と `/` を含む実行識別名は `IllegalArgumentException` になる。`id()` は `<機能ID>/<実行識別名>`、`SpacePath#toString` は `<機能ID>/<実行識別名>:/<相対パス>` を返す。
+28. 実行領域のルートは削除・move の送信元・書き込みができず（`SpaceAccessDeniedException`）、ルートを送信先にした copy は既に存在するので `SpaceIoException` になる。`close()` の後も実行領域の中身は残る。
+29. 実行領域の拒否の文は、実際のパスを含まない。
 
 ### 10.3 転送の判定
 
@@ -1011,6 +1116,12 @@ NullPointerException                 null の引数（一部）
 10. 設定にない機能ID の `FunctionSpace`、設定にない ID の `SharedSpace` を送信元・送信先にした転送は `SpaceAccessDeniedException` になる。
 11. 閉じたインスタンスの copy / move は `SpaceAccessDeniedException` になる。
 12. `TransferPolicy` は `@temp` を含むルールを持たない（`allows("@temp", ...)`・`hasAnyRule("@temp", ...)` は false）。同じ `(送信元, 送信先)` のルールは操作の和集合にまとめられる。`hasAnyRule` は向きを問わない。
+13. 機能ID と実行識別名を束縛した処理では、自分の実行領域 ⇔ 自分の機能ID領域・自分の一時領域・使ってよい共用領域 は、許可ルールが 1 つもなくても copy / move できる。
+14. 実行識別名を束縛した処理では、自分の実行領域 ⇔ 同じ機能ID の別の実行の実行領域、自分の機能ID領域 ⇔ 同じ機能ID の別の実行の実行領域 は、①'' の文（5.9）で `SpaceAccessDeniedException` になる。設定にない実行識別名を束縛した場合も、自分の機能ID領域 ⇔ その機能ID の実行領域 は同じく拒否される。
+15. 機能ID だけを束縛した処理では、その機能ID の実行領域どうし、実行領域 ⇔ 自分の機能ID領域 は、ルールなしで copy / move できる。
+16. 他の機能ID X の実行領域との copy / move は、`F → X`・`X → F` のルールで判定される（実行識別名の束縛によらない）。拒否の文の判定用の ID は X であり、`X/<実行識別名>` ではない。
+17. 機能ID が束縛されていなければ、自分の一時領域と実行領域の間は `SpaceAccessDeniedException` になる。
+18. 設定にない組の実行領域を送信元・送信先にした転送は `SpaceAccessDeniedException` になる。
 
 ### 10.4 設定と初期化
 
@@ -1027,6 +1138,12 @@ NullPointerException                 null の引数（一部）
 11. 存在しない基底ディレクトリ、ファイルである基底ディレクトリは `IllegalArgumentException` になる。
 12. サブパスの途中がリンクで基底ディレクトリの外を指す設定（共用領域を含む）は `IllegalArgumentException` になる。
 13. 重なる 2 つの基底ディレクトリにそれぞれ置いた領域、リンクで別の領域のルートの中を指す共用領域のルートは、`IllegalArgumentException` になる。
+14. 実行領域の定義の空の機能ID・実行識別名・基底ディレクトリ名と null、`/` を含む実行識別名、null と規則違反のサブパスは `IllegalArgumentException` になる。
+15. 実行領域の機能ID に `unknown`、`@temp`、共用領域 ID を書いた設定、同じ組の 2 つ目の定義、未定義の基底ディレクトリの参照は `IllegalArgumentException` になる。別の機能ID の同じ実行識別名は受理される。
+16. 実行領域と、ほかの実行領域・機能ID領域・一時領域・共用領域の重なるサブパス（同じ、祖先と子孫、空文字と任意）は `IllegalArgumentException` になる。
+17. 許可ルールの送信元・送信先に実行領域の ID（`F/R`）を書いた設定は、未定義の領域ID として `IllegalArgumentException` になる。
+18. 設定の `runSpaces()` は変更できず、渡したリストを後で変えても影響しない。3 引数と 4 引数のコンストラクタの `runSpaces()` は空である。
+19. `initialize` は実行領域のルートを作り、既にあるルートとその中身をそのまま使う。リンクで基底ディレクトリの外を指すルール、リンクでほかの領域（ほかの実行領域を含む）のルートと重なるルートは `IllegalArgumentException` になる。
 
 ### 10.5 ファイル操作の意味
 
@@ -1090,6 +1207,7 @@ NullPointerException                 null の引数（一部）
 6. `ScopedValue` のスコープを抜けた後は、機能ID は束縛されていない。
 7. 2 つのプラットフォームスレッドで異なる機能ID を束縛して同じ処理を行うと、それぞれ自分の機能ID領域にだけファイルを作る。
 8. 仮想スレッドで動く HTTP サーバに、2 つの機能ID にまたがる多数のリクエスト（例：30 件）を同時に送ると、各リクエストが自分の機能ID を見て、自分の機能ID領域にだけファイルを作り、払い出した一時領域（例：60 個）がすべて削除される。
+9. 同じ機能ID の 2 つの実行を、プラットフォームスレッドでも仮想スレッドでも、それぞれのスレッドで機能ID と実行識別名を束縛して並行に動かすと、各実行は自分の実行領域にだけファイルを作り、相手の実行領域を読めず、書けず、一覧できず、copy の送信先にもできない。
 
 ### 10.10 ビルドとルール
 
@@ -1105,7 +1223,8 @@ NullPointerException                 null の引数（一部）
 * **一時領域の残骸**：`close()` で削除に失敗した一時領域、`close()` の前にプロセスが異常終了した場合の一時領域は `@temp` の置き場に残る。基盤は追跡も掃除もしない。
 * **一時名の残骸**：copy・`write`・別ファイルシステムの move の途中でプロセスが異常終了した場合、`Error` が起きた場合、一時名の削除に失敗した場合は、`.filespace-tmp-` で始まるものが残る。基盤は追跡も掃除もしない。残骸のあるディレクトリとその祖先は、copy / move の送信元として拒否される。残骸は相対パスで指定できないが、それを含むディレクトリの `delete` で配下ごと消せる（領域ルートの直下を除く）。
 * **一時名の削除の失敗**：ファイルの付け替えでハードリンクを作った後に一時名を削除できないと `SpaceIoException` になるが、送信先は完成している。別ファイルシステムの move では、この場合コピーの段階の失敗として扱い、送信元も残る。
-* **子スレッドへの伝播**：機能ID の束縛は、同じスレッド内の呼び出しにだけ伝わる。`ExecutorService` などで別のスレッドに渡した処理では、改めて束縛する必要がある。
+* **子スレッドへの伝播**：機能ID と実行識別名の束縛は、同じスレッド内の呼び出しにだけ伝わる。`ExecutorService` などで別のスレッドに渡した処理では、改めて束縛する必要がある。
+* **実行領域の中身の片付け**：基盤は実行領域の中身を消さない。実行が終わった後の中身の削除・退避は、利用側の処理かアプリの外が行う。
 * **`fsync`**：copy・`write`・move はディスクへの書き出しを保証しない。
 * **ロック**：基盤はロックを持たない。同じファイルへの同時の書き込み、読んで変えて書く処理の排他は、利用側の責務である。`newOutputStream` で同じファイルに同時に書くと、内容が混ざりうる。
 * **ディレクトリの付け替えの競合**：ディレクトリの copy の付け替え（存在確認からアトミックな移動まで）の間に別の主体が同じ名前を作ると、OS によっては上書きしうる。POSIX の `rename` は、移動先が空のディレクトリなら置き換える。Windows のアトミックな移動は、移動先がファイルでも空のディレクトリでも置き換える。move の送信先の存在確認とアトミックな移動の間にも同じ競合がある。
