@@ -26,6 +26,8 @@
 | | [TempSpaceLifecycleTest](TempSpaceLifecycleTest.md) | 一時領域の払い出しと削除 | 9 | 25 / 16 |
 | | [SharedSpaceAccessTest](SharedSpaceAccessTest.md) | 共用領域の直接操作 | 56 | 35 / 18 |
 | | [SharedSpaceTransferTest](SharedSpaceTransferTest.md) | 共用領域が絡む copy / move | 34 | 42 / 13 |
+| | [RunSpaceAccessTest](RunSpaceAccessTest.md) | 実行領域のハンドルの取得と直接操作・一覧 | 50 | 48 / 22 |
+| | [RunSpaceTransferTest](RunSpaceTransferTest.md) | 実行領域が絡む copy / move | 36 | 35 / 10 |
 | パスと境界 | [TraversalAttackTest](TraversalAttackTest.md) | トラバーサル攻撃 | 54 | 67 / 16 |
 | | [SharedSpaceSymlinkTest](SharedSpaceSymlinkTest.md) | 共用領域の中の、領域外を指すリンク | 26 | 37 / 13 |
 | | [SpacePathTest](SpacePathTest.md) | 領域内パスの検証と操作 | 91 | 59 / 27 |
@@ -37,10 +39,13 @@
 | | [AtomicCopyTest](AtomicCopyTest.md) | 一時名を経由するアトミックなコピー | 29 | 47 / 33 |
 | 機能ID の伝播 | [WebPropagationTest](WebPropagationTest.md) | Web での機能ID の伝播 | 6 | 12 / 8 |
 | | [BatchPropagationTest](BatchPropagationTest.md) | バッチでの機能ID の伝播 | 8 | 16 / 14 |
+| | [RunSpaceIsolationTest](RunSpaceIsolationTest.md) | 同じ機能ID の実行を並行に動かしたときの分離 | 2 | 12 / 11 |
 | 設定と初期化 | [FileSpacesConfigTest](FileSpacesConfigTest.md) | 設定の組み立てと構築時の検証 | 57 | 73 / 14 |
 | | [SharedSpaceConfigTest](SharedSpaceConfigTest.md) | 共用領域の定義と設定の検証 | 41 | 65 / 12 |
 | | [FileSpacesInitTest](FileSpacesInitTest.md) | 領域ルートの初期化 | 9 | 22 / 9 |
 | | [SharedSpaceInitTest](SharedSpaceInitTest.md) | 共用領域の初期化とハンドルの取得 | 17 | 28 / 14 |
+| | [RunSpaceConfigTest](RunSpaceConfigTest.md) | 実行領域の定義と設定の検証 | 49 | 57 / 13 |
+| | [RunSpaceInitTest](RunSpaceInitTest.md) | 実行領域の初期化とハンドルの型 | 21 | 32 / 17 |
 | 静的検査 | [FileSpaceArchRulesTest](FileSpaceArchRulesTest.md) | 利用側に配る ArchUnit ルール | 32 | 35 / 14 |
 | | [NullAwayProbeTest](NullAwayProbeTest.md) | NullAway の効き目 | 4 | 8 / 8 |
 
@@ -50,7 +55,8 @@
 |---|---|---:|---:|
 | [FileApiIntegrationTest](spring-boot-sample/FileApiIntegrationTest.md) | ファイル API の通しの動き | 20 | 45 / 29 |
 | [SharedSpaceApiIntegrationTest](spring-boot-sample/SharedSpaceApiIntegrationTest.md) | 共用領域の API の通しの動き | 17 | 34 / 26 |
-| [StartupValidationTest](spring-boot-sample/StartupValidationTest.md) | 起動時の検査と既定値 | 10 | 32 / 24 |
+| [RunSpaceApiIntegrationTest](spring-boot-sample/RunSpaceApiIntegrationTest.md) | 実行領域へ送る・受け取る API の通しの動き | 12 | 18 / 14 |
+| [StartupValidationTest](spring-boot-sample/StartupValidationTest.md) | 起動時の検査と既定値 | 11 | 40 / 26 |
 | [ApiExceptionHandlerTest](spring-boot-sample/ApiExceptionHandlerTest.md) | 例外の変換 | 4 | 14 / 12 |
 | [FileAccessArchTest](spring-boot-sample/FileAccessArchTest.md) | ファイル API の直接の使用の禁止 | 8 | 15 / 8 |
 
