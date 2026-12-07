@@ -2189,3 +2189,188 @@
 **Context**: construction > code-generation > memory.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:31:34Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1fd08e7d
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1fd08e7d
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-plan.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9330a7fc
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9330a7fc
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53bc6d31
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53bc6d31
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-summary.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: d3d24600
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: d3d24600
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4fadee92
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:31:35Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4fadee92
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json
+**Duration ms**: 91
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-07T14:31:36Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261207-run-space/construction/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Source Work**: found in a source change since the stage started
+**Question Id**: e221b33e
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:1a33c6fb72465cf5a2dcf14e824261e5b85e3bf59ca3a37b862aaff86146119f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-07T14:42:19Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["承認、R-01 も直して"]
+**Message Id**: 1f0739e5
+**Open Questions**: e221b33e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"6679e3060f87696b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-07T14:42:20Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: コード生成が終わりました。どう進めますか。\n\nApprove accepts the open review finding R-01 (A process that binds a function ID but no run name can use every run space...) as risk; you can also approve and ask for it to be fixed, or reject it as not applying, saying why.
+**Reply**: 承認、R-01 も直して
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-07T14:42:26Z
+**Event**: GATE_APPROVED
+**Stage**: code-generation
+**User Input**: Approve
+**Person Reply**: 承認、R-01 も直して
+**Message Id**: 1f0739e5
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:19a12f0adbd3e2f4541d153524bb1f02651c0a41d56afcbec9bb42e879775b57","status":"Fix requested","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/7abe82b45c61a5e1/1.json","digest":"sha256:632d87c3160e28b99ac45507dc2ca254633d82966fc2f63ee2c6b0f2504f24e2"}}]}
+**Brief Digest**: sha256:66f3627fe82dde87a4874264eae39784f65ebef302c814f96e9da0da847989ad
+**Source Work**: found in a source change since the stage started
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-07T14:42:26Z
+**Event**: STAGE_COMPLETED
+**Stage**: code-generation
+**Validation Basis**: {"graphContract":"sha256:ac0ef7ae03ae2fcfab9e2a94500d84c4fe00d00384d1f8dcff92c96b2e1f50de","inputs":[{"artifact":"entities","contentHash":"sha256:cea3d26d59772119ad5b1a87c95a59e9bb56b656a12c3a1e4629b4404963fc4d","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:94f39a5e12d918ffa44715777a7039ce7233cef1955395de13a1387c7f298d9a"},{"artifact":"functional-spec","contentHash":"sha256:10891f2184b974c44826149cf5a3595a3d56ab4629dd0f6eb6275566e287e971","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:de66a4967c697a3d67de663519cfc72ff4c145dcdee390678a4a45d2a56001ed"},{"artifact":"requirements","contentHash":"sha256:7f33aef65b838676eea1847617f68837c9ca8595c78d9b31027a96ab6bb939b4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:29c59162d0c092acc7710a76a247fe9f30795b3d5a761a77c71b5da5641ebb16"},{"artifact":"rules","contentHash":"sha256:869c6a8b3970839c0278b8ae6d3906199e5a7c9a6d17afba48f18037416a2b96","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:879187f802fd8af1ea28b4ba7469d5b9527cf2231c95fe7d15bc6a338717eda0"},{"artifact":"unit-of-work","contentHash":"sha256:4d21906689e287ef7145f0917c470f890a2f526ba90d47f749392bd50de4f3dd","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:fc027dd7ec451640a30b20d1fd7397fc4108378c19470812a68c3945db55f5a0"}],"outputs":[{"artifact":"code-generation-plan","contentHash":"sha256:00c2c1b45020b8798e9462e6d37b058f5458034c65a872335c4f758bd67db4fc","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:b9510d8902ef82c66313f3e2d96fdff337fda474b7e691b387acf4fd8e7bb1bc"},{"artifact":"code-summary","contentHash":"sha256:818b106613b15b2478d47db29db8d92fbc3cadd80fa9c7e372807bcdde1c29ac","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:1e7622831d5163ad2e002dc5da874077b6b6f6692bca44ee41f78d1ba1b13d3a"},{"artifact":"traceability","contentHash":"sha256:5b4411664fe7c3cf97a005cbb1bd57bd968dd58cb068c88c6f242c9c85687307","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:99a1c689453143ea05a624b9ffb101633f697c224db583137bcbca64df060830"},{"artifact":"unit-test-instructions","contentHash":"sha256:91ec7a8776ef744709e8f93fe0fcecbfe75f7a34030ee62d4f7836021c0450c8","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:09e201539b7fdbb7d60f914224ccdafb1eeba44e23139f48af19668079a54761"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Code Generation approved by gate
+**Tokens In**: 320
+**Tokens Out**: 288232
+**Cache Read**: 64424044
+**Cache Write**: 751006
+**Cost USD**: 22.27
+**By Model**: opus-5-5=21.94; sonnet-5-5=0.32
+**By Agent**: main=7.01; aidlc-developer-agent=14.93; aidlc-architecture-reviewer-agent=0.32
+**Tokens By Model**: opus-5-5=308/283.8k/64M/656.4k; sonnet-5-5=12/4.4k/409.9k/94.6k
+**Tokens By Agent**: main=80/25.7k/30.1M/60.6k; aidlc-developer-agent=228/258.1k/33.9M/595.8k; aidlc-architecture-reviewer-agent=12/4.4k/409.9k/94.6k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-07T14:42:26Z
+**Event**: STAGE_STARTED
+**Stage**: build-and-test
+**Agent**: aidlc-quality-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
