@@ -2383,3 +2383,73 @@
 **Context**: construction > build-and-test > build-instructions.md
 
 ---
+
+## Decision Recorded
+**Timestamp**: 2026-12-07T14:43:53Z
+**Event**: DECISION_RECORDED
+**Stage**: build-and-test
+**Decision**: main を push して、3 つの OS の CI で確かめてよいか（NFR5）
+**Options**: push した,push しない
+**Question Id**: 169eb5a2
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:fe998bf621cd268836ccc194cd829277737a0c413ee5a0a0e0f7511b69c2e6aa
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-07T14:44:00Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae7bd4ad6288599e4
+**Message**: pushしました
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-07T14:46:44Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: typed
+**Message Id**: 2c3e216d
+**Open Questions**: 169eb5a2
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-07T14:46:48Z
+**Event**: QUESTION_ANSWERED
+**Stage**: build-and-test
+**Details**: push した
+**Person Reply**: pushしました
+**Message Id**: 2c3e216d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-07T14:49:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/test-results.md
+**Context**: construction > build-and-test > test-results.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-07T14:49:46Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/cross-unit-traceability.md
+**Context**: construction > build-and-test > cross-unit-traceability.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-07T14:49:59Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-and-test-summary.md
+**Context**: construction > build-and-test > build-and-test-summary.md
+
+---
