@@ -14,11 +14,11 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 |----|------|
 | `FileSpaces` | 設定から領域ルートを初期化し、`FileSpaceManager` を払い出す入口。アプリ全体で 1 つ |
 | `FileSpaceManager` | 処理単位（1 リクエスト、1 バッチ処理）ごとのファイル操作の窓口。`close()` で一時領域を消す |
-| `Space` / `FunctionSpace` / `TempSpace` / `SharedSpace` | 領域。機能ID領域、処理ごとに払い出す一時領域、許可した複数の機能IDが使う共用領域 |
+| `Space` / `FunctionSpace` / `TempSpace` / `SharedSpace` / `RunSpace` | 領域。機能ID領域、処理ごとに払い出す一時領域、許可した複数の機能IDが使う共用領域、同じ機能IDの実行ごとに分ける実行領域 |
 | `SpacePath` | 領域と、検証済みの相対パスの組 |
-| `ExecutionContext.FUNCTION_ID` | 現在の機能ID（`ScopedValue<String>`） |
+| `ExecutionContext.FUNCTION_ID` / `ExecutionContext.RUN_NAME` | 現在の機能ID と、現在の実行識別名（どちらも `ScopedValue<String>`） |
 | `SpaceException` ほか | `InvalidSpacePathException`（パス不正）、`SpaceAccessDeniedException`（権限違反・領域外）、`SpaceIoException`（I/O エラー） |
-| `config.*` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`SharedSpaceDefinition`、`TransferRule`）と `TransferAction` |
+| `config.*` | 設定の `record`（`FileSpacesConfig`、`BaseDirectory`、`SpaceDefinition`、`SharedSpaceDefinition`、`RunSpaceDefinition`、`TransferRule`）と `TransferAction` |
 
 ## 設定の組み立て方
 
@@ -130,15 +130,90 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
 
 **共用領域の中身は、許可ルールの範囲で外へ渡せます。** たとえば上の設定で、`FUNC_REPORT` の処理は、共用領域 `exchange` のファイルを `FUNC_REPORT → FUNC_EXPORT` のルールで `FUNC_EXPORT` の領域へ copy できます。`FUNC_INGEST` が置いたファイルも同じです。共用領域を使ってよい機能ID には、それぞれの許可ルールの範囲で、共用領域の中身を外へ出せることを踏まえて許可してください。
 
+## 実行領域
+
+実行領域は、同じ機能IDのバッチを並行に動かすとき、実行ごとに入力と出力を分けて置く領域です。機能IDと**実行識別名**（同じ機能IDの実行を区別する名前）の組ごとに、設定で宣言します。機能ID と実行識別名を束縛した処理は自分の実行領域だけを使え、同じ機能IDの別の実行の実行領域は、一覧を含めて一切使えません。
+
+### 設定の例
+
+`FileSpacesConfig` の 5 つ目の引数に、実行領域の定義（`RunSpaceDefinition`）を並べます。実行領域を使わない場合は、4 引数・3 引数のコンストラクタで作れます。
+
+```java
+FileSpacesConfig config = new FileSpacesConfig(
+        List.of(new BaseDirectory("app", Path.of("/var/app/data"))),
+        List.of(
+                SpaceDefinition.temp("app", "temp"),
+                SpaceDefinition.function("FUNC_INGEST", "app", "functions/FUNC_INGEST"),
+                SpaceDefinition.function("FUNC_BATCH", "app", "functions/FUNC_BATCH")),
+        // 実行領域との転送は、持ち主の機能ID（FUNC_BATCH）のルールで判定する。実行領域の ID は書けない
+        List.of(TransferRule.of("FUNC_INGEST", "FUNC_BATCH", COPY)),
+        List.of(),
+        // 実行領域：機能ID、実行識別名、基底ディレクトリ、サブパス
+        List.of(
+                new RunSpaceDefinition("FUNC_BATCH", "run-1", "app", "runs/FUNC_BATCH/run-1"),
+                new RunSpaceDefinition("FUNC_BATCH", "run-2", "app", "runs/FUNC_BATCH/run-2")));
+```
+
+設定の構築時に、次のものは `IllegalArgumentException` になります。
+
+- 機能ID・実行識別名・基底ディレクトリ名が空。実行識別名が `/` を含む。サブパスが規則に合わない。
+- 機能ID が定義済みの機能ID でない（未定義の ID、`@temp`、共用領域の ID）。同じ機能ID と実行識別名の組を 2 つ定義する。
+- 未定義の基底ディレクトリを参照する。同じ基底ディレクトリの中で、ほかの領域（機能ID・一時・共用・ほかの実行領域）とサブパスが重なる。
+- 許可ルールの送信元または送信先に、実行領域の ID（`FUNC_BATCH/run-1`）を書く（未定義の領域ID として拒否されます）。
+
+初期化では、ほかの領域と同じく実行領域のディレクトリを作り（既にあればそのまま使い）、実パスが基底ディレクトリの外に出るもの、ほかの領域のルートと重なるものを拒否します。
+
+### ハンドルの取得と操作
+
+実行ごとの処理は、機能ID と並べて実行識別名を束縛し、`currentRunSpace()` で自分の実行領域を取ります。
+
+```java
+ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_BATCH")
+        .where(ExecutionContext.RUN_NAME, "run-1")
+        .run(() -> {
+            try (FileSpaceManager manager = spaces.openManager()) {
+                RunSpace run = manager.currentRunSpace();                     // FUNC_BATCH/run-1
+                byte[] input = manager.readAllBytes(run.path("in/input.csv"));
+                manager.write(run.path("out/result.csv"), process(input), false);
+                // 自分の実行領域 ⇔ 自分の機能ID領域 は許可ルールなしで転送できる
+                manager.copy(manager.currentSpace().path("master/codes.csv"), run.path("work/codes.csv"));
+            }
+        });
+```
+
+- 実行識別名を束縛しない処理（入力の振り分け・準備など）は、その機能IDのすべての実行領域を使えます。ハンドルは `runSpace("FUNC_BATCH", "run-2")` で取ります。`runSpace(...)` は設定にない組だけを拒否し、使えるかどうかは操作のときに判定します。
+- 実行識別名を束縛した処理では、同じ機能IDの別の実行の実行領域は、読み書き・一覧・copy / move のどれもできません。
+- 束縛した実行識別名が設定にない（空文字、`/` を含む値を含む）と、その機能IDの実行領域はどれも使えません。機能ID領域は今までどおり使えます。
+- `close()` は実行領域を消しません。実行の結果は、後続の処理やアプリの外が受け取れるように残ります。片付けはアプリや運用で行ってください。
+- 実行識別名の束縛も、機能IDと同じく同じスレッドの中にだけ伝わります。
+
+### 転送の判定
+
+実行領域は、copy / move の判定では**持ち主の機能IDの領域**として扱います（置き換えはしません）。現在の機能IDを F、F の実行識別名を R・R1・R2、ほかの機能IDを X、X の実行識別名を Q とします。
+
+| 束縛 | 送信元 | 送信先 | 結果 |
+|------|------|------|------|
+| F と R | `RunSpace(F, R)` | F の機能ID領域、自分の一時領域、使ってよい共用領域 | 許可（ルールなし） |
+| F と R | F の機能ID領域、自分の一時領域、使ってよい共用領域 | `RunSpace(F, R)` | 許可（ルールなし） |
+| F と R | `RunSpace(F, R)`、F の機能ID領域 | `RunSpace(F, R2)` | 拒否（ルールを見る前） |
+| F だけ | `RunSpace(F, R1)`、F の機能ID領域 | `RunSpace(F, R2)` | 許可（ルールなし） |
+| F（実行識別名の有無によらない） | F の機能ID領域、自分の実行領域 | `RunSpace(X, Q)` | `F → X` のルールがあれば許可 |
+| F（実行識別名の有無によらない） | `RunSpace(X, Q)` | F の機能ID領域、自分の実行領域 | `X → F` のルールがあれば許可 |
+| 機能IDが束縛されていない | 自分の一時領域 | 実行領域 | 拒否 |
+
+他の機能ID X の実行領域は、X の機能ID領域と同じく、現在の機能IDと X の間に（向きを問わず）許可ルールがあれば一覧できます。
+
 ## 使い方
 
 ### 操作の許可
 
-| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 使ってよい共用領域 | 他の機能ID領域 | 他のインスタンスの一時領域・使ってよくない共用領域 |
-|------|:---:|:---:|:---:|:---:|:---:|
-| `listFiles` | 可 | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
-| 読み書き・ディレクトリ作成・削除 | 可 | 可 | 可 | 不可 | 不可 |
-| `copy` / `move` | 可 | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域と使ってよい共用領域は現在の機能IDとして判定） | 不可 |
+| 操作 | 自分の機能ID領域 | 自分が払い出した一時領域 | 使ってよい共用領域 | 自分の実行領域 | 他の機能ID領域・他の機能IDの実行領域 | 他のインスタンスの一時領域・使ってよくない共用領域・同じ機能IDの別の実行の実行領域 |
+|------|:---:|:---:|:---:|:---:|:---:|:---:|
+| `listFiles` | 可 | 可 | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
+| 読み書き・ディレクトリ作成・削除 | 可 | 可 | 可 | 可 | 不可 | 不可 |
+| `copy` / `move` | 可 | 可 | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域と使ってよい共用領域は現在の機能ID、実行領域は持ち主の機能IDとして判定） | 不可 |
+
+「自分の実行領域」は、持ち主が現在の機能IDで、実行識別名を束縛していないか、束縛した実行識別名と等しい実行領域です。
 
 `copy`（と、別ファイルシステム間の `move`）は、送信先と同じディレクトリに `.filespace-tmp-` で始まる一時名でコピーし、完成してから送信先の名前に付け替えます。コピー中に送信先の名前で書きかけのものが見えることはありません。
 
@@ -209,7 +284,7 @@ String baseName = report.baseName();           // "report"
 ### 注意
 
 - `FileSpaceManager` はスレッドセーフではありません。1 つの処理（1 スレッド）の中で使い、必ず閉じてください。
-- 機能IDの束縛は、同じスレッド内の呼び出しにだけ伝わります。別のスレッドで基盤を使う場合は、そのスレッドで束縛し直してください。
+- 機能IDと実行識別名の束縛は、同じスレッド内の呼び出しにだけ伝わります。別のスレッドで基盤を使う場合は、そのスレッドで束縛し直してください。
 - 相対パスに `..`、先頭の `/`、`.` だけの要素、空要素（`a//b`、末尾の `/`）、バックスラッシュ、NUL 文字、`.filespace-tmp-` で始まる要素は使えません。URL から取り出した値は、デコードしてから渡してください。
 - `.filespace-tmp-` は基盤が copy の作業中に使う予約接頭辞です。この名前のものは `listFiles` に現れず、配下にこの名前を含むディレクトリは copy / move できません。プロセスが copy の途中で異常終了すると、この名前のものが送信先のディレクトリに残ることがあります。
 - 領域外を指すシンボリックリンクをたどる操作は拒否されます。`delete` の対象がリンクなら、リンク自体だけを消します。

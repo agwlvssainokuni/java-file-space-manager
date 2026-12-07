@@ -35,7 +35,7 @@ dependencies {
 | `BaseDirectoryInitializer` | 基底ディレクトリを、なければ作る |
 | `FileSpacesConfiguration` | 設定の検査、基盤の設定の組み立て、`FileSpaces` の Bean |
 | `FunctionIdFilter` | URL の接頭辞から機能ID を決めて束縛する |
-| `FileController` | 4 つのエンドポイントと、共用領域の 3 つのエンドポイント |
+| `FileController` | 4 つのエンドポイントと、共用領域の 3 つのエンドポイントと、実行領域へ送る・受け取る 2 つのエンドポイント |
 | `ApiExceptionHandler` | 例外を `ProblemDetail` に変える |
 
 ## 動かし方
@@ -60,6 +60,7 @@ sample:
   spaces:                                 # 機能ID の領域（機能ID: サブパス）
     func-ingest: functions/ingest
     func-report: functions/report
+    func-batch: functions/batch           # バッチの機能ID（URL の接頭辞は持たない）
   temp-space: temp                        # 一時領域のサブパス
   prefixes:                               # URL の接頭辞: 機能ID
     ingest: func-ingest
@@ -69,17 +70,33 @@ sample:
     exchange:
       sub-path: shared/exchange
       function-ids: [func-ingest]         # URL の接頭辞（ingest）ではなく機能ID を書く
+  run-spaces:                             # 実行領域（機能ID・実行識別名・サブパスの組の一覧）
+    - function-id: func-batch
+      run-name: run-1
+      sub-path: runs/batch/run-1
+    - function-id: func-batch
+      run-name: run-2
+      sub-path: runs/batch/run-2
+  transfers:                              # 許可ルール（送信元の機能ID・送信先の機能ID・操作）
+    - from: func-ingest
+      to: func-batch
+      actions: [copy]
+    - from: func-batch
+      to: func-report
+      actions: [copy]
 ```
 
-- 省略した値には既定値が入ります。`base-directory` は `build/sample-data/app`、`temp-space` は `temp`、`allowed-extensions` は `csv` と `txt`、`spaces`、`prefixes`、`shared-spaces` は空です。
+- 省略した値には既定値が入ります。`base-directory` は `build/sample-data/app`、`temp-space` は `temp`、`allowed-extensions` は `csv` と `txt`、`spaces`、`prefixes`、`shared-spaces`、`run-spaces`、`transfers` は空です。
 - 共用領域（`shared-spaces`）は、基底ディレクトリ `app` の中に置きます。`function-ids` に書いた機能ID の処理だけが使えます。この事例では `func-ingest` だけに許可しているので、`/ingest/shared/exchange/...` は使え、`/report/shared/exchange/...` は 403 になります。`sub-path` を省いた場合、`function-ids` が空の場合、`function-ids` に `spaces` にない機能ID を書いた場合は、基盤の設定の検査で起動に失敗します。
+- 実行領域（`run-spaces`）は、同じ機能ID のバッチを並行に動かすときの、実行ごとの置き場です。基底ディレクトリ `app` の中に置きます。`function-id` には `spaces` にある機能ID を、`run-name` には `/` を含まない実行識別名を書きます。どれかを省いた場合、`function-id` が `spaces` にない場合、同じ組を 2 つ書いた場合は、基盤の設定の検査で起動に失敗します。
+- 許可ルール（`transfers`）には、機能ID どうしの copy / move を書きます。`actions` は `copy`・`move` です。実行領域とのやり取りは、持ち主の機能ID（`func-batch`）のルールで判定するので、実行領域の ID（`func-batch/run-1`）は書けません。この事例では、`func-ingest` から `func-batch` の実行領域へ送り、`func-batch` の実行領域から `func-report` へ受け取れるようにしています。
 - `allowed-extensions` は、大文字や先頭のドットを含めて書いても（`CSV`、`.txt`）、小文字・ドットなしにそろえて扱います。取り込みの拡張子も、大文字と小文字を区別せずに比べます。
 - 領域はすべて基底ディレクトリ `app`（基盤が必須とするもの）の中に置きます。領域どうしのサブパスは重ならないようにします。
 - 起動時に次のことを検査します。満たさなければ、理由が分かるメッセージで起動に失敗します。
   - 一時領域が定義されていること（`temp-space` が空でない）
   - 接頭辞の対応先の機能ID が `spaces` にあること（複数の接頭辞が同じ機能ID を指すのは認めます）
   - 基盤の設定の検査（領域の重なり、不正なサブパスなど）
-- 一時領域と、現在の機能ID の領域とのあいだの移動は、基盤の許可ルール（transfers）なしで認められます。そのため、この事例は許可ルールを設定していません。
+- 一時領域と、現在の機能ID の領域とのあいだの移動は、基盤の許可ルール（`transfers`）なしで認められます。取り込み（`imports`）には許可ルールはいりません。
 - 機能ID と接頭辞の対応表のキーには、英小文字・数字・`-` を使ってください（Spring の対応表の割り当てでは、ほかの記号が落ちることがあります）。
 
 ## エンドポイントと `curl` の例
@@ -95,6 +112,8 @@ sample:
 | `PUT /{p}/shared/{sharedId}/files/{path}?overwrite=false` | 共用領域に本文を書く | 204 |
 | `GET /{p}/shared/{sharedId}/files/{path}` | 共用領域のファイルを読む | 200 |
 | `GET /{p}/shared/{sharedId}/files?dir=...` | 共用領域の中を一覧する | 200 |
+| `POST /{p}/runs/{functionId}/{runName}/send/{path}` | 自分の機能ID の領域の `{path}` を、実行領域の同じ `{path}` へ copy する（送る） | 201 |
+| `POST /{p}/runs/{functionId}/{runName}/receive/{path}` | 実行領域の `{path}` を、自分の機能ID の領域の同じ `{path}` へ copy する（受け取る） | 201 |
 
 ```bash
 # 書く・読む・一覧する
@@ -126,7 +145,24 @@ curl http://localhost:8080/report/shared/exchange/files/daily/x.txt
 
 # 設定にない共用領域は 404
 curl http://localhost:8080/ingest/shared/unknown/files
+
+# func-batch の実行 run-1 へ入力を送る（func-ingest → func-batch のルール）。送った側のファイルは残る
+curl -X PUT -H 'Content-Type: application/octet-stream' --data-binary 'a,b' http://localhost:8080/ingest/files/in/data.csv
+curl -X POST http://localhost:8080/ingest/runs/func-batch/run-1/send/in/data.csv
+# → 201（build/sample-data/app/runs/batch/run-1/in/data.csv ができる）
+
+# 実行 run-1 の結果を report が受け取る（func-batch → func-report のルール）
+curl -X POST http://localhost:8080/report/runs/func-batch/run-1/receive/in/data.csv
+curl http://localhost:8080/report/files/in/data.csv
+
+# ルールのない向き（report から送る、ingest が受け取る）は 403、設定にない実行領域は 404
+curl -X POST http://localhost:8080/report/runs/func-batch/run-1/send/in/data.csv
+curl -X POST http://localhost:8080/ingest/runs/func-batch/run-9/send/in/data.csv
 ```
+
+### 実行領域の 404 と 403
+
+実行領域のエンドポイントでは、まず基盤の `FileSpaceManager#runSpace(functionId, runName)` で実行領域のハンドルを取り、設定にない実行領域なら 404 にします。ハンドルを取った後の copy で、許可ルールがない場合は、基盤の拒否を `ApiExceptionHandler` が 403 にします。送信元がない 404、送信先が既にある 409、不正なパスの 400 は、既存のファイル API と同じです。共用領域と同じく、ルールのない機能ID にも、実行領域があるかどうか（404 か 403 か）は分かります。
 
 ### 共用領域の 404 と 403
 
@@ -142,8 +178,8 @@ curl http://localhost:8080/ingest/shared/unknown/files
 |---|---|
 | `InvalidSpacePathException`（`..` を含むパスなど） | 400 |
 | 許していない拡張子、拡張子がない（取り込み） | 400 |
-| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合、使ってよくない共用領域を操作した場合など） | 403 |
-| 設定にない共用領域（共用領域のエンドポイント） | 404 |
+| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合、使ってよくない共用領域を操作した場合、許可ルールのない実行領域との copy など） | 403 |
+| 設定にない共用領域（共用領域のエンドポイント）、設定にない実行領域（実行領域のエンドポイント） | 404 |
 | `SpaceIoException` のうち、原因が「ファイルがない」 | 404 |
 | `SpaceIoException` のうち、原因が「既にある」 | 409 |
 | `SpaceIoException` のうち、原因が「ディレクトリでない」（一覧の対象がファイル） | 400 |
@@ -189,7 +225,8 @@ curl http://localhost:8080/ingest/shared/unknown/files
 |---|---|
 | `FileApiIntegrationTest` | 4 つのエンドポイント、機能ID ごとの分離、400・403・404・409、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
 | `SharedSpaceApiIntegrationTest` | 共用領域の 3 つのエンドポイント、許可された側の読み書きと一覧、許可されていない側の 403、設定にない共用領域の 404、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
-| `StartupValidationTest` | 起動時の検査、既定値、基底ディレクトリの作成（`ApplicationContextRunner`） |
+| `RunSpaceApiIntegrationTest` | 実行領域へ送る・受け取る 2 つのエンドポイント、送信先にファイルができ送信元が残ること、許可ルールがない 403、設定にない実行領域の 404、送信元がない 404、送信先が既にある 409、不正なパスの 400、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
+| `StartupValidationTest` | 起動時の検査（実行領域の設定の誤りを含む）、既定値、基底ディレクトリの作成（`ApplicationContextRunner`） |
 | `ApiExceptionHandlerTest` | 例外の変換の単独のテスト（403、束縛がないときの 500） |
 | `FileAccessArchTest` | ArchUnit のルールと、その例外 |
 

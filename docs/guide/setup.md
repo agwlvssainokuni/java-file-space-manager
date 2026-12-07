@@ -43,7 +43,16 @@ String result = ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").c
 
 - **どこで束縛するか**：Web ならリクエストを受ける入口（フィルタなど）、バッチならジョブやステップを起動する部分です。機能IDを、URL・認証情報・ジョブ名などから決めて束縛します。
 - 束縛は、同じスレッドの中の呼び出しにだけ伝わります。処理の中で別のスレッドに仕事を渡す場合は、そのスレッドで束縛し直してください（[運用で気をつけること](operations.md)）。
-- 束縛していない処理でも、一時領域は使えます。機能ID領域と共用領域は使えません。
+- 束縛していない処理でも、一時領域は使えます。機能ID領域・共用領域・実行領域は使えません。
+- 同じ機能を並行に動かし、実行ごとに実行領域を分けて使う処理は、機能IDと並べて実行識別名（`ExecutionContext.RUN_NAME`）も束縛します（[同じ機能のバッチを並行に動かす](recipes/run-space.md)）。
+
+```java
+ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_BATCH")
+        .where(ExecutionContext.RUN_NAME, "run-1")
+        .run(() -> {
+            // この中の基盤の呼び出しは、FUNC_BATCH の実行 run-1 の処理として扱われる
+        });
+```
 
 ## 3. 処理ごとにマネージャを開いて閉じる
 
@@ -56,7 +65,7 @@ try (FileSpaceManager manager = spaces.openManager()) {
 }
 ```
 
-- `close()` は、そのマネージャで払い出した一時領域を消します。機能ID領域と共用領域の中身は消しません。
+- `close()` は、そのマネージャで払い出した一時領域を消します。機能ID領域・共用領域・実行領域の中身は消しません。
 - `FileSpaceManager` はスレッドセーフではありません。1 つのスレッドの中で使ってください。
 - 閉じたマネージャは使えません（`SpaceAccessDeniedException`）。
 
@@ -99,6 +108,8 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_REPORT").run(() -> {
 | `manager.space("FUNC_SFTP_A")` | 指定した機能IDの領域 | 設定にない機能ID |
 | `manager.createTempSpace()` | 新しい一時領域 | 一時領域（`@temp`）が設定にない |
 | `manager.sharedSpace("master")` | 指定した共用領域 | 設定にない共用領域 |
+| `manager.currentRunSpace()` | いまの機能IDと実行識別名の実行領域 | 機能IDか実行識別名が束縛されていない、または組が設定にない |
+| `manager.runSpace("FUNC_BATCH", "run-1")` | 指定した機能IDと実行識別名の実行領域 | 設定にない組 |
 
 ハンドルから、`path("相対パス")` で `SpacePath` を作ります。`SpacePath` には、ファイル名や拡張子を取り出すメソッド（`fileName()`、`extension()`、`baseName()`）と、親や子を辿るメソッド（`parent()`、`resolve(...)`）があります。
 

@@ -17,6 +17,7 @@
    - [アップロードを一時領域で受け、検査してから確定する](recipes/upload-via-temp.md)
    - [外部連携の領域へ送る・受け取る](recipes/external-transfer.md)
    - [複数の機能で共用領域を使う](recipes/shared-space.md)
+   - [同じ機能のバッチを並行に動かす](recipes/run-space.md)
    - [他の機能の領域を一覧する](recipes/list-other.md)
    - [ディレクトリごとコピー・移動する、別のマウントへ移動する](recipes/tree-and-mount.md)
 4. [うまくいかないとき](troubleshooting.md)：例外ごとの、よくある原因と直し方。
@@ -32,4 +33,4 @@
 | `FUNC_REPORT` | 帳票を作って出力する |
 | `FUNC_SFTP_A` | 取引先 A との SFTP 連携の置き場（別のマウント） |
 
-ほかに、処理ごとの一時領域と、`FUNC_INGEST` と `FUNC_REPORT` が使う共用領域 `master` を定義します。
+ほかに、処理ごとの一時領域と、`FUNC_INGEST` と `FUNC_REPORT` が使う共用領域 `master` を定義します。実行領域のレシピでは、この設定にバッチの機能ID `FUNC_BATCH` とその実行領域を足した設定を使います。
