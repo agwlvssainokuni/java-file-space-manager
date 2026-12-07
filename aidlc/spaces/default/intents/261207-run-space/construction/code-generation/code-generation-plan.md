@@ -72,9 +72,9 @@
 
 ### Step 9: 事例 — テスト
 
-- [ ] `examples/spring-boot-sample/src/test/java/cherry/filespace/example/RunSpaceApiIntegrationTest` を足す：送る・受け取るの成功（201 と、送信先にファイルができ送信元が残ること）、許可ルールがない 403、設定にない実行領域 404、送信元がない 404、送信先が既にある 409、不正なパス 400。
-- [ ] `StartupValidationTest` に、実行領域の設定の誤り（未定義の機能ID）で起動が失敗する場合を足す。
-- [ ] 事例のテストをすべて走らせる。
+- [x] `examples/spring-boot-sample/src/test/java/cherry/filespace/example/RunSpaceApiIntegrationTest` を足す：送る・受け取るの成功（201 と、送信先にファイルができ送信元が残ること）、許可ルールがない 403、設定にない実行領域 404、送信元がない 404、送信先が既にある 409、不正なパス 400。
+- [x] `StartupValidationTest` に、実行領域の設定の誤り（未定義の機能ID）で起動が失敗する場合を足す。
+- [x] 事例のテストをすべて走らせる。
 
 ### Step 10: ビルド全体
 

@@ -152,6 +152,20 @@ class StartupValidationTest {
                         .hasStackTraceContaining("領域 func-a のサブパスが不正です"));
     }
 
+    /** 実行領域の機能ID が領域の定義にないと、基盤の設定の検査で起動が失敗する。 */
+    @Test
+    void failsOnLibraryConfigErrorRunSpaceWithUndefinedFunctionId() {
+        withValidSettings(tempDir.resolve("app"))
+                .withPropertyValues(
+                        "sample.run-spaces[0].function-id=func-undefined",
+                        "sample.run-spaces[0].run-name=run-1",
+                        "sample.run-spaces[0].sub-path=runs/run-1")
+                .run(context -> assertThat(context).getFailure()
+                        .rootCause()
+                        .isInstanceOf(IllegalArgumentException.class)
+                        .hasMessageContaining("実行領域 func-undefined/run-1 の機能ID が、定義済みの機能ID ではありません"));
+    }
+
     @Test
     void failsWhenBaseDirectoryCannotBeCreated() throws Exception {
         Path regularFile = Files.createFile(tempDir.resolve("regular-file"));
