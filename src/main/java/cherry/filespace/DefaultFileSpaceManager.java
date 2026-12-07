@@ -50,7 +50,8 @@ import org.jspecify.annotations.Nullable;
  * 許可した共用領域」。一時領域は、払い出した ID からルートの実パスへの対応表で管理する。一時領域が自領域か
  * どうかは ID がこの表にあるかで決まるので、同じ ID で作った {@code TempSpace} も自領域として扱い、表にない ID の
  * {@code TempSpace} は自領域とみなさない。共用領域は、機能ID が束縛され、設定にあり、その共用領域の使ってよい
- * 機能ID に含まれるときだけ自領域とみなす。
+ * 機能ID に含まれるときだけ自領域とみなす。実行領域は、持ち主が現在の機能ID で、組が設定にあり、実行識別名を
+ * 束縛していないか、束縛した実行識別名と等しいときだけ自領域とみなす。
  *
  * <p>copy（と move の別ファイルシステム用フォールバック）は、送信先と同じディレクトリに予約接頭辞
  * {@code .filespace-tmp-} で始まる一時名でコピーし、完成してから最終名に付け替える。
@@ -125,6 +126,36 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         return new SharedSpace(id);
     }
 
+    @Override
+    public RunSpace currentRunSpace() {
+        ensureOpen();
+        if (!ExecutionContext.FUNCTION_ID.isBound()) {
+            throw new SpaceAccessDeniedException("機能ID が束縛されていません");
+        }
+        String functionId = ExecutionContext.FUNCTION_ID.get();
+        if (spaces.functionRoot(functionId).isEmpty()) {
+            throw new SpaceAccessDeniedException("設定にない機能ID です: " + functionId);
+        }
+        if (!ExecutionContext.RUN_NAME.isBound()) {
+            throw new SpaceAccessDeniedException("実行識別名が束縛されていません（機能ID: " + functionId + "）");
+        }
+        String runName = ExecutionContext.RUN_NAME.get();
+        if (!spaces.isRunDefined(functionId, runName)) {
+            throw new SpaceAccessDeniedException("設定にない実行領域です: " + functionId + "/" + runName);
+        }
+        return new RunSpace(functionId, runName);
+    }
+
+    @Override
+    public RunSpace runSpace(String functionId, String runName) {
+        ensureOpen();
+        // 設定にない組だけを拒否する。許可は操作のときに判定する
+        if (functionId == null || runName == null || !spaces.isRunDefined(functionId, runName)) {
+            throw new SpaceAccessDeniedException("設定にない実行領域です: " + functionId + "/" + runName);
+        }
+        return new RunSpace(functionId, runName);
+    }
+
     // ---- 一覧 ----
 
     @Override
@@ -136,6 +167,10 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             // 許可されていない共用領域には、一覧の例外もない
             if (space instanceof SharedSpace shared) {
                 throw new SpaceAccessDeniedException(deniedShared(shared));
+            }
+            // 現在の機能ID の実行領域で自領域でないもの（同じ機能ID の別の実行）は、一覧も拒否する
+            if (space instanceof RunSpace run && isSameFunctionOtherRun(run)) {
+                throw new SpaceAccessDeniedException(deniedRun(run) + ": " + directory);
             }
             if (!isListableOther(space)) {
                 throw new SpaceAccessDeniedException("一覧する権限がありません: " + directory);
@@ -467,9 +502,46 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
                 String current = ownFunctionId();
                 yield current != null && spaces.isSharedMember(shared.id(), current);
             }
-            // 実行領域の自領域の判定は、次の手順（権限の判定）で足す。それまではどの実行領域も自領域としない
-            case RunSpace run -> false;
+            case RunSpace run -> isOwnRun(run);
         };
+    }
+
+    /**
+     * 実行領域が自領域か。現在の機能ID が有効で持ち主と等しく、組が設定にあり、実行識別名を束縛していないか、
+     * 束縛した実行識別名と等しいときだけ自領域とする。束縛した実行識別名が無効（空文字、{@code /} を含む、
+     * 設定にない）なら、どの実行領域とも等しくならないので、どれも自領域にならない。
+     */
+    private boolean isOwnRun(RunSpace run) {
+        String current = ownFunctionId();
+        if (current == null || !run.functionId().equals(current) || spaces.runRoot(run).isEmpty()) {
+            return false;
+        }
+        if (!ExecutionContext.RUN_NAME.isBound()) {
+            return true; // 実行識別名を束縛しない処理は、現在の機能ID のすべての実行領域を使える
+        }
+        return run.runName().equals(ExecutionContext.RUN_NAME.get());
+    }
+
+    /**
+     * 現在の機能ID が有効で、持ち主がそれと等しいのに、自領域でない実行領域か（同じ機能ID の別の実行の実行領域、
+     * または設定にない実行識別名を束縛したとき・設定にない組のとき）。一覧と copy / move の手順 ①'' で、
+     * 許可ルールより先に拒否するために使う。
+     */
+    private boolean isSameFunctionOtherRun(RunSpace run) {
+        return run.functionId().equals(ownFunctionId()) && !isOwnRun(run);
+    }
+
+    /**
+     * 同じ機能ID の自領域でない実行領域の拒否の文。実行領域の ID（組）だけを書き、実パスや、宣言済みのほかの
+     * 実行識別名は書かない。{@link #requireDirect}、{@link #listFiles}、{@link #checkTransfer} の手順 ①'' で使う。
+     */
+    private static String deniedRun(RunSpace run) {
+        return "実行領域 " + run.id() + " は自分の実行の領域ではないため使えません";
+    }
+
+    /** copy / move の判定用の ID。実行領域は持ち主の機能ID とし、ほかの領域は領域ID とする。 */
+    private static String judgementId(Space space) {
+        return space instanceof RunSpace run ? run.functionId() : space.id();
     }
 
     /**
@@ -484,21 +556,30 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     }
 
     /**
-     * 現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か。
+     * 現在の機能IDとの間に（向きを問わず）copy / move のルールがある他の機能ID領域か、その機能ID の実行領域か。
      * 一時領域を払い出しているかどうかは条件にしない。機能IDが束縛されていなければ false。
      *
-     * <p>{@link FunctionSpace} だけを対象にする。共用領域は「他の機能ID領域」ではないので常に false で、許可されて
-     * いない共用領域を、許可ルールを理由に一覧させることはない。
+     * <p>{@link FunctionSpace} と、持ち主が現在の機能ID と異なる {@link RunSpace} だけを対象にする。
+     * 共用領域は「他の機能ID領域」ではないので常に false で、許可されていない共用領域を、許可ルールを理由に
+     * 一覧させることはない。持ち主が現在の機能ID の実行領域も、許可ルールを理由に一覧させることはない。
      */
     private boolean isListableOther(Space space) {
-        if (!(space instanceof FunctionSpace function) || spaces.functionRoot(function.functionId()).isEmpty()) {
+        String owner;
+        if (space instanceof FunctionSpace function && spaces.functionRoot(function.functionId()).isPresent()) {
+            owner = function.functionId();
+        } else if (space instanceof RunSpace run && spaces.runRoot(run).isPresent()) {
+            owner = run.functionId();
+        } else {
             return false;
         }
         String current = ownFunctionId();
-        return current != null && spaces.policy().hasAnyRule(current, function.functionId());
+        return current != null && !current.equals(owner) && spaces.policy().hasAnyRule(current, owner);
     }
 
-    /** 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID・設定にない共用領域は拒否する。 */
+    /**
+     * 領域ルートの実パス。自分が払い出していない一時領域・設定にない機能ID・設定にない共用領域・設定にない組の
+     * 実行領域は拒否する。
+     */
     private Path rootOf(Space space) {
         return switch (space) {
             case TempSpace temp -> {
@@ -527,6 +608,9 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             if (path.space() instanceof SharedSpace shared) {
                 throw new SpaceAccessDeniedException(deniedShared(shared));
             }
+            if (path.space() instanceof RunSpace run && isSameFunctionOtherRun(run)) {
+                throw new SpaceAccessDeniedException(deniedRun(run) + ": " + path);
+            }
             throw new SpaceAccessDeniedException("自領域ではないため操作できません: " + path);
         }
         return rootOf(path.space());
@@ -541,14 +625,20 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
      * {@code (X, 現在の機能ID)} のルールで判定する。機能IDが束縛されていなければ、一時領域と
      * 機能ID領域の間は拒否する。自領域でない共用領域が絡む場合は、許可テーブルを見る前に拒否する。
      *
+     * <p>実行領域は置き換えず、持ち主の機能ID（{@link RunSpace#functionId()}）を判定用の ID にする。領域ID
+     * （{@code <機能ID>/<実行識別名>}）は使わない。持ち主が現在の機能ID でありながら自領域でない実行領域（同じ機能ID
+     * の別の実行）が絡む場合は、許可テーブルを見る前に拒否する。
+     *
      * <p>手順は次のとおり。
      * <ol>
      *   <li>① 自領域でない一時領域が絡めば拒否</li>
      *   <li>①' 自領域でない共用領域が絡めば拒否</li>
+     *   <li>①'' 持ち主が現在の機能ID で、自領域でない実行領域が絡めば拒否</li>
      *   <li>② どちらも自領域でなければ拒否。続けて両方のルートを引く（設定にないものはここで拒否）</li>
      *   <li>③ 両方が自分の一時領域なら許可（機能IDの束縛を問わない。一時領域どうしに限る）</li>
      *   <li>④ 置き換える領域（自分の一時領域、自領域の共用領域）が絡み、機能IDが束縛されていなければ拒否。
-     *       束縛されていれば、置き換える領域の ID を現在の機能ID に置き換える</li>
+     *       束縛されていれば、置き換える領域の ID を現在の機能ID に置き換える。機能ID領域と実行領域は、持ち主の
+     *       機能ID をそのまま使う</li>
      *   <li>⑤ 置き換えた ID が同じなら許可</li>
      *   <li>⑥ 許可テーブルで判定</li>
      * </ol>
@@ -572,6 +662,15 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         if (to instanceof SharedSpace shared && !isOwn(to)) {
             throw new SpaceAccessDeniedException(deniedShared(shared) + ": " + source + " -> " + target);
         }
+        // ①'' 持ち主が現在の機能ID でありながら自領域でない実行領域（同じ機能ID の別の実行）が絡めば、許可テーブルを
+        // 見る前に拒否する。② と ⑤ より前に置くのは、判定用の ID がどちらも現在の機能ID になり、⑤ で許可されることを
+        // 防ぐため。持ち主が別の機能ID の実行領域は、機能ID領域と同じく ② と ⑥ で判定する
+        if (from instanceof RunSpace run && isSameFunctionOtherRun(run)) {
+            throw new SpaceAccessDeniedException(deniedRun(run) + ": " + source + " -> " + target);
+        }
+        if (to instanceof RunSpace run && isSameFunctionOtherRun(run)) {
+            throw new SpaceAccessDeniedException(deniedRun(run) + ": " + source + " -> " + target);
+        }
         // ② どちらも自領域でなければ拒否する（無関係な第3領域どうし）
         if (!isOwn(from) && !isOwn(to)) {
             throw new SpaceAccessDeniedException("送信元・送信先のどちらも自領域ではありません: " + source + " -> " + target);
@@ -585,7 +684,8 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
             return;
         }
         // ④ 自分の一時領域と自領域の共用領域を、判定用の機能IDに置き換える。
-        // ここに来る共用領域は ①' により自領域なので、機能IDは束縛されている。null になるのは一時領域が絡む場合だけ
+        // ここに来る共用領域は ①' により自領域なので、機能IDは束縛されている。null になるのは一時領域が絡む場合だけ。
+        // 実行領域は置き換えず、持ち主の機能ID を判定用の ID にする（領域ID の「機能ID/実行識別名」は使わない）
         boolean fromMapped = fromTemp || from instanceof SharedSpace;
         boolean toMapped = toTemp || to instanceof SharedSpace;
         String current = ownFunctionId();
@@ -596,13 +696,13 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
                 throw new SpaceAccessDeniedException(
                         "機能ID が束縛されていないため、一時領域と機能ID領域の間では転送できません: " + source + " -> " + target);
             }
-            fromId = fromMapped ? current : from.id();
-            toId = toMapped ? current : to.id();
+            fromId = fromMapped ? current : judgementId(from);
+            toId = toMapped ? current : judgementId(to);
         } else {
-            fromId = from.id();
-            toId = to.id();
+            fromId = judgementId(from);
+            toId = judgementId(to);
         }
-        // ⑤ 同じ領域の中、一時領域・自領域の共用領域 ⇔ 自機能ID領域 は許可する
+        // ⑤ 同じ領域の中、一時領域・自領域の共用領域・自領域の実行領域 ⇔ 自機能ID領域 は許可する
         if (fromId.equals(toId)) {
             return;
         }

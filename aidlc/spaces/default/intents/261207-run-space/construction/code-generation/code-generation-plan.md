@@ -48,8 +48,8 @@
 
 ### Step 6: 権限の判定とハンドル — 実装（FR4.3〜FR7・BR5.3〜BR9.2・BR11.1）
 
-- [ ] `FileSpaceManager` に `currentRunSpace()`（BR5.3）と `runSpace(String functionId, String runName)`（BR5.4）を足し、Javadoc を書く。閉じていれば先に拒否する（BR5.6）。
-- [ ] `DefaultFileSpaceManager`：
+- [x] `FileSpaceManager` に `currentRunSpace()`（BR5.3）と `runSpace(String functionId, String runName)`（BR5.4）を足し、Javadoc を書く。閉じていれば先に拒否する（BR5.6）。
+- [x] `DefaultFileSpaceManager`：
   - `isOwn` に `RunSpace` の判定を足す（WF4。BR6.1〜BR6.4）。
   - `rootOf` に実行領域を足し、設定にない組を拒否する（BR5.5・BR7.5）。
   - `requireDirect` と `listFiles` に、実行領域の拒否を足す（WF5。BR8.1・BR8.2）。`isListableOther` を、ほかの機能ID の実行領域に広げる。
