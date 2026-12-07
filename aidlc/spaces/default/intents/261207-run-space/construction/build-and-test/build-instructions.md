@@ -22,6 +22,8 @@
 examples/spring-boot-sample/gradlew -p examples/spring-boot-sample clean build
 ```
 
+この作業のテストだけを走らせるコマンドは、コード生成の `unit-test-instructions.md`（`construction/code-generation/unit-test-instructions.md`）にある。手順は `code-generation-plan.md`、作ったものは `code-summary.md` を参照する。
+
 ## ビルドの確かめ方
 
 - どちらのコマンドも終了コード 0 で終わること。

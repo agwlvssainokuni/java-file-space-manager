@@ -2462,3 +2462,118 @@
 **Context**: construction > build-and-test > memory.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6b78b1fa
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6b78b1fa
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-instructions.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 38a70cd2
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 38a70cd2
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8f9c877f
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8f9c877f
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/test-results.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:50:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8cf5107c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T14:50:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8cf5107c
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 149
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T14:50:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: bac7fbba
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-07T14:50:11Z
+**Event**: SENSOR_FAILED
+**Fire id**: bac7fbba
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-instructions.md
+**Detail path**: aidlc/spaces/default/intents/261207-run-space/.aidlc-engine/sensors/build-and-test/upstream-coverage-bac7fbba.md
+**Findings count**: 1
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-07T14:50:18Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/build-and-test/build-instructions.md
+**Context**: construction > build-and-test > build-instructions.md
+
+---
