@@ -1420,3 +1420,241 @@
 **Summary Authorization Id**: 5403a6f824a473a7434bab45e8a1f25fc0943ff0e98c59fd0e7596ba4706fbf7
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 41dd7543
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 41dd7543
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3054d7f6
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3054d7f6
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/rules.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9358e705
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9358e705
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64df4b70
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64df4b70
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: a0f36e26
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: a0f36e26
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: 81867fe9
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: 81867fe9
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-07T13:52:44Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261207-run-space/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 4aa60d56
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:112927d7c25f01f16a0d270f5ec138ccfb46920057ece3c9ef71d5eb2b1df7b6
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-07T13:53:24Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["承認、R-01〜R-04 は直して"]
+**Message Id**: ed54a210
+**Open Questions**: 927ddd39, 4aa60d56
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-design-questions.md","entries":{"Q1":"f835b6854835c0a5","Consolidated Summary Confirmation":"e15c81a390077f34"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-07T13:53:25Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: 機能設計が終わりました。どう進めますか。\n\nApprove accepts the open review findings R-01 (BR7.4 は拒否の位置を「手順 ① と同じ位置」と書くが、functional-spec.md の WF6 は ①'' を ①' の後・②...), R-02 (今の `checkTransfer` は置き換えない領域を `from.id()` / `to.id()` で ⑤・⑥ に渡す。RunSpace の...), R-03 (許可ルールに実行領域の ID（`F/R`）を書けるかどうかを、設計が述べていない。今の `FileSpacesConfig` は、領域ID の一覧にない...) and R-04 (upstream_ids は FR だけで、NFR2（分離の並行テスト）・NFR3（FR6.4...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: 承認、R-01〜R-04 は直して
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-07T13:53:29Z
+**Event**: GATE_APPROVED
+**Stage**: functional-design
+**User Input**: Approve
+**Person Reply**: 承認、R-01〜R-04 は直して
+**Message Id**: ed54a210
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md","id":"R-01","fingerprint":"sha256:e1d3175298a8282c0a5020b391f0ec054f78a76a576e4d42b6bfd0785b3e923c","status":"Fix requested","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/fc57df4046845006/1.json","digest":"sha256:0817fa9e5a6ee81dfbcc409e5c0ca548560eff66eef45d2c6c54c63519749972"}},{"artifact":"aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md","id":"R-02","fingerprint":"sha256:84ae301ae5ce92cf155db4c9f67fc5eef413f38899408a8f77c160fde8deb430","status":"Fix requested","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/fc57df4046845006/1.json","digest":"sha256:0817fa9e5a6ee81dfbcc409e5c0ca548560eff66eef45d2c6c54c63519749972"}},{"artifact":"aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md","id":"R-03","fingerprint":"sha256:8a6806868922efccb30eca151447ed3719d41869ca84bbb1580fe15881018516","status":"Fix requested","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/fc57df4046845006/1.json","digest":"sha256:0817fa9e5a6ee81dfbcc409e5c0ca548560eff66eef45d2c6c54c63519749972"}},{"artifact":"aidlc/spaces/default/intents/261207-run-space/construction/functional-design/functional-spec.md","id":"R-04","fingerprint":"sha256:af2cfd59ff388a31004d48f181c3d9641127c803eadc15ad59575b1db4eeb854","status":"Fix requested","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/fc57df4046845006/1.json","digest":"sha256:0817fa9e5a6ee81dfbcc409e5c0ca548560eff66eef45d2c6c54c63519749972"}}]}
+**Brief Digest**: sha256:e2fbc1108cd2f488e898b2bc81ae5986073ae0ddfe92ab74419ebe72f676b29e
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-07T13:53:29Z
+**Event**: STAGE_COMPLETED
+**Stage**: functional-design
+**Validation Basis**: {"graphContract":"sha256:9bcda5bd8a06c0847db3e05cd9c841a992450b498f36fead53d3737b78517a4e","inputs":[{"artifact":"components","contentHash":"sha256:a8a46903f2e7b29fe30777bc5932f96e77d4726c98710e5d11941361738eeead","instanceCount":1,"presentCount":0,"producer":"domain-design","required":true,"structureHash":"sha256:55e514d7ced904adb967325c347689193accbf4037fbe79c4b5f3fd537f15674"},{"artifact":"requirements","contentHash":"sha256:7f33aef65b838676eea1847617f68837c9ca8595c78d9b31027a96ab6bb939b4","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:29c59162d0c092acc7710a76a247fe9f30795b3d5a761a77c71b5da5641ebb16"},{"artifact":"unit-of-work","contentHash":"sha256:4d21906689e287ef7145f0917c470f890a2f526ba90d47f749392bd50de4f3dd","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:fc027dd7ec451640a30b20d1fd7397fc4108378c19470812a68c3945db55f5a0"}],"outputs":[{"artifact":"entities","contentHash":"sha256:cea3d26d59772119ad5b1a87c95a59e9bb56b656a12c3a1e4629b4404963fc4d","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:94f39a5e12d918ffa44715777a7039ce7233cef1955395de13a1387c7f298d9a"},{"artifact":"functional-spec","contentHash":"sha256:10891f2184b974c44826149cf5a3595a3d56ab4629dd0f6eb6275566e287e971","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:de66a4967c697a3d67de663519cfc72ff4c145dcdee390678a4a45d2a56001ed"},{"artifact":"rules","contentHash":"sha256:869c6a8b3970839c0278b8ae6d3906199e5a7c9a6d17afba48f18037416a2b96","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:879187f802fd8af1ea28b4ba7469d5b9527cf2231c95fe7d15bc6a338717eda0"},{"artifact":"traceability","contentHash":"sha256:ece516786ea28ccbb902d184506feeb815432cd2fb2fa62b216630117136cea3","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:1bca023a09143951b27ded1e8d4f61700bd912cd907d948e93a33f122733c9a4"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Functional Design approved by gate
+**Tokens In**: 72
+**Tokens Out**: 58539
+**Cache Read**: 19469962
+**Cache Write**: 237863
+**Cost USD**: 6.03
+**By Model**: opus-5-5=5.48; sonnet-5-5=0.55
+**By Agent**: main=5.48; aidlc-architecture-reviewer-agent=0.55
+**Tokens By Model**: opus-5-5=56/43.8k/18.8M/106.2k; sonnet-5-5=16/14.8k/700.4k/131.7k
+**Tokens By Agent**: main=56/43.8k/18.8M/106.2k; aidlc-architecture-reviewer-agent=16/14.8k/700.4k/131.7k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-07T13:53:29Z
+**Event**: STAGE_STARTED
+**Stage**: code-generation
+**Agent**: aidlc-developer-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+**Source Baseline**: sha256:7e292ed878d9ec86dbc2b990510b98223fa7e4c72ab0b677a14ee7a75b46a2d6
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-07T13:54:40Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-07T13:54:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261207-run-space/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-07T13:54:55Z
+**Event**: QUESTION_ASKED
+**Question Id**: d7777c9b
+**Question Type**: plan-approval
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:d5be2986b020efc5615b256f725ce111831fd317180126d5cb29ee162f78183b
+**Stage**: code-generation
+**Ask Id**: 3db2ade9f4c27d519bb8a88f23f268a9
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: f9130f37b257072ebbd4554a40a4fdb3e2d4ca6638e48c0ec54eb70feb460884
+**Questions File**: aidlc/spaces/default/intents/261207-run-space/construction/code-generation/code-generation-questions.md
+
+---
