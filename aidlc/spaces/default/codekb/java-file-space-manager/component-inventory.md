@@ -1,140 +1,211 @@
-# Component Inventory — java-file-space-manager
+# コンポーネント一覧
 
-## 本体：`cherry.filespace`
+見出しの名前は reverse-engineering-timestamp.md の `analyzed.components` と一字一句そろえている。「意図との関係」は今回の意図（実行識別名と実行領域 `RunSpace`）で手が入る見込みを示す（高：必ず変わる、中：変わりうる、低：ほぼ変わらない）。
+
+## 本体（`cherry.filespace`）
 
 ### FileSpaces
-設定から領域ルートを初期化し、マネージャを払い出す入口（`FileSpaces.java`、171 行）。機能ID領域のルートの表 `functionRoots`（L53）と一時領域のルート `tempRoot`（L55）、許可テーブル（L52）を持つ。不変。依存：`config.*`、`TransferPolicy`、`DefaultFileSpaceManager`、`SpaceIoException`。
+- 責務：設定の検証済み値から領域ルートを作り、実パス化と基底ディレクトリ外・重なりの検査をして、不変の対応表（`functionRoots`・`tempRoot`・`sharedRoots`・`sharedMembers`）と `TransferPolicy` を持つ。`openManager()` でマネージャを作る。
+- 依存：`config.*`、`TransferPolicy`、`DefaultFileSpaceManager`、`AtomicMover`、`LinkCreator`
+- 意図との関係：高（実行領域のルートの作成・検査・保持）
 
 ### FileSpaceManager
-ファイル操作の窓口の interface（`FileSpaceManager.java`、208 行）。13 の抽象メソッド。スレッドセーフではない。
+- 責務：処理単位のファイル操作の公開インタフェース（14 操作）。自領域の定義を Javadoc で定める。
+- 依存：`Space` 系、`SpacePath`、`SpaceEntry`
+- 意図との関係：高（実行領域のハンドルの取得、自領域の定義の文言）
 
 ### DefaultFileSpaceManager
-`FileSpaceManager` の唯一の実装（`DefaultFileSpaceManager.java`、772 行、パッケージ内）。払い出した一時領域の表 `issuedTemps`（L66）を持つ。権限の判定（`isOwn` L442-447、`isListableOther` L453-459、`rootOf` L462-474、`requireDirect` L477-484、`checkTransfer` L494-540）、アトミックなコピーと書き込み（L590-680）、ツリーの走査（L688-771）を行う。依存：`FileSpaces`、`ExecutionContext`、`TransferPolicy`、`PathGuard`、`SpacePathSupport`、`AtomicMover`、`LinkCreator`、例外。
+- 責務：`FileSpaceManager` の実装。自領域の判定（`isOwn`）、ルートの解決（`rootOf`）、直接操作の権限（`requireDirect`）、転送の判定（`checkTransfer` ①〜⑥）、他の機能ID領域の一覧（`isListableOther`）、一時領域の払い出しと削除、アトミックな確定とツリー操作。
+- 依存：`FileSpaces`、`ExecutionContext`、`PathGuard`、`SpacePathSupport`、`AtomicMover`、`LinkCreator`
+- 意図との関係：高（`switch` と `instanceof` の分岐、現在の機能ID への置き換え）
 
 ### PathGuard
-実パスによる境界検証（`PathGuard.java`、126 行、パッケージ内）。`resolveFollowing`（リンクをたどる。L51-79）、`resolveEntry`（末尾はリンク自体。L96-109）、`isSymbolicLink`。
+- 責務：領域ルートの実パスを基準に、対象をリンクをたどって（`resolveFollowing`）またはリンク自体として（`resolveEntry`）解決し、領域内にあることを検証する。
+- 依存：JDK のみ
+- 意図との関係：低（領域の種類によらない）
 
 ### SpacePathSupport
-相対パスの検証と `SpacePath` の唯一の実装 `DefaultSpacePath`（`SpacePathSupport.java`、158 行）。予約接頭辞 `.filespace-tmp-`（L34）の判定は大文字小文字を区別しない（L103-105）。
+- 責務：相対パスの検証（`validate`）、予約接頭辞 `.filespace-tmp-` の判定、`SpacePath` の唯一の実装 `DefaultSpacePath`（`toString` は `<id>:/<相対パス>`）。
+- 依存：`Space`、`SpacePath`、`InvalidSpacePathException`
+- 意図との関係：低（ただし `RunSpace#id()` の値が `toString` に出る）
 
 ### SpacePath
-領域と相対パスの組（sealed interface。`SpacePath.java`、136 行）。`extension()` と `baseName()` は default メソッド。
+- 責務：領域と検証済み相対パスの組の sealed インタフェース。`extension`・`baseName` の既定の実装。
+- 依存：`Space`、`SpacePathSupport`
+- 意図との関係：低
 
 ### Space
-領域の sealed interface（`Space.java`、49 行）。`permits TempSpace, FunctionSpace`（L25）。
+- 責務：領域の sealed インタフェース（`permits TempSpace, FunctionSpace, SharedSpace`）。
+- 依存：`SpacePath`
+- 意図との関係：高（`permits` に `RunSpace` を足す）
 
 ### FunctionSpace
-機能ID領域の record（`FunctionSpace.java`、54 行）。`id()` は機能ID。
+- 責務：機能ID領域のハンドル（record）。
+- 意図との関係：低（実行領域との関係づけの比較対象）
 
 ### TempSpace
-一時領域の record（`TempSpace.java`、53 行）。ID は UUID。
+- 責務：一時領域のハンドル（record）。自領域かは払い出しの記録で決まる。
+- 意図との関係：低
+
+### SharedSpace
+- 責務：共用領域のハンドル（record）。権限は操作時に判定。
+- 意図との関係：低（新しい領域の種類の手本）
 
 ### SpaceEntry
-一覧の要素の record（`SpaceEntry.java`、56 行）。
+- 責務：`listFiles` の要素（パス・種別・大きさ）。
+- 意図との関係：低
 
 ### ExecutionContext
-現在の機能IDの `ScopedValue`（`ExecutionContext.java`、33 行）。
+- 責務：`ScopedValue<String> FUNCTION_ID` を持つ。
+- 意図との関係：高（実行識別名の `ScopedValue` を足す）
 
 ### TransferPolicy
-明示の許可ルールの表（`TransferPolicy.java`、103 行）。不変。
+- 責務：機能ID領域どうしの明示ルールの許可テーブル（`allows`、`hasAnyRule`）。不変。
+- 依存：`config.FileSpacesConfig`、`config.TransferRule`、`config.TransferAction`
+- 意図との関係：中（実行領域を現在の機能ID に置き換えるなら表は変わらず、Javadoc の説明だけ変わる）
 
 ### AtomicMover
-アトミックな移動の差し替え口（`AtomicMover.java`、47 行、パッケージ内）。
+- 責務：アトミックな移動の差し替え口（パッケージ内）。
+- 意図との関係：低
 
 ### LinkCreator
-ハードリンクの作成の差し替え口（`LinkCreator.java`、47 行、パッケージ内）。
+- 責務：ハードリンク作成の差し替え口（パッケージ内）。
+- 意図との関係：低
 
 ### SpaceException
-例外の共通基底（`SpaceException.java`）。
+- 責務：基盤の非チェック例外の基底。
+- 意図との関係：低
 
 ### InvalidSpacePathException
-パスの規則違反（`InvalidSpacePathException.java`）。
+- 責務：相対パスの規則違反、自分の配下への copy / move。
+- 意図との関係：低
 
 ### SpaceAccessDeniedException
-権限違反など（`SpaceAccessDeniedException.java`）。
+- 責務：権限違反、領域外への到達、ルートの削除・移動、閉じたインスタンス、未定義の ID。
+- 意図との関係：中（実行領域の拒否の文）
 
 ### SpaceIoException
-I/O エラー（`SpaceIoException.java`）。`getCause()` は `IOException`。
+- 責務：I/O の失敗。原因の `IOException` を必ず持つ。
+- 意図との関係：低
 
 ### package-info（cherry.filespace）
-`@NullMarked`（`package-info.java`）。
+- 責務：`@NullMarked`。
+- 意図との関係：低
 
-## 本体：`cherry.filespace.config`
+## 設定（`cherry.filespace.config`）
 
 ### FileSpacesConfig
-設定全体の record と検証（`FileSpacesConfig.java`、155 行）。
+- 責務：設定全体の record（正準 4 引数、補助 3 引数）。名前空間・参照・重なり・許可ルールの検証。
+- 意図との関係：高（実行領域の定義のリストを足すなら正準コンストラクタが変わる）
 
 ### BaseDirectory
-基底ディレクトリの record（`BaseDirectory.java`、44 行）。
+- 責務：基底ディレクトリの名前と実パス。
+- 意図との関係：低
 
 ### SpaceDefinition
-領域の定義の record（`SpaceDefinition.java`、92 行）。種類は `boolean ephemeral`。`TEMP_ID = "@temp"`。依存：`SpacePathSupport`、`InvalidSpacePathException`。
+- 責務：機能ID領域・一時領域の定義。`TEMP_ID`、`temp`/`function` の作成メソッド。
+- 意図との関係：中（実行領域の定義の手本、機能ID の検証）
+
+### SharedSpaceDefinition
+- 責務：共用領域の定義（ID、基底ディレクトリ、サブパス、使ってよい機能ID）。
+- 意図との関係：中（実行領域の定義の手本）
 
 ### TransferRule
-許可ルールの record（`TransferRule.java`、69 行）。
+- 責務：向きと操作を持つ許可ルール。
+- 意図との関係：低（実行領域の ID を書けないようにする検査は `FileSpacesConfig` 側）
 
 ### TransferAction
-`COPY` / `MOVE` の列挙型（`TransferAction.java`）。
+- 責務：`COPY` / `MOVE`。
+- 意図との関係：低
 
 ### package-info（cherry.filespace.config）
-`@NullMarked`（`config/package-info.java`）。
+- 責務：`@NullMarked`。
+- 意図との関係：低
 
-## testFixtures：`cherry.filespace.archunit`
+## 配布するルール（testFixtures）
 
 ### FileSpaceArchRules
-利用側に配る ArchUnit ルール `NO_DIRECT_FILE_ACCESS`（`FileSpaceArchRules.java`、89 行）。
+- 責務：`NO_DIRECT_FILE_ACCESS`（基盤の外からのファイル API の直接利用を禁止）。
+- 意図との関係：低
 
-## テスト側
+## テスト（`src/test/`）
 
 ### SpaceTestSupport
-テストの共通の基底クラス（`SpaceTestSupport.java`）。`@TempDir` に基底ディレクトリ 3 つと `outside` を作り、`TestConfigs.specConfig` で初期化する。`functionDir`（機能IDごとの実ディレクトリ。switch で 3 つの機能IDを列挙。L72-79）、`tempRootDir`、`runAs`、`callAs`、`write`、`read`、`writeRaw`、`chmod`、`reservedEntries`、別ファイルシステムの模擬 `CROSS_FS`。
+- 責務：テストの共通基盤（`@TempDir` に 3 つの基底ディレクトリ、`runAs`/`callAs`、`CROSS_FS` の模擬）。
+- 意図との関係：中（実行識別名の束縛の補助）
 
 ### TestConfigs
-仕様書 4.2 の構成（`TestConfigs.java`）。`@temp`（`app/temp`）、`FUNC_INGEST`（`app/functions/FUNC_INGEST`）、`FUNC_SFTP_A_ROOT`（`sftp-partner-a` 直下）、`FUNC_SFTP_B_OUT`（`sftp-partner-b/outbox`）と、許可ルール 3 つ。
+- 責務：標準構成（一時領域と 3 つの機能ID領域、許可ルール）。3 引数のコンストラクタを使う。
+- 意図との関係：中
+
+### SharedSpaceTestConfigs
+- 責務：共用領域のテスト用の別構成（4 引数のコンストラクタ）。
+- 意図との関係：中（実行領域の別構成の手本）
 
 ### PropagationWorkload
-Web / バッチの伝播テストの共通の作業（`PropagationWorkload.java`）。
+- 責務：Web / バッチの伝播テストで使う 1 回分の処理。
+- 意図との関係：中（同じ機能ID の並行実行の分離を確かめる手本）
 
 ### OverheadBenchmark
-オーバーヘッドの計測（テストではない。`./gradlew benchmark`）。
+- 責務：基盤経由と素の `Files` の処理時間の比較（`./gradlew benchmark`。テストではない）。
+- 意図との関係：低
 
 ### NullAwayProbeTest
-NullAway の効き目の確認（`NullAwayProbeTest.java`）。テストの JVM の中で javac と Error Prone を動かす。
+- 責務：同じ NullAway 設定で違反あり・なしのソースをコンパイルし、効き目を確かめる。
+- 意図との関係：低
 
 ### FileSpaceArchRulesTest
-ArchUnit ルールの検出と、本体・testFixtures に違反がないことの確認（`FileSpaceArchRulesTest.java`）。
+- 責務：ArchUnit ルールの検出と、本体・ルール自身の違反 0 件。
+- 意図との関係：低
 
 ### ArchUnit samples
-違反用のサンプル 8 つと、違反しないサンプル 1 つ（`src/test/java/cherry/filespace/archunit/samples/`）。
+- 責務：`archunit/samples/` の違反例・非違反例のクラス群。
+- 意図との関係：低
 
 ### NullAway probe sources
-`src/test/resources/nullaway-probe/clean/` と `violation/`。
+- 責務：`src/test/resources/nullaway-probe/{clean,violation}/`。
+- 意図との関係：低
 
 ### Test classes
-権限：`AccessControlTest`（8）、`TempSpacePermissionTest`（8）、`TransferPolicyTest`（6）、`ExecutionContextTest`（7）。操作：`FileOperationsTest`（9）、`BytesOperationsTest`（15）、`CopyMoveTest`（14）、`AtomicCopyTest`（15）、`SpecialFileTest`（4）、`TempSpaceLifecycleTest`（5）。境界：`TraversalAttackTest`（15）、`ForgedSpacePathTest`（7）、`SpacePathTest`（14）。初期化・設定：`FileSpacesInitTest`（6）、`config/FileSpacesConfigTest`（16）。伝播：`WebPropagationTest`（1）、`BatchPropagationTest`（2）。（括弧はテストの注釈の数）
+- 責務：そのほかのテストクラス（`AccessControlTest`、`TempSpacePermissionTest`、`SharedSpaceAccessTest`、`SharedSpaceTransferTest`、`SharedSpaceInitTest`、`ExecutionContextTest`、`BatchPropagationTest`、`WebPropagationTest`、`FileSpacesInitTest`、`config/FileSpacesConfigTest`、`config/SharedSpaceConfigTest`、`TransferPolicyTest`、`TraversalAttackTest` など計 24）。
+- 意図との関係：中（実行領域の権限・設定・初期化・伝播のテストを足す。既存は緑のまま）
 
-## 事例：`cherry.filespace.example`（`examples/spring-boot-sample/`）
+## 事例（`examples/spring-boot-sample`）
 
 ### SampleApplication
-Spring Boot の起点（`SampleApplication.java`）。
+- 責務：起点。`@ConfigurationPropertiesScan`。
+- 意図との関係：低
 
 ### SampleProperties
-`sample.*` の設定の record（`SampleProperties.java`）。`baseDirectory`、`spaces`（機能ID → サブパス）、`tempSpace`、`prefixes`（URL の接頭辞 → 機能ID）、`allowedExtensions`。
+- 責務：`sample.*` の record（`base-directory`、`spaces`、`temp-space`、`prefixes`、`allowed-extensions`、`shared-spaces`）。
+- 意図との関係：中（実行領域の宣言を足すなら）
 
 ### FileSpacesConfiguration
-`SampleProperties` から `FileSpacesConfig` を組み立て、`FileSpaces` の Bean を作る（`FileSpacesConfiguration.java`）。基底ディレクトリは `app` だけ、許可ルールは空。
+- 責務：事例の設定の検査と、基盤の `FileSpacesConfig` の組み立て、`FileSpaces` の Bean。
+- 意図との関係：中
 
 ### BaseDirectoryInitializer
-基底ディレクトリを作る（`BaseDirectoryInitializer.java`）。ArchUnit の検査から外す唯一のクラス。
+- 責務：基底ディレクトリをなければ作る（事例で唯一 `Files` を使う。ArchUnit の検査から除外）。
+- 意図との関係：低
 
 ### FunctionIdFilter
-URL の接頭辞から機能IDを決めて `ScopedValue` に束縛する Filter（`FunctionIdFilter.java`）。
+- 責務：URL の接頭辞から機能ID を決めて `ScopedValue` に束縛する。
+- 意図との関係：中（実行識別名を束縛するなら。Web では実行の概念が薄い）
 
 ### FileController
-4 つのエンドポイント（`FileController.java`）。
+- 責務：7 つのエンドポイント。
+- 意図との関係：低
 
 ### ApiExceptionHandler
-例外を `ProblemDetail` に変える（`ApiExceptionHandler.java`）。
+- 責務：例外を `ProblemDetail` に変換。機能ID が束縛されていない拒否は 500。
+- 意図との関係：低
 
 ### Sample test classes
-`FileApiIntegrationTest`（18）、`StartupValidationTest`（10）、`ApiExceptionHandlerTest`（4）、`FileAccessArchTest`（2）。
+- 責務：`FileApiIntegrationTest`、`SharedSpaceApiIntegrationTest`、`StartupValidationTest`、`ApiExceptionHandlerTest`、`FileAccessArchTest`。
+- 意図との関係：低〜中
+
+## ビルドと CI
+
+### GitHub Actions workflows
+- 責務：`ci.yml`（main への push と PR）→ `build.yml`（3 つの OS で基盤と事例の `./gradlew build`）、`release.yml`（タグとバージョンの照合、jar とチェックサムの GitHub Release）、`dependabot.yml`。
+- 意図との関係：低

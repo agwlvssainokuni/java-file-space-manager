@@ -1,21 +1,24 @@
-# Technology Stack — java-file-space-manager
+# 技術スタック
 
-| 分類 | 技術 | 版 | 用途 | 根拠 |
-|------|------|----|------|------|
-| 言語 | Java | 25（toolchain） | 本体・テスト・事例。`ScopedValue`、sealed、record、パターンマッチの switch を使う | `build.gradle.kts` L30-34 |
-| ビルド | Gradle（Wrapper、Kotlin DSL） | 9.9.0 | 本体と事例（事例は自分の Wrapper を持つ） | `gradle/wrapper/gradle-wrapper.properties` L3 |
-| null 注釈 | JSpecify | 1.0.0 | `@NullMarked` / `@Nullable`。`api` で利用側にも見せる | `build.gradle.kts` L47 |
-| 静的検査 | Error Prone | 2.53.0（plugin `net.ltgt.errorprone` 5.2.0） | 標準チェックを全ソースセットで。`-Xlint:all -Werror` で警告も失敗 | L22、L49、L140-143 |
-| 静的検査 | NullAway | 0.14.4 | `compileJava` だけ。`OnlyNullMarked`、`JSpecifyMode` | L50、L62-66、L202-211 |
-| アーキテクチャ検査 | ArchUnit（archunit-junit5） | 1.5.1 | testFixtures の `api`。利用側に配るルール | L52 |
-| テスト | JUnit Jupiter（BOM） | 5.13.4 | `@Test`、`@ParameterizedTest`、`@TempDir` | L54-56 |
-| カバレッジ | JaCoCo | 0.8.16 | HTML / XML の報告。下限なし | L101-122 |
-| 書式 | Spotless | 8.12.0 | ライセンスヘッダだけ（整形はしない） | L23、L172-196 |
-| 事例のフレームワーク | Spring Boot（BOM、webmvc、test） | 4.2.0 | 事例アプリだけ | `examples/spring-boot-sample/build.gradle.kts` L23、L42-51 |
+| 分類 | 技術 | 版 | 使う場所・目的 |
+|---|---|---|---|
+| 言語 | Java | 25（Gradle ツールチェーン） | 本体・testFixtures・テスト・事例。`ScopedValue`、sealed、record、パターンマッチの `switch`、無名変数 `_`（事例） |
+| ビルド | Gradle Wrapper | 9.9.3（Kotlin DSL） | ルートと事例の 2 つのビルド。事例は `includeBuild("../..")` で基盤を取り込む |
+| プラグイン | `java-library`、`java-test-fixtures`、`jacoco` | Gradle 同梱 | 本体のライブラリ化、ArchUnit ルールの配布 |
+| プラグイン | `net.ltgt.errorprone` | 5.2.0 | Error Prone の組み込み |
+| プラグイン | `com.diffplug.spotless` | 8.12.0 | ライセンスヘッダだけ |
+| プラグイン | `org.springframework.boot` | 4.2.0 | 事例だけ |
+| 実行時の依存 | JSpecify | 1.0.1 | null 注釈（`api`）。本体の唯一の依存 |
+| 静的検査 | Error Prone | 2.53.0 | 全ソースセット。`-Xlint:all -Werror` で警告も失敗 |
+| 静的検査 | NullAway | 0.14.4 | 本体だけ（`OnlyNullMarked`、`JSpecifyMode`） |
+| テスト | JUnit Jupiter（junit-bom） | 6.1.3 | 単体・結合テスト |
+| テスト | ArchUnit（archunit-junit5） | 1.5.1 | testFixtures のルール（`testFixturesApi`） |
+| テスト | Spring Boot Test（`spring-boot-starter-test`、`spring-boot-starter-webmvc-test`） | Boot の BOM | 事例 |
+| カバレッジ | JaCoCo | 0.8.16 | HTML/XML 報告。下限なし |
+| Web（事例） | Spring Boot MVC（`spring-boot-starter-webmvc`） | 4.2.0 の BOM | 事例のアプリ |
+| CI/CD | GitHub Actions | `actions/checkout` v7.0.1、`actions/setup-java` v6.3.0（Temurin 25）、`gradle/actions/setup-gradle` v6.4.1、`actions/upload-artifact` v7.0.2（すべて SHA 固定） | 3 つの OS でのビルド、タグでのリリース |
+| 依存の更新 | Dependabot | ― | Actions と 2 つの Gradle ビルド、週次 |
 
-## 補足
+成果物の座標は `cherry.filespace:java-file-space-manager:0.1.2`（`group`、`version`、`rootProject.name`）。事例は `cherry.filespace.example:spring-boot-sample:0.0.0`。
 
-- 本体（main）の実行時の依存は JSpecify だけである（NFR4。`build.gradle.kts` L41-45 のコメント）。共用領域の機能も JDK だけで書く必要がある。
-- プロジェクトのバージョンは `0.0.0`（`build.gradle.kts` L28。プロジェクトのルール）。
-- CI の設定ファイルはない。品質の検査は `./gradlew build`（`check` に `spotlessCheck` とテストを含む）に集まっている。
-- 事例の `build.gradle.kts` は、本体と同じ Error Prone / NullAway / Spotless / JaCoCo の設定を複製している（L54-146）。
+依存の向きと配布の範囲は dependencies.md を参照。
