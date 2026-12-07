@@ -43,8 +43,8 @@
 
 ### Step 5: 基盤の型と初期化 — テスト
 
-- [ ] `src/test/java/cherry/filespace/RunSpaceInitTest` を足す：ルートの作成と既存のルートの再利用、基底ディレクトリの外を指すリンクでの拒否、ほかの領域のルートと実パスで重なる場合の拒否、`RunSpace` の入力検証と `id()`・`SpacePath#toString`。
-- [ ] テストを走らせる。
+- [x] `src/test/java/cherry/filespace/RunSpaceInitTest` を足す：ルートの作成と既存のルートの再利用、基底ディレクトリの外を指すリンクでの拒否、ほかの領域のルートと実パスで重なる場合の拒否、`RunSpace` の入力検証と `id()`・`SpacePath#toString`。
+- [x] テストを走らせる。
 
 ### Step 6: 権限の判定とハンドル — 実装（FR4.3〜FR7・BR5.3〜BR9.2・BR11.1）
 
