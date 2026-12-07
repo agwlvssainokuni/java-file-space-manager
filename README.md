@@ -324,9 +324,9 @@ includeBuild("../java-file-space-manager")
 ```kotlin
 // build.gradle.kts（利用側）
 dependencies {
-    implementation("cherry.filespace:java-file-space-manager:0.0.0")
+    implementation("cherry.filespace:java-file-space-manager:0.2.0")
     // ArchUnit（archunit-junit5）も一緒に入る
-    testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.0.0"))
+    testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.2.0"))
 }
 ```
 
@@ -385,7 +385,7 @@ class FileAccessArchTest {
 ./gradlew benchmark
 ```
 
-- 本体（`src/main`）は JDK 以外のライブラリに依存しません。ただし、null 注釈の JSpecify だけを例外とします。ArchUnit は `testFixtures` だけで使い、テストは JUnit 5 を使います。
+- 本体（`src/main`）は JDK 以外のライブラリに依存しません。ただし、null 注釈の JSpecify だけを例外とします。ArchUnit は `testFixtures` だけで使い、テストは JUnit 6（JUnit Jupiter）を使います。
 - コンパイルは `-Xlint:all -Werror` で行います（警告があるとビルドが失敗します）。Error Prone の標準チェックは、本体・`testFixtures`・テストのすべてで動きます。NullAway は本体だけで動きます。
 - `NullAwayProbeTest` は、本体と同じ NullAway の設定で小さなソースをコンパイルし、NullAway が効いていることを確かめます。`./gradlew test` から動かしてください（必要なシステムプロパティと JVM 引数は `build.gradle.kts` が渡します）。
 - テストは `@TempDir` の一時ディレクトリと実際のシンボリックリンクを使います。権限で失敗を模擬するテストは、POSIX のファイルシステムで、root 以外のユーザーで実行したときだけ動きます（それ以外では自動的にスキップされます）。

@@ -446,7 +446,7 @@ copy や `write` の途中でプロセスが異常終了すると、送信先（
 **結論**：本体（main）は JDK 以外のライブラリに依存しない。ただし、null 注釈の JSpecify（`org.jspecify:jspecify`）だけを例外とする。JSpecify は `api` 依存で、そのために Gradle のプラグインは `java-library` を使う。
 
 - `./gradlew dependencies --configuration runtimeClasspath` の結果は JSpecify だけである。
-- ArchUnit は `testFixtures` の `api` 依存、Error Prone と NullAway はコンパイル時だけの依存（`errorprone` の構成）であり、本体の実行時の依存には入らない。テストは JUnit 5 を使う。
+- ArchUnit は `testFixtures` の `api` 依存、Error Prone と NullAway はコンパイル時だけの依存（`errorprone` の構成）であり、本体の実行時の依存には入らない。テストは JUnit 6（JUnit Jupiter）を使う。
 
 **理由**：JSpecify は注釈だけの小さなライブラリで、実行時の振る舞いを持たない。null の契約を型に書くと、利用者がそれを読めるうえ、利用側で NullAway などを使えば注釈がそのまま効く。注釈を利用者にも見せるため、`implementation` ではなく `api` にしている。
 
