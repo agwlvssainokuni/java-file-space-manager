@@ -43,7 +43,7 @@
 
 <!-- Technology choices locked for this project. -->
 
-- ビルドには Gradle Wrapper（gradlew）を使い、プロジェクトのバージョンは 0.0.0 とする。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:1fa8b45879b859f82c00a7b374fb58e746f9d59ce252585263e6f141f128e262 -->
+- ビルドには Gradle Wrapper（gradlew）を使う。バージョンは build.gradle.kts の version で管理し、次の版は人が決める（AI が独断で決めない）。 (learned 2026-12-04) <!-- cid:261204-file-space-poc:intent-capture:1fa8b45879b859f82c00a7b374fb58e746f9d59ce252585263e6f141f128e262 -->
 
 ## Decided
 
