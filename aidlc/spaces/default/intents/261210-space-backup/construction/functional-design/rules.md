@@ -104,7 +104,7 @@ rules:
     category: constraint
     applies_to: BackupItem
     trigger: 歩いている途中
-    logic: IF 名前が予約接頭辞で始まる THEN ディレクトリなら中に入らず飛ばし、それ以外は移さずに飛ばす
+    logic: IF 名前が予約接頭辞で始まる THEN ディレクトリなら中に入らず飛ばし、それ以外は移さずに飛ばす。判定は既存の SpacePathSupport.isReservedName と同じもの（大文字小文字を区別しない）を使う。大文字小文字を区別しないファイルシステム（macOS・Windows）でも .FILESPACE-TMP-x を退避しないため
     violation: なし
     source: FR3.2
 
@@ -194,7 +194,7 @@ rules:
     category: policy
     applies_to: BackupOperation
     trigger: BR2 の途中の失敗（ディレクトリを作れない、移せない、歩けない、BR2.6 で移せない種類だった）
-    logic: IF 失敗 THEN 残りの項目には触れずに止め、「退避の途中で失敗しました。移した分は元に戻していません。退避先: <領域ID>:/backup/<日時>」の文で投げる。原因の IOException を付ける（作れなかった種類の項目なら、その旨の FileSystemException を原因にする）
+    logic: IF 失敗 THEN 残りの項目には触れずに止め、「退避の途中で失敗しました。移した分は元に戻していません。退避先: <領域ID>:/backup/<日時>」の文で投げる。原因の IOException を付ける（作れなかった種類の項目なら、その旨の FileSystemException を原因にする）。BR2.6 のフォールバックで、コピーは済んだが元を消せずに失敗した場合は、その項目が退避先と元の両方に残る。この状態も運用のガイド（FR9.2）に書く
     violation: SpaceIoException
     source: FR6.3
   - id: BR6.4
@@ -260,7 +260,7 @@ rules:
     category: policy
     applies_to: SampleBackupApi
     trigger: 例外が投げられたとき
-    logic: SpaceAccessDeniedException は 403。SpaceIoException は原因で決める（FileAlreadyExistsException は 409、NotDirectoryException は 400、それ以外は 500）。設定にない共用領域・実行領域は 404
+    logic: SpaceAccessDeniedException は 403。SpaceIoException は原因の型で決める（NoSuchFileException は 404、FileAlreadyExistsException は 409、NotDirectoryException は 400、それ以外は 500）。途中の失敗（BR6.3）も原因の型で決まるので、500 とは限らない（例：移している最中に別の主体が項目を消せば 404）。設定にない共用領域・実行領域は 404
     violation: なし
     source: FR8.2
   - id: BR8.6

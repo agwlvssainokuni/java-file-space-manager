@@ -97,7 +97,7 @@ entities:
         constraints: リンクをたどらずに読んだ属性で決める。OTHER は FIFO・デバイスファイルなどの特殊ファイル
       - name: excluded
         type: boolean
-        derived: ルートの直下の backup とその配下、または名前が .filespace-tmp- で始まる項目とその配下なら真
+        derived: ルートの直下の backup とその配下、または名前が .filespace-tmp- で始まる項目（SpacePathSupport.isReservedName と同じく大文字小文字を区別しない）とその配下なら真
     relationships:
       - target: BackupDirectory
         cardinality: many-to-one
