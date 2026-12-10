@@ -4,6 +4,10 @@ Web アプリとバッチアプリの両方から使える、**ディレクト�
 - 仕様：[仕様書](https://github.com/agwlvssainokuni/java-file-space-manager/blob/@TAG@/docs/specification.md)
 - 設計判断とその理由：[設計メモ](https://github.com/agwlvssainokuni/java-file-space-manager/blob/@TAG@/docs/design-notes.md)
 
+## このリリースの変更点
+
+@CHANGES@
+
 ## 添付ファイル
 
 | ファイル | 中身 | 実行時に必要なもの |

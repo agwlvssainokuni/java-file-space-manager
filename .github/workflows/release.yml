@@ -34,6 +34,23 @@ jobs:
           fi
           echo "バージョン ${version} を確認しました"
 
+      # リリースの説明文の「このリリースの変更点」は、タグの注釈から取る。
+      # 注釈付きのタグ（git tag -a）でない、または注釈が空なら、テストの前に止める。
+      - name: タグの注釈の確認
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --force --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" != "tag" ]; then
+            echo "::error::タグ ${TAG} は注釈付きのタグではありません。git tag -a で、このリリースの変更点を注釈に書いてください"
+            exit 1
+          fi
+          if ! git for-each-ref "refs/tags/${TAG}" --format='%(contents)' | grep -q '[^[:space:]]'; then
+            echo "::error::タグ ${TAG} の注釈が空です。このリリースの変更点を書いてください"
+            exit 1
+          fi
+          echo "タグ ${TAG} の注釈を確認しました"
+
   build:
     needs: verify-version
     uses: ./.github/workflows/build.yml
@@ -77,7 +94,8 @@ jobs:
         working-directory: build/libs
         run: sha256sum *.jar > SHA256SUMS
 
-      # 説明文は .github/release-notes.md のひな形から作り、その後ろに前のタグからの変更点を自動で付ける。
+      # 説明文は .github/release-notes.md のひな形から作る。@CHANGES@ の行はタグの注釈（このリリースの変更点）に
+      # 置き換え、その後ろに前のタグとの比較のリンクを自動で付ける。
       # 依存の座標は build.gradle.kts から取り出す（Dependabot が版を上げても説明文がずれないように）。
       # 0.x の間はプレリリースとして出す。
       - name: リリースの作成
@@ -91,13 +109,18 @@ jobs:
             echo "::error::build.gradle.kts から依存の座標を取り出せません"
             exit 1
           fi
+          git fetch --force --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git for-each-ref "refs/tags/${TAG}" --format='%(contents)' > "${RUNNER_TEMP}/changes.md"
           sed -e "s/@TAG@/${TAG}/g" -e "s/@VERSION@/${TAG#v}/g" \
               -e "s/@JSPECIFY@/${jspecify}/g" -e "s/@ARCHUNIT@/${archunit}/g" \
-              .github/release-notes.md > "${RUNNER_TEMP}/release-notes.md"
-          if grep -q '@[A-Z]*@' "${RUNNER_TEMP}/release-notes.md"; then
+              .github/release-notes.md > "${RUNNER_TEMP}/template.md"
+          if grep -v '^@CHANGES@$' "${RUNNER_TEMP}/template.md" | grep -q '@[A-Z]*@'; then
             echo "::error::説明文に置き換えていない @...@ が残っています"
             exit 1
           fi
+          awk -v changes="${RUNNER_TEMP}/changes.md" \
+              '$0 == "@CHANGES@" { while ((getline line < changes) > 0) print line; next } { print }' \
+              "${RUNNER_TEMP}/template.md" > "${RUNNER_TEMP}/release-notes.md"
           prerelease=()
           case "${TAG}" in
             v0.*) prerelease=(--prerelease) ;;
