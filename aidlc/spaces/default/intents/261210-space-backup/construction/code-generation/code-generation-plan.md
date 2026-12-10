@@ -55,8 +55,8 @@
 
 ### Step 5: 事例 — テスト（FR8.3・BR8.6）
 
-- [ ] `examples/spring-boot-sample/src/test/java/cherry/filespace/example/BackupApiIntegrationTest` を足す：3 つの API の成功（201、本文、ファイルが `backup/<日時>/` の下へ同じ相対パスで移り、ディレクトリが元に残ること）、`/batch/runs/func-batch/run-1/backup` の成功、`/ingest/runs/func-batch/run-1/backup` の 403、使ってよくない共用領域（`/report/shared/exchange/backup`）の 403、設定にない共用領域・実行領域の 404。
-- [ ] 事例のテストをすべて走らせる（既存の 49 件を含む）。
+- [x] `examples/spring-boot-sample/src/test/java/cherry/filespace/example/BackupApiIntegrationTest` を足す：3 つの API の成功（201、本文、ファイルが `backup/<日時>/` の下へ同じ相対パスで移り、ディレクトリが元に残ること）、`/batch/runs/func-batch/run-1/backup` の成功、`/ingest/runs/func-batch/run-1/backup` の 403、使ってよくない共用領域（`/report/shared/exchange/backup`）の 403、設定にない共用領域・実行領域の 404。
+- [x] 事例のテストをすべて走らせる（既存の 49 件を含む）。
 
 ### Step 6: ビルド全体
 
