@@ -7,7 +7,8 @@ sample:
   spaces:
     func-ingest: functions/ingest
     func-report: functions/report
-    # バッチの機能ID。Web の接頭辞は持たず、実行ごとの実行領域（run-spaces）で入出力を受け渡す。
+    # バッチの機能ID。実行ごとの実行領域（run-spaces）で入出力を受け渡す。
+    # Web の接頭辞 batch は、運用の担当がバッチの実行領域を退避するときに使う（prefixes を参照）。
     func-batch: functions/batch
   # 一時領域のサブパス。機能ID の領域と重ならないようにする。
   temp-space: temp
@@ -16,6 +17,9 @@ sample:
   prefixes:
     ingest: func-ingest
     report: func-report
+    # 運用の担当が Web から、次の実行の前にバッチの実行領域を退避する場面（POST /batch/runs/func-batch/run-1/backup）。
+    # Web の処理は機能ID だけを束縛するので、func-batch のすべての実行領域（run-1・run-2）が自領域になる。
+    batch: func-batch
   # POST /{p}/imports/{name} で許す拡張子（ドットを含めず、小文字で書く）。
   allowed-extensions:
     - csv

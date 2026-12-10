@@ -46,12 +46,12 @@
 
 ### Step 4: 事例 — 実装（FR8・BR8.1〜BR8.5）
 
-- [ ] `application.yml` の `sample.prefixes` に `batch: func-batch` を足し、運用の担当が Web からバッチの実行領域を退避する場面である旨をコメントに書く（BR8.3）。`func-batch` の上のコメント（Web の接頭辞を持たない）を今の状態に合わせる。
-- [ ] `FileController` に 3 つの API を足す。いずれも `201 Created` で、本文は `{"backup": "<退避先の相対パス>"}`（BR8.4）。
+- [x] `application.yml` の `sample.prefixes` に `batch: func-batch` を足し、運用の担当が Web からバッチの実行領域を退避する場面である旨をコメントに書く（BR8.3）。`func-batch` の上のコメント（Web の接頭辞を持たない）を今の状態に合わせる。
+- [x] `FileController` に 3 つの API を足す。いずれも `201 Created` で、本文は `{"backup": "<退避先の相対パス>"}`（BR8.4）。
   - `POST /{p}/backup`：`manager.backup(manager.currentSpace())`（BR8.1）。
   - `POST /{p}/shared/{sharedId}/backup`：既存の `sharedSpace(...)`（設定にない共用領域は 404）で取って退避する（BR8.2）。
   - `POST /{p}/runs/{functionId}/{runName}/backup`：既存の `runSpace(...)`（設定にない組は 404）で取って退避する（BR8.3）。
-- [ ] 拒否と失敗は、既存の `ApiExceptionHandler` の対応をそのまま使う（新しい対応は足さない。BR8.5、R-01）。Javadoc に状態コードを書く。途中の失敗は原因の型で決まることも書く。
+- [x] 拒否と失敗は、既存の `ApiExceptionHandler` の対応をそのまま使う（新しい対応は足さない。BR8.5、R-01）。Javadoc に状態コードを書く。途中の失敗は原因の型で決まることも書く。
 
 ### Step 5: 事例 — テスト（FR8.3・BR8.6）
 

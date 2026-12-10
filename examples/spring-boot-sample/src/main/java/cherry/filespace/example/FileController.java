@@ -43,7 +43,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * 基盤の読み書き・一覧・一時領域の使い方を示す 4 つのエンドポイントと、共用領域の読み書き・一覧の 3 つの
- * エンドポイントと、別の機能ID の実行領域へ送る・実行領域から受け取る 2 つのエンドポイント。
+ * エンドポイントと、別の機能ID の実行領域へ送る・実行領域から受け取る 2 つのエンドポイントと、自分の機能ID の領域・
+ * 共用領域・実行領域を退避する 3 つのエンドポイント。
  *
  * <p>{@code {p}} は URL の接頭辞で、{@link FunctionIdFilter} が機能ID に変えて束縛する。コントローラは接頭辞を見ず、
  * 基盤の {@link FileSpaceManager#currentSpace()}（束縛された機能ID の領域）を操作する。共用領域のエンドポイントは
@@ -282,6 +283,67 @@ public class FileController {
         } catch (SpaceAccessDeniedException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "実行領域がありません", e);
         }
+    }
+
+    // ---- 退避 ----
+
+    /**
+     * 自分の機能ID の領域の中身を、領域の直下の {@code backup/<日時>/} へ退避する。
+     *
+     * <p>ファイルは同じ相対パスで退避先へ移り、ディレクトリは元にも残る。状態コードは、拒否が 403、退避先が既にある
+     * （同じ時刻の 2 回目）が 409、領域の直下の {@code backup} がディレクトリでないが 400。途中の失敗は
+     * {@link ApiExceptionHandler} が原因の型で決める（移している最中に別の主体が項目を消せば 404 など）ので、500 とは限らない。
+     *
+     * @return 201。本文は {@code {"backup": "backup/<日時>"}}（退避先の、領域のルートからの相対パス）
+     */
+    @PostMapping(path = "/{p}/backup", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, String>> backup() {
+        SpacePath destination;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            destination = manager.backup(manager.currentSpace());
+        }
+        return backupCreated(destination);
+    }
+
+    /**
+     * 共用領域の中身を退避する。動きは {@link #backup()} と同じ。
+     *
+     * @param sharedId 共用領域の ID
+     * @return 201。本文は {@link #backup()} と同じ。共用領域が設定にない場合は 404、現在の機能ID に許可されていない
+     *     場合は 403、ほかは {@link #backup()} と同じ
+     */
+    @PostMapping(path = "/{p}/shared/{sharedId}/backup", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, String>> backupShared(@PathVariable String sharedId) {
+        SpacePath destination;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            destination = manager.backup(sharedSpace(manager, sharedId));
+        }
+        return backupCreated(destination);
+    }
+
+    /**
+     * 実行領域の中身を退避する。動きは {@link #backup()} と同じ。
+     *
+     * <p>運用の担当が、次の実行の前にバッチの実行領域を退避する例（{@code /batch/runs/func-batch/run-1/backup}）。
+     * 退避できるのは、自分の機能ID の実行領域だけで、許可ルールは見ない。
+     *
+     * @param functionId 実行領域の持ち主の機能ID
+     * @param runName 実行識別名
+     * @return 201。本文は {@link #backup()} と同じ。実行領域が設定にない場合は 404、自分の機能ID の実行領域でない
+     *     場合は 403、ほかは {@link #backup()} と同じ
+     */
+    @PostMapping(path = "/{p}/runs/{functionId}/{runName}/backup", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, String>> backupRun(@PathVariable String functionId, @PathVariable String runName) {
+        SpacePath destination;
+        try (FileSpaceManager manager = fileSpaces.openManager()) {
+            destination = manager.backup(runSpace(manager, functionId, runName));
+        }
+        return backupCreated(destination);
+    }
+
+    /** 退避の応答（201、本文は退避先の相対パス）を作る。 */
+    private static ResponseEntity<Map<String, String>> backupCreated(SpacePath destination) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("backup", destination.relativePath()));
     }
 
     /** 一覧の要素を、名前と種別の対応表にする。 */
