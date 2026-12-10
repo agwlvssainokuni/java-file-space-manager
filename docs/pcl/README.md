@@ -37,6 +37,9 @@
 | | [BytesOperationsTest](BytesOperationsTest.md) | 全部読む・全部書く | 28 | 39 / 26 |
 | | [CopyMoveTest](CopyMoveTest.md) | copy / move | 21 | 35 / 20 |
 | | [AtomicCopyTest](AtomicCopyTest.md) | 一時名を経由するアトミックなコピー | 29 | 47 / 33 |
+| 退避 | [BackupStructureTest](BackupStructureTest.md) | 退避の結果の構造 | 17 | 24 / 24 |
+| | [BackupAccessTest](BackupAccessTest.md) | 退避の権限の判定 | 15 | 23 / 14 |
+| | [BackupFailureTest](BackupFailureTest.md) | 退避の時計と失敗 | 11 | 19 / 28 |
 | 機能ID の伝播 | [WebPropagationTest](WebPropagationTest.md) | Web での機能ID の伝播 | 6 | 12 / 8 |
 | | [BatchPropagationTest](BatchPropagationTest.md) | バッチでの機能ID の伝播 | 8 | 16 / 14 |
 | | [RunSpaceIsolationTest](RunSpaceIsolationTest.md) | 同じ機能ID の実行を並行に動かしたときの分離 | 2 | 12 / 11 |
@@ -56,6 +59,7 @@
 | [FileApiIntegrationTest](spring-boot-sample/FileApiIntegrationTest.md) | ファイル API の通しの動き | 20 | 45 / 29 |
 | [SharedSpaceApiIntegrationTest](spring-boot-sample/SharedSpaceApiIntegrationTest.md) | 共用領域の API の通しの動き | 17 | 34 / 26 |
 | [RunSpaceApiIntegrationTest](spring-boot-sample/RunSpaceApiIntegrationTest.md) | 実行領域へ送る・受け取る API の通しの動き | 12 | 18 / 14 |
+| [BackupApiIntegrationTest](spring-boot-sample/BackupApiIntegrationTest.md) | 退避の API の通しの動き | 9 | 18 / 14 |
 | [StartupValidationTest](spring-boot-sample/StartupValidationTest.md) | 起動時の検査と既定値 | 11 | 40 / 26 |
 | [ApiExceptionHandlerTest](spring-boot-sample/ApiExceptionHandlerTest.md) | 例外の変換 | 4 | 14 / 12 |
 | [FileAccessArchTest](spring-boot-sample/FileAccessArchTest.md) | ファイル API の直接の使用の禁止 | 8 | 15 / 8 |
