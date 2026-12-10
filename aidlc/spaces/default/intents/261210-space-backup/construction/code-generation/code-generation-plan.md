@@ -77,7 +77,7 @@
 
 ### Step 9: コードの要約と追跡表
 
-- [ ] `code-summary.md` を書き、`traceability.json` を作って、BR1.1〜BR8.6 を実装とテストのファイルに対応づける。
+- [x] `code-summary.md` を書き、`traceability.json` を作って、BR1.1〜BR8.6 を実装とテストのファイルに対応づける。
 
 ## Testing Contract
 
