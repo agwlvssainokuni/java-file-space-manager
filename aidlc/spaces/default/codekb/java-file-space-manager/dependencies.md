@@ -14,7 +14,7 @@
 | 事例の `implementation` | Spring Boot の BOM、`spring-boot-starter-webmvc`、`cherry.filespace:java-file-space-manager`（複合ビルド） | ― |
 | 事例の `testImplementation` | `spring-boot-starter-test`、`spring-boot-starter-webmvc-test`、`testFixtures(cherry.filespace:java-file-space-manager)` | ― |
 
-ネットワークや外部サービス（DB、メッセージング、クラウド）への依存はない。ファイルシステム（基底ディレクトリ）だけが外部資源である。
+ネットワークや外部サービス（DB、メッセージング、クラウド）への依存はない。外部資源はファイルシステム（基底ディレクトリ）と、今回の意図で新たに使う見込みのシステム時計だけである。
 
 ## 内部依存
 
@@ -23,7 +23,7 @@ flowchart LR
     subgraph lib[java-file-space-manager]
         core[cherry.filespace]
         conf[cherry.filespace.config]
-        fx[cherry.filespace.archunit（testFixtures）]
+        fx["cherry.filespace.archunit testFixtures"]
     end
     core <--> conf
     sample[cherry.filespace.example] --> core
@@ -35,6 +35,7 @@ flowchart LR
 
 ## 今回の意図で影響を受ける依存の経路
 
-- `ExecutionContext` を読むもの：`DefaultFileSpaceManager`、事例の `FunctionIdFilter`・`ApiExceptionHandler`、テストの `SpaceTestSupport`・`SharedSpaceTestConfigs`・`PropagationWorkload`・`BatchPropagationTest`・`WebPropagationTest`・`ExecutionContextTest`・`OverheadBenchmark`。
-- `FileSpacesConfig` の正準コンストラクタを呼ぶもの：`TestConfigs`（3 引数）、`SharedSpaceTestConfigs`（4 引数）、事例の `FileSpacesConfiguration#toFileSpacesConfig`（4 引数）、`config/FileSpacesConfigTest`・`config/SharedSpaceConfigTest`、README とユーザーガイドの例。
-- `Space` の `permits` を前提にするもの：`DefaultFileSpaceManager` の `switch`（`isOwn`、`rootOf`）と `instanceof`、`SpacePathSupport.DefaultSpacePath#toString`（`space.id()`）。
+- `FileSpaceManager` を実装・呼び出すもの：`DefaultFileSpaceManager`（唯一の実装。インタフェースに操作を足すと、ここだけが実装を求められる）、事例の `FileController`、テストの全クラス。利用側が独自に実装している可能性は公開 API なので否定できない（`sealed` ではない）。
+- `FileSpaces#openManager` の多重定義を使うもの：`AtomicCopyTest`、`CopyMoveTest` など `CROSS_FS` や差し替えを使うテスト。時刻の差し替え口を足すならここに並ぶ。
+- 退避が内部で使う見込みの部品：`requireDirect`（権限）、`rootOf`、`PathGuard.resolveFollowing` / `resolveEntry`、`AtomicMover`（移動）、`copyAtomically` と `deleteTree`（別ファイルシステムのフォールバック）、`SpacePathSupport.isReservedName`（一時名の除外）。
+- 文書：`docs/specification.md`（3 章・5.2・7 章・10 章の受け入れ基準・11 章の「実行領域の中身の片付け」）、`docs/design-notes.md`、`docs/guide/operations.md`（実行領域の中身を片付ける）、README、`docs/pcl/`。

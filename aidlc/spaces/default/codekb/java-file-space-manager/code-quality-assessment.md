@@ -4,44 +4,55 @@
 
 ## テスト
 
-- **量**：本体 24 のテストクラス（`@Test`/`@ParameterizedTest`/`@ArchTest` の注釈 約 234）、事例 5 クラス（注釈 41）。テストクラスごとにマトリクス型 PCL（`docs/pcl/`）がある。
-- **範囲**：トラバーサル攻撃、権限（機能ID領域・一時領域・共用領域）、転送の判定、設定と初期化、アトミックな確定、特殊ファイル、検証を経ない `SpacePath`、機能ID の伝播（プラットフォームスレッドと仮想スレッドの HTTP サーバ）、ArchUnit ルール、NullAway の効き目。仕様書 10 章の受け入れ基準と対応する。
-- **カバレッジ**：`docs/design-notes.md` 9.8 の記録（2026-12-05、テスト 203 件の時点）は行 92.1%・分岐 87.7%。下限の検査はない（環境でスキップされるテストがあるため、と設計メモに理由がある）。
-- **同じ機能ID の並行実行**：`BatchPropagationTest` は異なる 2 つの機能ID を 2 スレッドで動かす。同じ機能ID を並行に動かしたときの分離を確かめるテストはない（今回の意図で必要になる）。
+- **量**：本体のテストを持つクラス 29（`@Test`/`@ParameterizedTest`/`@ArchTest` の注釈 約 289）、事例 6 クラス（注釈 49）。テストクラスごとにマトリクス型 PCL（`docs/pcl/`、`docs/pcl/spring-boot-sample/`）があり、`docs/pcl-prompt.md` の手順で作り直す。
+- **範囲**：トラバーサル攻撃、権限（機能ID領域・一時領域・共用領域・実行領域）、転送の判定、設定と初期化、アトミックな確定、別ファイルシステムの move（`CROSS_FS` の模擬）、特殊ファイル、リンク、検証を経ない `SpacePath`、機能ID と実行識別名の伝播（プラットフォームスレッドと仮想スレッド、同じ機能ID の並行実行の分離 `RunSpaceIsolationTest`）、ArchUnit ルール、NullAway の効き目。仕様書 10 章の受け入れ基準と対応する。
+- **カバレッジ**：`docs/design-notes.md` 9.8 の記録（2026-12-07、テスト 387 件、スキップ 0 件）は本体合計で行 95.4%・分岐 94.8%。下限の検査はない（環境でスキップされるテストがあるため、と設計メモに理由がある）。
+- **退避に関わる手本**：`CopyMoveTest`（move の成功・送信先の既存・別ファイルシステムへの切り替え・途中失敗・リンク・領域ルート・自分の配下）、`RunSpaceAccessTest`（実行領域の自領域の判定）、`SharedSpaceAccessTest`（共用領域の許可）、`TempSpacePermissionTest`。
 
 ## 静的検査と CI
 
-- javac `-Xlint:all -Werror`、Error Prone（全ソースセット、無効にするチェックなし）、NullAway（本体）、Spotless（ライセンスヘッダだけ）。コード整形ツールはない。
-- CI は main への push と PR で、ubuntu・macos・windows の 3 つで基盤と事例の `./gradlew build`。報告を artifact として保存。
+- javac `-Xlint:all -Werror`、Error Prone（全ソースセット、無効にするチェックなし）、NullAway（main だけ）、Spotless（ライセンスヘッダだけ）。コード整形ツールはない。
+- CI は main への push と PR で、ubuntu・macos・windows の 3 つで本体と事例の `./gradlew build`。報告を artifact として保存。
 - リリースはタグと `build.gradle.kts` のバージョンを照合し、4 つの jar の存在を確かめてから作る。Actions は SHA で固定し、Dependabot で更新。
 
 ## 文書
 
-- README、仕様書（受け入れ基準つき）、設計メモ（判断の理由・計測・既知の限界）、ユーザーガイド（レシピ・トラブルシュート・運用）、PCL。Javadoc は日本語で、非公開メソッドにも理由まで書かれている。
-- 利用者向け文書は「領域は 3 種類」を前提に多くの箇所で書かれており、種類を足すと書き換えの範囲が広い。
+- README、仕様書（受け入れ基準つき）、設計メモ（判断の理由・計測・既知の限界）、ユーザーガイド（概念・導入・レシピ 7 つ・トラブルシュート・運用）、PCL。Javadoc は日本語で、非公開メソッドにも理由まで書かれている。
+- 版の記述（仕様書 9.1、README の取り込み例）は `build.gradle.kts`（`0.2.0`、JSpecify `1.0.1`、`junit-bom:6.1.3`）と一致している。
+- README と docs は「今の姿」だけを書く方針（変更の経緯を書かない）。退避を足すと、仕様書 11 章と `docs/guide/operations.md` の「実行領域の中身の片付け」の記述を、今の姿として書き直す必要がある。
 
 ## 簡易評価
 
 | 観点 | 評価 | 根拠 |
 |---|---|---|
 | 命名の明確さ | good | 型・メソッドが役割どおり。日本語の Javadoc と例外の文が具体的 |
-| 関数の大きさ | fair | 多くは小さいが、`checkTransfer` は約 60 行、`listFiles` は約 45 行 |
-| エラー処理 | good | 境界ごとに `SpaceIoException`（原因を必ず保持）・`SpaceAccessDeniedException`。後始末の失敗は suppressed に加える |
+| 関数の大きさ | fair | 多くは小さいが、`checkTransfer` は約 70 行、`listFiles` は約 50 行 |
+| エラー処理 | good | 境界ごとに `SpaceIoException`（原因を必ず保持）・`SpaceAccessDeniedException`。後始末の失敗は suppressed に加える。move の途中失敗は文で「宛先には何も作っていません」「宛先は残しています」を区別する |
 | テストの存在 | good | 重要な経路に対応するテストと PCL がある |
-| 重複 | fair | `requireDirect` と `listFiles` と `checkTransfer` に、共用領域の拒否の同じ分岐がある。`SpaceTestSupport` と `SharedSpaceTestConfigs` に `runAs`/`callAs` が重複 |
+| 重複 | fair | `requireDirect`・`listFiles`・`checkTransfer` に、共用領域と実行領域の拒否の同じ分岐がある。`SpaceTestSupport`・`SharedSpaceTestConfigs`・`RunSpaceTestConfigs` に束縛の補助が並ぶ |
 | 死んだコード | good | 未使用・コメントアウトは見当たらない |
 
 ## 技術的負債と注意点
 
-1. **領域の種類の分岐が 2 系統**：網羅をコンパイラが検査する `switch`（`DefaultFileSpaceManager#isOwn` 461〜471 行、`#rootOf` 500〜515 行）と、検査されない `instanceof`（`listFiles` 137 行、`requireDirect` 522 行、`isListableOther` 492 行、`checkTransfer` 558〜599 行）。種類を足すと `instanceof` 側の漏れが起きうる。今回の意図で最も注意が要る箇所。
-2. **`DefaultFileSpaceManager` の大きさ**：841 行に権限判定とファイルツリー操作が同居。
-3. **文書の版のずれ**：`docs/specification.md` 9.1 は `0.0.0`・JSpecify `1.0.0`・`junit-bom:5.13.4` と書くが、`build.gradle.kts` は `0.1.2`・`1.0.1`・`6.1.3`。設計メモ 9.8 のテスト件数も古い。
-4. **AI-DLC の規則の陳腐化**：`aidlc/spaces/default/memory/project.md` の「プロジェクトのバージョンは 0.0.0 とする」は、実際の `0.1.2` と食い違う。
-5. **既知の限界（仕様 11 章）**：TOCTOU、一時領域と一時名の残骸を掃除しない、`fsync` しない、ロックしない、ディレクトリの付け替えの競合、子スレッドへ機能ID が伝わらない。
+1. **領域の種類の分岐が 2 系統**：網羅をコンパイラが検査する `switch`（`DefaultFileSpaceManager#isOwn` 496〜507 行、`#rootOf` 583〜601 行）と、検査されない `instanceof`（`listFiles` 168・172 行、`requireDirect` 608・611 行、`isListableOther` 568・570 行、`checkTransfer` 653〜690 行、`judgementId` 544 行）。退避で種類ごとの扱い（一時領域を拒否するなど）を足すときは、`switch` で書くと漏れを防げる。
+2. **`DefaultFileSpaceManager` の大きさ**：946 行に権限判定とファイルツリー操作が同居。
+3. **Javadoc の小さなずれ**：`TransferPolicy` のクラスの Javadoc（29〜37 行）は、一時領域と共用領域の置き換えだけを書き、実行領域を持ち主の機能ID で判定することに触れていない。`DefaultFileSpaceManager` のクラスの Javadoc（49〜54 行）は 4 種類を挙げている。
+4. **既知の限界（仕様 11 章）**：TOCTOU、一時領域と一時名の残骸を掃除しない、`fsync` しない、ロックしない、ディレクトリの付け替えの競合、子スレッドへ束縛が伝わらない、実行領域の中身を片付けない、初期化の途中の失敗でディレクトリが残る。
+5. **時計の不在**：本体・事例とも時刻を使う処理がなく、テストで時刻を固定する仕組みもない。
 6. **`TODO`/`FIXME`/`@SuppressWarnings`**：0 件。資格情報や秘密の埋め込みもない（事例の既定値は `build/sample-data/app` の相対パスだけ）。
+
+## 退避の機能に向けた注意（今のコードから言えること）
+
+- **一部だけ移った状態**：退避は複数の移動の連続になり、途中で失敗すると一部だけ移った状態が残る。基盤にはロックもトランザクションもないので、失敗の報告（どこまで移ったか）と、再実行したときの扱いを決める必要がある。
+- **一覧から外れるもの**：`listFiles` は、シンボリックリンク・特殊ファイル・`.filespace-tmp-` の名前・`SpacePath` で表せない名前を除く。一覧を使って歩くと、それらは黙って元に残る。`Files.walkFileTree` で歩く場合は、`copyTree`・`ensureTransferable` と同じく、リンクと予約名をどう扱うか（拒否・飛ばす）を決める必要がある。
+- **退避先の衝突**：送信先が既にあれば move は失敗する。時刻の名前がミリ秒単位でも、同じミリ秒の 2 回目、時計の巻き戻りで衝突しうる。
+- **時刻**：タイムゾーン（システムの既定か、UTC か）と、テストで固定する差し替え口が要る。
+- **領域の中のマウント**：領域の中の別マウントをまたぐと、移動は「コピー → 元を削除」に切り替わり、時間がかかり、元の削除に失敗するとファイルが両方に残る。
+- **見える場所**：サブパスが空の領域（基底ディレクトリ自体が領域ルート。SFTP ルートなど）では、`backup/` が連携先から見える場所にできる。
 
 ## セキュリティの観点
 
-- パスは「疑わしい表記は一律に拒否」（`..`、先頭 `/`、`.`、空要素、`\`、NUL、予約接頭辞）し、作成時と操作時の 2 回検証、さらに実パスで領域内を確認する多重の防御。
-- 拒否の文に実パスや使ってよい機能ID の一覧を出さない（共用領域）。事例の HTTP 応答にも実パスを出さない。
+- パスは「疑わしい表記は一律に拒否」（`..`、先頭 `/`、`.`、空要素、`\`、NUL、予約接頭辞）し、作成時と操作時の 2 回検証、さらに実パスで領域内を確認する多重の防御。退避も同じ経路（`requireDirect`、`PathGuard`）を通せば、この防御を保てる。
+- 拒否の文に実パスや使ってよい機能ID・ほかの実行識別名の一覧を出さない。事例の HTTP 応答にも実パスを出さない。
+- 領域の中のリンクが領域内の別の場所を指す場合、`resolveFollowing` はリンクをたどる。退避でディレクトリを歩くときにリンクをたどると、同じファイルを 2 回扱ったり、退避先 `backup/` の中に入り込んだりしうる。
 - 機能ID の決定（認証）は利用側の責務で、事例は URL の接頭辞から決める（認証なし）。
