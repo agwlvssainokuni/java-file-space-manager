@@ -2136,3 +2136,120 @@
 **Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
 
 ---
+
+## Stage Output Amended
+**Timestamp**: 2026-12-10T15:22:38Z
+**Event**: STAGE_OUTPUT_AMENDED
+**Stage**: functional-design
+**Validation Basis**: {"graphContract":"sha256:9bcda5bd8a06c0847db3e05cd9c841a992450b498f36fead53d3737b78517a4e","inputs":[{"artifact":"components","contentHash":"sha256:d4800005f5a0a54609396def980d2da4736056a8fbe6004aa57bc3d79942d07a","instanceCount":1,"presentCount":0,"producer":"domain-design","required":true,"structureHash":"sha256:27d586af06c8ba551c6dd109d7ce3fd8c59e39d7bd8e90080b888f3cb1113254"},{"artifact":"requirements","contentHash":"sha256:610b9dfe50279e7cc6553160daa1c9d10bd6bbe2bd95723f6c936018228bef40","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:99e251b65c7aa62485323c0209ae4508897e7af99f89d872f05001c92aa90100"},{"artifact":"unit-of-work","contentHash":"sha256:62117b97696db9ae6526c4174f59168b77c58cddc01527d2713d9ba9644be291","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:c4553d28a0ce036516def048625c02bdcc007a87aec359c978c428197ceb89a8"}],"outputs":[{"artifact":"entities","contentHash":"sha256:320e08f072a2bd5109da5ac00cf08b8a0029ee6bc268cc1d1fb867b82e948e47","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:ef05dc262a804ddae504bb3f30ba5c4785362d896ee364b2625491680bba498d"},{"artifact":"functional-spec","contentHash":"sha256:120694400b1536e0ef099fbe26408ea12457ee7d83e000cc5d576c2562d1a1b4","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:aafd6947c4b031bc3ceb7f36f01802482099423b5947ded8b66408920f86ad71"},{"artifact":"rules","contentHash":"sha256:bf7c422540399cc0307a7ab92159972f40b409b97135045b70388929d6d606d8","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:5a040c4e1c706501eafb192e9164d0324cd20599e2b307077060c5d23441b2c4"},{"artifact":"traceability","contentHash":"sha256:8320772c7bb92b1e277697c45efd2d82080ede07354447f072a9c6b1bc18661c","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:a7f21efe53245f9e62d4e8b47e8153fe7f3e10632b9514dd9a002c89c06b277b"}],"projectType":"brownfield","schema":3}
+**Message Id**: eacb8ce1
+**Details**: changed before the person's next message after eacb8ce1; receipt renewed
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:23:15Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:23:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-10T15:23:59Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Target**: git add -A && git commit -q -m "AI-DLC: 退避のコード生成の計画とテストの実行方法を書く\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && aidlc engine orchestrate next
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Stage**: code-generation
+**Unit**: stage-level
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-10T15:24:03Z
+**Event**: QUESTION_ASKED
+**Question Id**: dc62ea04
+**Question Type**: plan-approval
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:ddee2a7d082fa488d7df6906160bc2edc399e22e3d518717c0a1d72389eafbdf
+**Stage**: code-generation
+**Ask Id**: 9c4b5823e870d449730d7cf7acbcabbb
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: f9130f37b257072ebbd4554a40a4fdb3e2d4ca6638e48c0ec54eb70feb460884
+**Questions File**: aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/code-generation-questions.md
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T20:20:16Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve Plan"]
+**Message Id**: f5b745bc
+**Open Questions**: dc62ea04
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"7e2d9180e7277ec2"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-10T20:20:16Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: stage:code-generation
+**Intent**: 01a26073-e279-7980-bbf1-16a5d101ece1
+**Directive Epoch**: sha256:0f53db4047d5dca2144ccafb77f5bfb7f74ec504efe9faaaddec40232411db94
+**Run floor**: STAGE_STARTED:2026-12-10T15:22:10Z#1
+**Approval Fingerprint**: sha256:v3:8a78967cc09076c2d7a60f0e85087d93c2d34be3cce1077c17d8d8fcb53a6ccd
+**Questions File**: aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/code-generation-questions.md
+**Questions SHA-256**: 0a82cba0a1e936d4e4fe5bc3ac7d5baa4d94b306726e4fa51e2a638be8affd8b
+**Prompt SHA-256**: 1e55e34f05038fceb0999c87e6751c492a9eb84a30438bb4ecb9845653fe1067
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: f5b745bc
+**Git Name**: agwlvssainokuni
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T20:20:17Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: Approve the code plan?
+**Reply**: Approve Plan
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-10T20:20:49Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-developer-agent
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-10T20:21:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
