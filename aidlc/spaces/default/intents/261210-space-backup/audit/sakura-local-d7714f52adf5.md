@@ -1287,3 +1287,368 @@
 **Review Record Digest**: sha256:34e2e5f1972e8f59766da45668510379e3985a87c6f27067b47a7b3a42654c73
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: b733a5ae
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: b733a5ae
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7292bb7a
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements-analysis-questions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7292bb7a
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements-analysis-questions.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: b86f3a1f
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: b86f3a1f
+**Sensor ID**: required-sections
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/traceability.json
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_FIRED
+**Fire id**: daad256c
+**Sensor ID**: upstream-coverage
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: SENSOR_PASSED
+**Fire id**: daad256c
+**Sensor ID**: upstream-coverage
+**Stage slug**: requirements-analysis
+**Output path**: aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-10T15:13:02Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: requirements-analysis
+**Details**: Re-entering gate after revision
+**Next Stage**: functional-design
+**Brief Digest**: sha256:0d86232a31b5f183d95aa20bf2a7454bfc62e30be65da702491c6aa9e969c5fe
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md=passed; required-sections@aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements-analysis-questions.md=passed; required-sections@aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/traceability.json=passed; upstream-coverage@aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md=passed
+**Open Decisions**: 0
+**Question Id**: 7a2559ce
+**Question Type**: gate
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:6f35f503128324faa32db3a2d3062f226eb8d5a38da4c31835fe3e6d7a22636f
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:13:41Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 6bd223f5
+**Open Questions**: 2420de9a, 88e7c5a6, 1e5d54de, 7a2559ce
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"9f12802c297b9e45","Q2":"45babba9f628f133","Q3":"e722560763e0b621","Consolidated Summary Confirmation":"c45c7de9a98d2f5c"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T15:13:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: 直した Requirements Analysis を確認してください。どう進めますか？\n\nApprove accepts the open review findings R-06 (「次の 2 点を書く」とあるが、箇条書きは 3 点（同時書き込み、サブパスが空の領域、夏時間）ある。件数が合わない。) and R-07 (NFR2 は別のファイルシステムをまたぐ移動を試験の対象に挙げているが、FR2.6...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: GATE_APPROVED
+**Stage**: requirements-analysis
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 6bd223f5
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md","id":"R-06","fingerprint":"sha256:72370f3dea5a1a7619273b4e4c8faaa9480cf8b65a9da50206547c4cdb3627fd","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/requirements-analysis/stage/31c18e21ab6a1b45/1.json","digest":"sha256:34e2e5f1972e8f59766da45668510379e3985a87c6f27067b47a7b3a42654c73"}},{"artifact":"aidlc/spaces/default/intents/261210-space-backup/inception/requirements-analysis/requirements.md","id":"R-07","fingerprint":"sha256:21bce896cd9002340765d2fcbb451363f680786d42d16f261fe39d980d84d0c5","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/requirements-analysis/stage/31c18e21ab6a1b45/1.json","digest":"sha256:34e2e5f1972e8f59766da45668510379e3985a87c6f27067b47a7b3a42654c73"}}]}
+**Brief Digest**: sha256:19f6b50928026348c9326e1d2bdc985d71b05e13f3bd8829b76466b8a564362e
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: STAGE_COMPLETED
+**Stage**: requirements-analysis
+**Validation Basis**: {"graphContract":"sha256:c4154af90e3deb2f1925e8045adcb8169a200644fd7a00c088cf7736290a667f","inputs":[{"artifact":"architecture","contentHash":"sha256:df704b7212fe200f6b5cc438ef7196e9886466481f955293c36cd1e39751f2af","instanceCount":1,"presentCount":1,"producer":"reverse-engineering","required":false,"structureHash":"sha256:030402936baa88f844ceaf1188f1d23afe45ff00bd8a426eb4554a031d809291"},{"artifact":"business-overview","contentHash":"sha256:59923ab367372580ef73968aae11c056eba040f8f746c77d01d7a82455674149","instanceCount":1,"presentCount":1,"producer":"reverse-engineering","required":false,"structureHash":"sha256:07a735c37b9488076daf7d43f2362a08b33d86961af180b60e019dbedc5c5fb6"},{"artifact":"code-structure","contentHash":"sha256:24bdb805e29ed5d0715b47825545cf7e960c53ec292d289806fd82d2ba90b3f9","instanceCount":1,"presentCount":1,"producer":"reverse-engineering","required":false,"structureHash":"sha256:8750f741ab37339d56413e1f0461a9890f85d99c21be8506948bcfbae2d3a2b4"}],"outputs":[{"artifact":"requirements-analysis-questions","contentHash":"sha256:2f6f22df5c6860375792bf2803816e68aac9b6da04ffcfd86fc7158990b5f2b2","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:dcf021c992fcc74665fb5772a85904bfdc5f2ab4cf3e801f7e16523d9d0ca3a2"},{"artifact":"requirements","contentHash":"sha256:610b9dfe50279e7cc6553160daa1c9d10bd6bbe2bd95723f6c936018228bef40","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:99e251b65c7aa62485323c0209ae4508897e7af99f89d872f05001c92aa90100"},{"artifact":"traceability","contentHash":"sha256:815ff980eddaaec1e44130baeb6d5e880cc97b0f7a817a984c22149d697884b6","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":false,"structureHash":"sha256:c59296f7c43357d586ea2488dd9e725944d9ff0021d91e693c3da0872e519dc8"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Requirements Analysis approved by gate
+**Tokens In**: 90
+**Tokens Out**: 42471
+**Cache Read**: 10128103
+**Cache Write**: 228736
+**Cost USD**: 4.02
+**By Model**: opus-5-5=3.65; sonnet-5-5=0.36
+**By Agent**: main=3.65; aidlc-product-lead-agent=0.36
+**Tokens By Model**: opus-5-5=76/36.3k/9.8M/120.6k; sonnet-5-5=14/6.1k/318.1k/108.1k
+**Tokens By Agent**: main=76/36.3k/9.8M/120.6k; aidlc-product-lead-agent=14/6.1k/318.1k/108.1k
+
+---
+
+## Phase Completion
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: PHASE_COMPLETED
+**From phase**: inception
+**To phase**: construction
+**Stages completed**: 5
+
+---
+
+## Phase Verification
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: PHASE_VERIFIED
+**Phase boundary**: inception → construction
+
+---
+
+## Phase Start
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: PHASE_STARTED
+**Phase**: construction
+**Scope**: refactor
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-10T15:13:44Z
+**Event**: STAGE_STARTED
+**Stage**: functional-design
+**Agent**: aidlc-architect-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:14:58Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T15:15:00Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1, Q2, Q3
+**Options**: Q1: A/B/X; Q2: A/B/C/X; Q3: A/B/X
+**Question Id**: e8d1f08b
+**Question Type**: stage-question
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:e7ca0422c864572e91432ce848c51d5407efc67f7cea34dc8e588f660f7633de
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:15:44Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 既存の使い分けに合わせる","A. 接頭辞 batch を足す","A. 201 と本文"]
+**Message Id**: 769ebe84
+**Open Questions**: e8d1f08b
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md","entries":{"Q1":"eb2888dc6e48fe8d","Q2":"5df3b93675a688d1","Q3":"c415a898109fd69f"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T15:15:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: [開発] Q1. 例外の型をどうしますか？（A の内訳：一時領域を渡したときは SpaceAccessDeniedException。退避先が既にあるとき・backup がディレクトリでないとき・移している途中の失敗は SpaceIoException）
+**Reply**: A. 既存の使い分けに合わせる
+**Options**: ["A. 既存の使い分けに合わせる","B. 一時領域だけ引数の誤り"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T15:15:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: [プロダクト] Q2. 事例の実行領域は、Web の接頭辞を持たない func-batch のものだけです。今のままでは Web から退避できる実行領域がありません。どう見せますか？
+**Reply**: A. 接頭辞 batch を足す
+**Options**: ["A. 接頭辞 batch を足す","B. func-ingest に実行領域を足す","C. 403 だけ示す"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T15:15:44Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: [プロダクト] Q3. 事例の退避の API の応答をどうしますか？
+**Reply**: A. 201 と本文
+**Options**: ["A. 201 と本文","B. 201 と Location"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-10T15:15:47Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A; Q2: A; Q3: A
+**Person Reply**: A. 既存の使い分けに合わせる\nA. 接頭辞 batch を足す\nA. 201 と本文
+**Message Id**: 769ebe84
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-10T15:15:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-10T15:16:00Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md
+**Question Id**: 28ff3a41
+**Question Type**: summary-confirmation
+**Question Chat**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question Shows**: sha256:ab0c1e7d21cea1d9dfc548fa107da222db4162c0013466ad9bd19fcb6d7bbd62
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:17:01Z
+**Event**: HUMAN_TURN
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 20666267
+**Open Questions**: e8d1f08b, 28ff3a41
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md","entries":{"Q1":"eb2888dc6e48fe8d","Q2":"5df3b93675a688d1","Q3":"c415a898109fd69f","Consolidated Summary Confirmation":"fbf56d93c7df0b4b"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T15:17:01Z
+**Event**: QUESTION_REPLIED
+**Session**: 4992d0f5-c443-42e4-93a0-13fca0247018
+**Question**: この内容で機能設計を書いてよいですか？
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-10T15:17:06Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: functional-design
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-design-questions.md
+**Questions SHA-256**: e8794be0258d28dd1ec6dd47f9ef045a24246f563715b168a1596e74b58f9753
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 20666267
+**Person Reply**: Looks correct
+**Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:17:38Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+**Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:18:55Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+**Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:19:37Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+**Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-10T15:19:52Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261210-space-backup/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+**Summary Authorization Id**: 6776e75822c6d89d8e8d5b57636891f02adae3ec36d83819b758689e730f629d
+
+---
