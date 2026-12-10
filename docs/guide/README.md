@@ -20,8 +20,9 @@
    - [同じ機能のバッチを並行に動かす](recipes/run-space.md)
    - [他の機能の領域を一覧する](recipes/list-other.md)
    - [ディレクトリごとコピー・移動する、別のマウントへ移動する](recipes/tree-and-mount.md)
+   - [領域の中身を退避する](recipes/backup.md)
 4. [うまくいかないとき](troubleshooting.md)：例外ごとの、よくある原因と直し方。
-5. [運用で気をつけること](operations.md)：残骸の掃除、同時の書き込み、スレッドを分けるとき。
+5. [運用で気をつけること](operations.md)：残骸の掃除、退避、同時の書き込み、スレッドを分けるとき。
 
 ## このガイドで使う例
 

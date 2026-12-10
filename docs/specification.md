@@ -188,6 +188,7 @@ public interface FileSpaceManager extends AutoCloseable {
     void delete(SpacePath target);
     void copy(SpacePath source, SpacePath target);
     void move(SpacePath source, SpacePath target);
+    SpacePath backup(Space space);
     @Override
     void close();                       // チェック例外を宣言しない
 }
@@ -218,7 +219,7 @@ public class SpaceIoException extends SpaceException {
 }
 ```
 
-`FileSpaces` に公開コンストラクタはない。`FileSpaceManager` の実装クラスは公開しない。実装は、アトミックな移動やハードリンクの作成をテストで差し替えるための差し替え口をパッケージ内に持ってよい（公開 API ではない）。
+`FileSpaces` に公開コンストラクタはない。`FileSpaceManager` の実装クラスは公開しない。実装は、アトミックな移動やハードリンクの作成、退避（`backup`）の時刻を取る時計をテストで差し替えるための差し替え口をパッケージ内に持ってよい（公開 API ではない）。利用側から時計やタイムゾーンを選ぶ方法はない。
 
 ### 3.2 パッケージ `cherry.filespace.config`
 
@@ -445,6 +446,14 @@ public record FileSpacesConfig(
 * 動作：7.8 による。
 * 例外：`copy` と同じ。加えて、送信元が領域ルートなら `SpaceAccessDeniedException`。
 
+`SpacePath backup(Space space)`
+
+* 権限：5.10 の判定。自領域（一時領域を除く）だけ。許可ルールは見ない。
+* 動作：7.12 による。領域の中身を、領域ルートの直下の `backup/<日時>` へ同じ相対パスで移す。ディレクトリは元にも残す。
+* 事後条件：成功すれば、元にはディレクトリと、退避しないもの（ルートの直下の `backup`、予約接頭辞で始まる名前）だけが残る。
+* 戻り値：退避先を指す `SpacePath`（`space.path("backup/<日時>")`。`toString()` は `<領域ID>:/backup/<日時>`）。
+* 例外：閉じている、一時領域、自領域でない、設定にない領域なら `SpaceAccessDeniedException`。`space` が null なら `NullPointerException`。ルートの直下の `backup` がディレクトリでない（原因 `NotDirectoryException`）、退避先が既にある（原因 `FileAlreadyExistsException`）、`backup` や退避先を作れない、移している途中で失敗した場合は `SpaceIoException`。
+
 `void close()`
 
 * 動作：7.10 による。2 回目以降は何もしない。
@@ -585,6 +594,7 @@ public record FileSpacesConfig(
 | `listFiles` | 可 | 可 | 可 | 可 | 条件付き可（5.4） | 不可 | 不可 | 不可 |
 | `newInputStream` / `readAllBytes` / `newOutputStream` / `write` / `createDirectories` / `delete` | 可 | 可 | 可 | 可 | 不可 | 不可 | 不可 | 不可 |
 | `copy` / `move` の送信元・送信先 | 可 | 可 | 可 | 可 | 条件付き可（5.5） | 不可 | 不可 | 不可 |
+| `backup` | 可 | 不可 | 可 | 可 | 不可 | 不可 | 不可 | 不可 |
 
 * 「自分の実行領域」は、5.1 で自領域になる実行領域である。「同じ機能ID の別の実行の実行領域」は、持ち主が現在の機能ID でありながら自領域でない実行領域（別の実行識別名、または無効な実行識別名を束縛したとき、設定にない組のとき）である。
 * 権限があっても、パスと境界の検査（第 6 章）は領域の種類によらず同じく行う。
@@ -688,7 +698,7 @@ public record FileSpacesConfig(
 
 ### 5.7 閉じたインスタンス
 
-`close()` の後は、`createTempSpace`・`currentSpace`・`space`・`sharedSpace`・`currentRunSpace`・`runSpace`・`listFiles`・読み書き・`createDirectories`・`delete`・`copy`・`move` のすべてが、ほかのどの検査よりも先に `SpaceAccessDeniedException` になる（`write` は `data` の null 検査だけが先に行われる）。`close()` 自身は何もしない。
+`close()` の後は、`createTempSpace`・`currentSpace`・`space`・`sharedSpace`・`currentRunSpace`・`runSpace`・`listFiles`・読み書き・`createDirectories`・`delete`・`copy`・`move`・`backup` のすべてが、ほかのどの検査よりも先に `SpaceAccessDeniedException` になる（`write` は `data` の null 検査だけが先に行われる）。`close()` 自身は何もしない。
 
 ### 5.8 共用領域の拒否の文
 
@@ -713,6 +723,32 @@ copy / move ではこの文の後ろに `: <送信元> -> <送信先>`（`SpaceP
 | 同じ機能ID の別の実行の実行領域（copy / move の ①''） | `実行領域 <ID> は自分の実行の領域ではないため使えません: <送信元> -> <送信先>` |
 | 設定にない組（`runSpace`・`currentRunSpace`、操作で領域ルートを引くとき） | `設定にない実行領域です: <機能ID>/<実行識別名>` |
 | 他の機能ID の実行領域への直接操作 | `自領域ではないため操作できません: <対象>`（機能ID領域と同じ） |
+
+### 5.10 退避の判定
+
+`backup(space)` は、ファイルシステムに触れる前に次の順に判定し、最初に結論が出たところで終える。どこで拒否しても、何も作らず何も移さない。
+
+| 手順 | 条件 | 結論 |
+|---|---|---|
+| 1 | 閉じている | `SpaceAccessDeniedException`（5.7） |
+| 2 | `space` が null | `NullPointerException` |
+| 3 | 一時領域（払い出したものを含む） | `SpaceAccessDeniedException` |
+| 4 | 自領域（5.1）でない | `SpaceAccessDeniedException`（文は下の表） |
+| 5 | 領域ルートを引けない（設定にない機能ID・共用領域・実行領域の組） | `SpaceAccessDeniedException` |
+| ― | それ以外 | 許可。7.12 の退避に進む |
+
+* 判定は直接操作と同じで、許可ルール（`TransferRule`）は見ない。他の機能ID の機能ID領域・実行領域は、許可ルールがあっても退避できない。
+* 実行識別名を束縛していない処理は、現在の機能ID のすべての実行領域を退避できる。実行識別名を束縛した処理は、その実行の実行領域だけを退避できる。
+* 設定にない領域は 4 で自領域にならないので、ふつうは 4 で拒否する。5 は多重の防御である。
+
+拒否の文は次のとおり。実際のパスは書かない。
+
+| 状況 | 文 |
+|---|---|
+| 一時領域 | `一時領域は退避できません: <一時領域の ID>` |
+| 自領域でない共用領域 | 5.8 の文 |
+| 同じ機能ID の別の実行の実行領域（設定にない実行識別名の組を含む） | `実行領域 <ID> は自分の実行の領域ではないため使えません` |
+| それ以外の自領域でない領域 | `自領域ではないため退避できません: <領域ID>` |
 
 ---
 
@@ -959,6 +995,61 @@ copy / move ではこの文の後ろに `: <送信元> -> <送信先>`（`SpaceP
 | `a..b` | `b` | `a.` |
 | （領域ルート） | （空） | （空） |
 
+### 7.12 `backup`
+
+**対象と退避先**
+
+* 対象は 5.10 の判定を通った領域（機能ID領域・共用領域・実行領域）である。
+* 退避先は、領域ルートの直下の `backup/<日時>` である。`<日時>` は、退避を始めたときの時刻をサーバーの既定のタイムゾーンで `yyyy-MM-dd_HHmmssSSS` の形にしたもの（年 4 桁、月日時分秒 2 桁、ミリ秒 3 桁。0 埋め。例 `2026-12-10_153012345`）。時刻は 1 回の退避で 1 回だけ取る。
+* `backup` は普通のディレクトリである。一覧・読み取り・書き込み・削除・copy・move などのほかの操作は、`backup` とその配下をほかのディレクトリと同じに扱う。
+
+**準備**（ここで失敗した場合は、項目を 1 つも移していない）
+
+1. 領域ルートの直下の `backup` を、リンクをたどらずに調べる。ディレクトリでないもの（ファイル・シンボリックリンク・特殊ファイル）があれば `SpaceIoException`（原因 `NotDirectoryException`）。シンボリックリンクの `backup` はたどらない。
+2. `backup` がなければ、ディレクトリとして作る。作ろうとしたときに別の主体が先に作っていた場合は、1 の検査をし直し、ディレクトリならそれを使う。作れなければ `SpaceIoException`。
+3. 時計から時刻を取り、`<日時>` を決める。
+4. 退避先 `backup/<日時>` を「なければ作る」1 回の操作で作る（確認と作成を分けない）。既にあれば `SpaceIoException`（原因 `FileAlreadyExistsException`）。作れなければ `SpaceIoException`。
+
+**移し方**
+
+領域ルートの配下を、シンボリックリンクをたどらずに深さ優先で歩き、各項目を退避先の同じ相対パスへ写す。歩く順番は決めない（結果は順番によらない）。
+
+| 項目 | 扱い |
+|---|---|
+| ルートの直下の `backup` | 移さず、中にも入らない |
+| 名前が予約接頭辞で始まる項目（どの階層でも。大文字小文字を区別しない） | 移さず、元に残す。ディレクトリなら中にも入らない |
+| ディレクトリ | 元に残し、退避先の同じ相対パスにディレクトリを作ってから中に入る。中が空のディレクトリも作る。作るディレクトリは既定の属性で作り、元の権限・更新時刻は引き継がない |
+| 通常のファイル | その項目を移す |
+| シンボリックリンク | リンクそのものを移す。リンク先のディレクトリの中には入らず、リンク先には触れない |
+| 特殊ファイル（FIFO など） | その項目を移す。中身は開かない |
+| `SpacePath` で表せない名前の項目（6.1 の規則に違反する名前。バックスラッシュを含む名前など） | その項目を移す。名前の検査はしない |
+
+* ルートより下の階層にある `backup` という名前のディレクトリ（例 `IN/backup`）は、普通のディレクトリとして扱う。
+* 名前が `.` で始まる項目も、ほかの項目と同じに扱う。
+* 退避の後、元の場所には、ディレクトリ（空になったもの）と、ルートの直下の `backup`、予約接頭辞で始まる名前の項目だけが残る。
+* 退避の対象が 1 つもない領域でも、空の退避先を作って返す。
+
+**別のファイルシステム**
+
+ディレクトリ以外の項目は、まずアトミックな移動（`ATOMIC_MOVE`）で移す。`AtomicMoveNotSupportedException` の場合だけ、次のとおり切り替える。
+
+| 項目 | 扱い |
+|---|---|
+| `SpacePath` で表せない名前の項目 | 失敗（原因 `FileSystemException`） |
+| 通常のファイル | 7.7 の「コピーと付け替え」で退避先へコピーし（書きかけを見せない）、その後に元を削除する |
+| シンボリックリンク | 退避先に、元と同じリンク先を指すリンクを作り、その後に元のリンクを削除する。リンク先は読まない |
+| 特殊ファイル | 失敗（原因 `FileSystemException`） |
+
+**途中の失敗**
+
+* 退避先を作った後に失敗した場合（ディレクトリを作れない、移せない、歩けない、別のファイルシステムで移せない種類だった）は、そこで止め、残りの項目には触れない。それまでに移した項目は戻さない。作った退避先とその中のディレクトリも消さない。
+* 例外は `SpaceIoException` で、文は `退避の途中で失敗しました。移した分は元に戻していません。退避先: <退避先の SpacePath>`。原因には失敗した操作の `IOException` を付ける。
+* 通常のファイルのコピーは済んだが元を削除できなかった場合は、その項目が退避先と元の両方に残る。
+
+**排他**
+
+* 基盤はロックを取らない。退避の最中に別の主体が領域に書き込んだものが、退避されるか元に残るかはタイミングによる。
+
 ---
 
 ## 8. 例外体系
@@ -976,13 +1067,13 @@ NullPointerException                 null の引数（一部）
 | 例外 | 使う場面 |
 |---|---|
 | `InvalidSpacePathException` | 相対パスが 6.1 の規則に違反（`Space#path`、`SpacePath#of` / `#resolve`、`SpacePathSupport#validate`、受け取った `SpacePath` の再検証）。末尾の要素が `.` / `..` の検証を経ない `SpacePath`（6.6）。copy / move の送信先が送信元自身またはその配下 |
-| `SpaceAccessDeniedException` | 自領域でない・許可ルールがない・使ってよくない共用領域・同じ機能ID の別の実行の実行領域（第 5 章）。リンクなどによる領域外への到達、リンク先のないリンク（6.2）。領域ルートの削除・move・書き込み（6.7）。閉じたインスタンスの操作。設定にない機能ID・共用領域・実行領域の組、払い出していない一時領域。`@temp` が設定されていないときの `createTempSpace()`。機能ID が無効なときの `currentSpace()`。機能ID が無効、実行識別名が束縛されていない、または組が設定にないときの `currentRunSpace()`。通常のファイルでない対象の読み書き（6.4）。copy / move の送信元自体やその配下のシンボリックリンク、配下の予約接頭辞の名前 |
-| `SpaceIoException` | I/O エラー。存在しない対象、既にある送信先・書き込み先、ディレクトリでない対象の一覧、`readAllBytes` の上限の超過、copy の配下の特殊ファイル、`close()` での一時領域の削除の失敗、初期化時にルートを作れない・実パスを解決できない場合 |
+| `SpaceAccessDeniedException` | 自領域でない・許可ルールがない・使ってよくない共用領域・同じ機能ID の別の実行の実行領域（第 5 章）。リンクなどによる領域外への到達、リンク先のないリンク（6.2）。領域ルートの削除・move・書き込み（6.7）。閉じたインスタンスの操作。設定にない機能ID・共用領域・実行領域の組、払い出していない一時領域。`@temp` が設定されていないときの `createTempSpace()`。機能ID が無効なときの `currentSpace()`。機能ID が無効、実行識別名が束縛されていない、または組が設定にないときの `currentRunSpace()`。通常のファイルでない対象の読み書き（6.4）。copy / move の送信元自体やその配下のシンボリックリンク、配下の予約接頭辞の名前。一時領域・自領域でない領域の `backup`（5.10） |
+| `SpaceIoException` | I/O エラー。存在しない対象、既にある送信先・書き込み先、ディレクトリでない対象の一覧、`readAllBytes` の上限の超過、copy の配下の特殊ファイル、`close()` での一時領域の削除の失敗、初期化時にルートを作れない・実パスを解決できない場合。`backup` の、ディレクトリでない `backup`・既にある退避先・途中の失敗（7.12） |
 | `IllegalArgumentException` | 第 4 章の設定の不正。初期化時の基底ディレクトリの不在、領域ルートが基底ディレクトリの外、領域ルートの重なり。値の record の空文字の ID、`SpaceEntry` の負の大きさ |
-| `NullPointerException` | `write` の `data`、`SpacePath` 引数そのもの、`SpacePath.of` / `root` の `space`、領域の record の null の ID（`RunSpace` の `functionId` / `runName` を含む）、`SharedSpaceDefinition` の `id` / `functionIds`、`SpaceIoException` の `cause`、`TransferPolicy#from` / `#allows` の null |
+| `NullPointerException` | `write` の `data`、`SpacePath` 引数そのもの、`backup` の `space`、`SpacePath.of` / `root` の `space`、領域の record の null の ID（`RunSpace` の `functionId` / `runName` を含む）、`SharedSpaceDefinition` の `id` / `functionIds`、`SpaceIoException` の `cause`、`TransferPolicy#from` / `#allows` の null |
 
 * `SpaceIoException#getCause()` の戻り値の型は `IOException` で、null にならない。I/O の失敗でない拒否（`readAllBytes` の上限の超過など）でも、理由を書いた `IOException` を原因に付ける。
-* 例外の文には `SpacePath#toString()` の形（`<領域ID>:/<相対パス>`）で対象を書く。共用領域の拒否の文は 5.8、実行領域の拒否の文は 5.9 による。
+* 例外の文には `SpacePath#toString()` の形（`<領域ID>:/<相対パス>`）で対象を書く。共用領域の拒否の文は 5.8、実行領域の拒否の文は 5.9、退避の拒否の文は 5.10 による。
 
 ---
 
@@ -1214,6 +1305,28 @@ NullPointerException                 null の引数（一部）
 1. 実行時の依存は JSpecify だけである。
 2. `NO_DIRECT_FILE_ACCESS` は、9.5 の禁止する型の使用（`Files`、`File`、`FileInputStream`、`FileChannel`、`FileSystems`、`FileSystemProvider` など）、`File` 型の引数、`Path#toFile`・`Path#toRealPath` の呼び出しを違反として報告し、その詳細にクラス名と API 名が出る。`Path.of` と `Path#resolve` だけを使うクラスでは違反にならない。
 3. 基盤の本体のクラスと、ルールのクラス自身に当てると、違反は 0 件である。
+
+### 10.11 退避
+
+時計を固定した時刻（例：`Asia/Tokyo` の 2026-12-10 15:30:12.345）に差し替えて確かめる。
+
+1. `backup(currentSpace())` は、領域の中のファイルを `backup/2026-12-10_153012345/` の下へ同じ相対パスで移し、`FUNC_INGEST:/backup/2026-12-10_153012345` を指す `SpacePath` を返す。入れ子のディレクトリと空のディレクトリは、退避先に作られ、元にも残る。
+2. 名前が `.` で始まるファイル・ディレクトリも移る。
+3. シンボリックリンクはリンクそのものが移り、リンク先（ファイル・ディレクトリ）は変わらない。FIFO と、バックスラッシュを含む名前のファイルも、その項目そのものが移る。
+4. ルートの直下の `backup` とその配下は移らない。`IN/backup` は普通のディレクトリとして移る。
+5. 予約接頭辞で始まる名前の項目（どの階層でも、大文字小文字を問わず）は移らず、元に残る。
+6. 中身のない領域でも、空の退避先を作って返す。
+7. 退避先は、既存の `listFiles`・`readAllBytes`・`delete` で一覧・読み取り・削除できる。
+8. サブパスが空文字の機能ID領域、使ってよい共用領域、自分の実行領域を退避できる。機能ID だけを束縛した処理は、その機能ID のすべての実行領域を退避できる。
+9. 他の機能ID の機能ID領域と実行領域は、許可ルールがあっても `SpaceAccessDeniedException` になる。使ってよくない共用領域（5.8 の文）、同じ機能ID の別の実行の実行領域（5.10 の文）、設定にない機能ID・共用領域・実行領域の組、機能ID の束縛なしも `SpaceAccessDeniedException` になる。いずれも `backup` は作られず、中身は変わらず、文に実際のパスを含まない。
+10. 一時領域は、払い出したものでも、払い出していないものでも `SpaceAccessDeniedException` になり、中身は変わらない。
+11. 閉じたインスタンスでは、`backup(null)` も `SpaceAccessDeniedException` になる。閉じていなければ `backup(null)` は `NullPointerException` になる。
+12. 時計の時刻は 0 埋めの形になり（UTC の 2027-01-02 03:04:05.006 は `2027-01-02_030405006`）、時計のタイムゾーンで表される（同じ時刻の `Asia/Tokyo` は `2027-01-02_120405006`）。
+13. 同じ時刻の 2 回目の退避は `SpaceIoException`（原因 `FileAlreadyExistsException`、文に退避先）になり、何も移さない。
+14. ルートの直下の `backup` がファイル、またはシンボリックリンクなら `SpaceIoException`（原因 `NotDirectoryException`）になり、何も作らず何も移さない。リンク先にも何も作られない。
+15. 2 件目の項目でアトミックな移動が `IOException` で失敗すると、`SpaceIoException`（文は 7.12 の途中の失敗の文、原因はその `IOException`）になる。1 件目は退避先に残り、残りの項目は元にある。
+16. アトミックな移動ができない場合、通常のファイルはコピーしてから元が削除され、退避先に予約接頭辞で始まるものは残らない。シンボリックリンクは同じリンク先のリンクとして作り直され、元のリンクは削除される。FIFO とバックスラッシュを含む名前のファイルは `SpaceIoException`（原因 `FileSystemException`）になり、元に残る。
+17. 退避先に作るディレクトリは、元のディレクトリの権限と更新時刻を引き継がない。
 
 ---
 

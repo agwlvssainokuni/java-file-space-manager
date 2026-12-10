@@ -35,7 +35,7 @@ dependencies {
 | `BaseDirectoryInitializer` | 基底ディレクトリを、なければ作る |
 | `FileSpacesConfiguration` | 設定の検査、基盤の設定の組み立て、`FileSpaces` の Bean |
 | `FunctionIdFilter` | URL の接頭辞から機能ID を決めて束縛する |
-| `FileController` | 4 つのエンドポイントと、共用領域の 3 つのエンドポイントと、実行領域へ送る・受け取る 2 つのエンドポイント |
+| `FileController` | 4 つのエンドポイントと、共用領域の 3 つのエンドポイントと、実行領域へ送る・受け取る 2 つのエンドポイントと、領域を退避する 3 つのエンドポイント |
 | `ApiExceptionHandler` | 例外を `ProblemDetail` に変える |
 
 ## 動かし方
@@ -60,11 +60,12 @@ sample:
   spaces:                                 # 機能ID の領域（機能ID: サブパス）
     func-ingest: functions/ingest
     func-report: functions/report
-    func-batch: functions/batch           # バッチの機能ID（URL の接頭辞は持たない）
+    func-batch: functions/batch           # バッチの機能ID
   temp-space: temp                        # 一時領域のサブパス
   prefixes:                               # URL の接頭辞: 機能ID
     ingest: func-ingest
     report: func-report
+    batch: func-batch                     # 運用の担当がバッチの実行領域を退避するときに使う
   allowed-extensions: [csv, txt]          # 取り込み（imports）で許す拡張子
   shared-spaces:                          # 共用領域（共用領域の ID: サブパスと使ってよい機能ID）
     exchange:
@@ -90,6 +91,7 @@ sample:
 - 共用領域（`shared-spaces`）は、基底ディレクトリ `app` の中に置きます。`function-ids` に書いた機能ID の処理だけが使えます。この事例では `func-ingest` だけに許可しているので、`/ingest/shared/exchange/...` は使え、`/report/shared/exchange/...` は 403 になります。`sub-path` を省いた場合、`function-ids` が空の場合、`function-ids` に `spaces` にない機能ID を書いた場合は、基盤の設定の検査で起動に失敗します。
 - 実行領域（`run-spaces`）は、同じ機能ID のバッチを並行に動かすときの、実行ごとの置き場です。基底ディレクトリ `app` の中に置きます。`function-id` には `spaces` にある機能ID を、`run-name` には `/` を含まない実行識別名を書きます。どれかを省いた場合、`function-id` が `spaces` にない場合、同じ組を 2 つ書いた場合は、基盤の設定の検査で起動に失敗します。
 - 許可ルール（`transfers`）には、機能ID どうしの copy / move を書きます。`actions` は `copy`・`move` です。実行領域とのやり取りは、持ち主の機能ID（`func-batch`）のルールで判定するので、実行領域の ID（`func-batch/run-1`）は書けません。この事例では、`func-ingest` から `func-batch` の実行領域へ送り、`func-batch` の実行領域から `func-report` へ受け取れるようにしています。
+- 接頭辞 `batch` は、運用の担当が Web から、次の実行の前にバッチの実行領域を退避する場面（`POST /batch/runs/func-batch/run-1/backup`）のためのものです。Web の処理は機能ID だけを束縛するので、`func-batch` のすべての実行領域（`run-1`・`run-2`）が自領域になります。
 - `allowed-extensions` は、大文字や先頭のドットを含めて書いても（`CSV`、`.txt`）、小文字・ドットなしにそろえて扱います。取り込みの拡張子も、大文字と小文字を区別せずに比べます。
 - 領域はすべて基底ディレクトリ `app`（基盤が必須とするもの）の中に置きます。領域どうしのサブパスは重ならないようにします。
 - 起動時に次のことを検査します。満たさなければ、理由が分かるメッセージで起動に失敗します。
@@ -114,6 +116,9 @@ sample:
 | `GET /{p}/shared/{sharedId}/files?dir=...` | 共用領域の中を一覧する | 200 |
 | `POST /{p}/runs/{functionId}/{runName}/send/{path}` | 自分の機能ID の領域の `{path}` を、実行領域の同じ `{path}` へ copy する（送る） | 201 |
 | `POST /{p}/runs/{functionId}/{runName}/receive/{path}` | 実行領域の `{path}` を、自分の機能ID の領域の同じ `{path}` へ copy する（受け取る） | 201 |
+| `POST /{p}/backup` | 自分の機能ID の領域の中身を `backup/<日時>/` へ退避する（本文 `{"backup": "backup/<日時>"}`） | 201 |
+| `POST /{p}/shared/{sharedId}/backup` | 共用領域の中身を退避する | 201 |
+| `POST /{p}/runs/{functionId}/{runName}/backup` | 実行領域の中身を退避する（自分の機能ID の実行領域だけ） | 201 |
 
 ```bash
 # 書く・読む・一覧する
@@ -158,7 +163,29 @@ curl http://localhost:8080/report/files/in/data.csv
 # ルールのない向き（report から送る、ingest が受け取る）は 403、設定にない実行領域は 404
 curl -X POST http://localhost:8080/report/runs/func-batch/run-1/send/in/data.csv
 curl -X POST http://localhost:8080/ingest/runs/func-batch/run-9/send/in/data.csv
+
+# 自分の機能ID の領域を退避する。ファイルは backup/<日時>/ の下へ同じ相対パスで移り、ディレクトリは残る
+curl -X POST http://localhost:8080/ingest/backup
+# → {"backup":"backup/2026-12-10_153012345"}
+curl http://localhost:8080/ingest/files/backup/2026-12-10_153012345/a/b/c.txt
+
+# 共用領域を退避する（使ってよくない report からは 403）
+curl -X POST http://localhost:8080/ingest/shared/exchange/backup
+curl -X POST http://localhost:8080/report/shared/exchange/backup
+
+# 運用の担当が、次の実行の前に func-batch の実行領域を退避する（他の機能ID の ingest からは、許可ルールがあっても 403）
+curl -X POST http://localhost:8080/batch/runs/func-batch/run-1/backup
+curl -X POST http://localhost:8080/ingest/runs/func-batch/run-1/backup
 ```
+
+### 退避のエンドポイント
+
+退避のエンドポイントは、基盤の `FileSpaceManager#backup` を呼び、成功すれば 201 と、退避先の領域のルートからの相対パス（`{"backup": "backup/<日時>"}`）を返します。`<日時>` は `yyyy-MM-dd_HHmmssSSS` の形です。
+
+- 共用領域・実行領域のハンドルの取り方（設定にないものは 404）は、ほかのエンドポイントと同じです。
+- 退避できるのは自領域だけです。他の機能ID の実行領域と、使ってよくない共用領域は 403 になります。許可ルール（`transfers`）は見ません。
+- 同じミリ秒に 2 回退避すると 409（退避先が既にある）、領域の直下の `backup` がディレクトリでなければ 400 になります。
+- 移している途中で失敗した場合の状態コードは、原因の例外の型で決まります（移している最中に別の処理が項目を消せば 404 など）。500 とは限りません。どの場合も、移した分は元に戻しません。
 
 ### 実行領域の 404 と 403
 
@@ -178,7 +205,7 @@ curl -X POST http://localhost:8080/ingest/runs/func-batch/run-9/send/in/data.csv
 |---|---|
 | `InvalidSpacePathException`（`..` を含むパスなど） | 400 |
 | 許していない拡張子、拡張子がない（取り込み） | 400 |
-| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合、使ってよくない共用領域を操作した場合、許可ルールのない実行領域との copy など） | 403 |
+| `SpaceAccessDeniedException`（ディレクトリを `GET` した場合、使ってよくない共用領域を操作した場合、許可ルールのない実行領域との copy、自領域でない領域の退避など） | 403 |
 | 設定にない共用領域（共用領域のエンドポイント）、設定にない実行領域（実行領域のエンドポイント） | 404 |
 | `SpaceIoException` のうち、原因が「ファイルがない」 | 404 |
 | `SpaceIoException` のうち、原因が「既にある」 | 409 |
@@ -226,6 +253,7 @@ curl -X POST http://localhost:8080/ingest/runs/func-batch/run-9/send/in/data.csv
 | `FileApiIntegrationTest` | 4 つのエンドポイント、機能ID ごとの分離、400・403・404・409、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
 | `SharedSpaceApiIntegrationTest` | 共用領域の 3 つのエンドポイント、許可された側の読み書きと一覧、許可されていない側の 403、設定にない共用領域の 404、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
 | `RunSpaceApiIntegrationTest` | 実行領域へ送る・受け取る 2 つのエンドポイント、送信先にファイルができ送信元が残ること、許可ルールがない 403、設定にない実行領域の 404、送信元がない 404、送信先が既にある 409、不正なパスの 400、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
+| `BackupApiIntegrationTest` | 退避の 3 つのエンドポイント、ファイルが同じ相対パスで移りディレクトリが残ること、`batch` からの実行領域の退避、他の機能ID の実行領域と使ってよくない共用領域の 403、設定にない共用領域・実行領域の 404、本文にパスが出ないこと（`@SpringBootTest` と MockMvc） |
 | `StartupValidationTest` | 起動時の検査（実行領域の設定の誤りを含む）、既定値、基底ディレクトリの作成（`ApplicationContextRunner`） |
 | `ApiExceptionHandlerTest` | 例外の変換の単独のテスト（403、束縛がないときの 500） |
 | `FileAccessArchTest` | ArchUnit のルールと、その例外 |

@@ -64,11 +64,11 @@
 
 ### Step 7: 文書（FR9.1）
 
-- [ ] `docs/specification.md`：公開 API（第 3 章）に `backup` を足し、操作の仕様（第 5 章に退避の節：対象、権限、退避先と名前、移し方、除外、別のファイルシステム、失敗と例外）を書く。受け入れ基準（第 10 章）に退避の項目を足す。
-- [ ] `docs/design-notes.md`：退避の設計判断（既存の `move` を使わない理由、ディレクトリを残す理由、戻さない理由、時計を公開しない理由、退避先を領域の中に置く理由）を足す。
-- [ ] `README.md`：機能の一覧と使い方に退避を足す。
-- [ ] `docs/guide/`：退避のレシピ（`docs/guide/recipes/backup.md`）を足し、ガイドの目次（`docs/guide/README.md`）とトラブルシューティング（退避の拒否と失敗）に足す。
-- [ ] `examples/spring-boot-sample/README.md`：退避の API と接頭辞 `batch` を足す。
+- [x] `docs/specification.md`：公開 API（第 3 章）に `backup` を足し、操作の仕様（第 5 章に退避の節：対象、権限、退避先と名前、移し方、除外、別のファイルシステム、失敗と例外）を書く。受け入れ基準（第 10 章）に退避の項目を足す。
+- [x] `docs/design-notes.md`：退避の設計判断（既存の `move` を使わない理由、ディレクトリを残す理由、戻さない理由、時計を公開しない理由、退避先を領域の中に置く理由）を足す。
+- [x] `README.md`：機能の一覧と使い方に退避を足す。
+- [x] `docs/guide/`：退避のレシピ（`docs/guide/recipes/backup.md`）を足し、ガイドの目次（`docs/guide/README.md`）とトラブルシューティング（退避の拒否と失敗）に足す。
+- [x] `examples/spring-boot-sample/README.md`：退避の API と接頭辞 `batch` を足す。
 
 ### Step 8: 文書（FR9.2・FR9.3）
 

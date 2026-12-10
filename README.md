@@ -212,6 +212,7 @@ ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_BATCH")
 | `listFiles` | 可 | 可 | 可 | 可 | 現在の機能IDとの間に（向きを問わず）許可ルールがあれば可 | 不可 |
 | 読み書き・ディレクトリ作成・削除 | 可 | 可 | 可 | 可 | 不可 | 不可 |
 | `copy` / `move` | 可 | 可 | 可 | 可 | 現在の機能IDの許可ルールがあれば可（どちらかが自領域であること。一時領域と使ってよい共用領域は現在の機能ID、実行領域は持ち主の機能IDとして判定） | 不可 |
+| `backup`（領域の退避） | 可 | 不可 | 可 | 可 | 不可（許可ルールがあっても） | 不可 |
 
 「自分の実行領域」は、持ち主が現在の機能IDで、実行識別名を束縛していないか、束縛した実行識別名と等しい実行領域です。
 
@@ -280,6 +281,28 @@ String baseName = report.baseName();           // "report"
 - `readAllBytes` で読めるのは `Integer.MAX_VALUE - 8` バイトまでです。超えるファイルは読まずに `SpaceIoException` になります。大きなファイルは `newInputStream` で読んでください。
 - `write` は、copy と同じく `.filespace-tmp-` で始まる一時名に書いてから付け替えるので、書きかけの内容が最終名で見えることはありません。`overwrite=true` の置き換えではファイルの実体が新しくなり、既存のファイルの権限・所有者・ほかのハードリンクは引き継ぎません。
 - 拡張子は最後のドットより後ろです。`archive.tar.gz` は `gz`、`.hidden` と `a.` は拡張子なし（`baseName()` は名前そのもの）です。大文字小文字は変えません。
+
+### 領域の退避（履歴バックアップ）
+
+`backup(space)` は、領域の中身を、領域ルートの直下の `backup/<日時>/` へ同じ相対パスで移します。次の処理の前に、前回の入出力を退避しておく場面で使います。
+
+```java
+ScopedValue.where(ExecutionContext.FUNCTION_ID, "FUNC_INGEST").run(() -> {
+    try (FileSpaceManager manager = spaces.openManager()) {
+        SpacePath saved = manager.backup(manager.currentSpace()); // FUNC_INGEST:/backup/2026-12-10_153012345
+        for (SpaceEntry entry : manager.listFiles(saved)) {       // 退避先は普通のディレクトリとして扱える
+            ...
+        }
+    }
+});
+```
+
+- `<日時>` は、退避を始めた時刻をサーバーの既定のタイムゾーンで `yyyy-MM-dd_HHmmssSSS` の形にしたものです。
+- ディレクトリは元にも残ります（中は空になります）。ファイル・シンボリックリンク（リンクそのもの）・特殊ファイルは、その項目そのものが移ります。
+- ルートの直下の `backup` と、`.filespace-tmp-` で始まる名前の項目は移しません。
+- 退避できるのは自領域（自分の機能ID領域・使ってよい共用領域・自分の実行領域）だけです。他の機能IDの領域は、許可ルールがあっても退避できません。一時領域は退避できません。
+- 途中で失敗すると、そこで止めて `SpaceIoException` を投げます。移した分は元に戻しません（例外の文に退避先が載ります）。
+- 古い退避は、`listFiles` と `delete` で消してください。
 
 ### 注意
 
