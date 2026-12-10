@@ -60,7 +60,7 @@
 
 ### Step 6: ビルド全体
 
-- [ ] `./gradlew build`（ライセンスヘッダ・Error Prone・NullAway・`-Xlint:all -Werror` を含む。NFR4）と、事例の `build` を通す。
+- [x] `./gradlew build`（ライセンスヘッダ・Error Prone・NullAway・`-Xlint:all -Werror` を含む。NFR4）と、事例の `build` を通す。
 
 ### Step 7: 文書（FR9.1）
 
