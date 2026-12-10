@@ -34,10 +34,14 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -64,16 +68,26 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
     /** {@link #readAllBytes} で読み込める大きさの上限（バイト）。JDK の配列の実質の上限に合わせる。 */
     static final int MAX_READ_BYTES = Integer.MAX_VALUE - 8;
 
+    /** 退避先をまとめる、領域ルートの直下のディレクトリの名前。 */
+    static final String BACKUP_DIR = "backup";
+
+    /** 退避先の名前の形（{@code yyyy-MM-dd_HHmmssSSS}。0 埋め）。 */
+    private static final DateTimeFormatter BACKUP_NAME_FORMAT =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd_HHmmssSSS", Locale.ROOT);
+
     private final FileSpaces spaces;
     private final AtomicMover mover;
     private final LinkCreator linkCreator;
+    /** 退避の時刻を取る時計。 */
+    private final Clock clock;
     private final Map<String, Path> issuedTemps = new LinkedHashMap<>();
     private boolean closed;
 
-    DefaultFileSpaceManager(FileSpaces spaces, AtomicMover mover, LinkCreator linkCreator) {
+    DefaultFileSpaceManager(FileSpaces spaces, AtomicMover mover, LinkCreator linkCreator, Clock clock) {
         this.spaces = Objects.requireNonNull(spaces, "spaces");
         this.mover = Objects.requireNonNull(mover, "mover");
         this.linkCreator = Objects.requireNonNull(linkCreator, "linkCreator");
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     // ---- 領域 ----
@@ -436,6 +450,228 @@ final class DefaultFileSpaceManager implements FileSpaceManager {
         } catch (IOException e) {
             throw new SpaceIoException("移動（元の削除段階）に失敗しました。宛先は残しています: "
                     + source + " -> " + target, e);
+        }
+    }
+
+    // ---- 退避 ----
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>判定（閉じたか → null → 一時領域 → 自領域か → 領域ルート）は、ファイルシステムに触れる前に済ませる。
+     * 自領域の判定と拒否の文は、直接操作（{@link #requireDirect}）と同じものを使い、許可ルールは見ない。
+     *
+     * <p>既存の {@link #move} は使わない。{@code move} は領域ルートを送信元にできず、ディレクトリを配下ごと移し、
+     * 配下のリンクと予約名を拒否するため、退避の決まりと合わない。
+     */
+    @Override
+    public SpacePath backup(Space space) {
+        ensureOpen();
+        Objects.requireNonNull(space, "space");
+        if (space instanceof TempSpace temp) {
+            throw new SpaceAccessDeniedException("一時領域は退避できません: " + temp.id());
+        }
+        if (!isOwn(space)) {
+            if (space instanceof SharedSpace shared) {
+                throw new SpaceAccessDeniedException(deniedShared(shared));
+            }
+            if (space instanceof RunSpace run && isSameFunctionOtherRun(run)) {
+                throw new SpaceAccessDeniedException(deniedRun(run));
+            }
+            throw new SpaceAccessDeniedException("自領域ではないため退避できません: " + space.id());
+        }
+        Path root = rootOf(space);
+
+        // 退避先の準備。ここで失敗した場合は、項目を 1 つも移していない
+        Path backupRoot = root.resolve(BACKUP_DIR);
+        prepareBackupRoot(backupRoot, space.path(BACKUP_DIR));
+        // 時刻は 1 回だけ取る
+        String name = BACKUP_NAME_FORMAT.format(LocalDateTime.now(clock));
+        SpacePath destination = space.path(BACKUP_DIR + "/" + name);
+        Path dest = backupRoot.resolve(name);
+        try {
+            // 「なければ作る」1 回の操作で作る（確認と作成を分けない）
+            Files.createDirectory(dest);
+        } catch (FileAlreadyExistsException e) {
+            throw new SpaceIoException("退避先が既にあります: " + destination, e);
+        } catch (IOException e) {
+            throw new SpaceIoException("退避先を作れません: " + destination, e);
+        }
+
+        // 移す。途中で失敗したら止めて、移した分は戻さない
+        try {
+            moveTree(root, backupRoot, dest);
+        } catch (IOException e) {
+            throw new SpaceIoException(failedMidway(destination), e);
+        } catch (SpaceIoException e) {
+            // コピーのフォールバックの後始末の失敗など。文を退避の失敗にそろえ、原因の I/O 例外を引き継ぐ
+            throw new SpaceIoException(failedMidway(destination), e.getCause());
+        }
+        return destination;
+    }
+
+    /** 途中の失敗の文。実パスは書かず、退避先を {@link SpacePath} の形で示す。 */
+    private static String failedMidway(SpacePath destination) {
+        return "退避の途中で失敗しました。移した分は元に戻していません。退避先: " + destination;
+    }
+
+    /**
+     * 領域ルートの直下の {@code backup} を用意する。リンクをたどらずに調べ、ディレクトリでなければ失敗する。
+     * なければディレクトリとして作る。作ろうとしたときに別の主体が先に作っていた場合は、調べ直してディレクトリなら使う。
+     *
+     * @param backupRoot {@code backup} の実パス
+     * @param backupRootPath {@code backup} の {@link SpacePath}（メッセージ用）
+     */
+    private static void prepareBackupRoot(Path backupRoot, SpacePath backupRootPath) {
+        if (isExistingBackupRoot(backupRoot, backupRootPath)) {
+            return;
+        }
+        try {
+            Files.createDirectory(backupRoot);
+        } catch (FileAlreadyExistsException e) {
+            if (!isExistingBackupRoot(backupRoot, backupRootPath)) {
+                throw new SpaceIoException("backup ディレクトリを作れません: " + backupRootPath, e);
+            }
+        } catch (IOException e) {
+            throw new SpaceIoException("backup ディレクトリを作れません: " + backupRootPath, e);
+        }
+    }
+
+    /**
+     * 領域ルートの直下の {@code backup} が、ディレクトリとしてあれば true、なければ false を返す。リンクはたどらない。
+     *
+     * @throws SpaceIoException ディレクトリでないもの（ファイル・シンボリックリンク・特殊ファイル）がある場合
+     *     （原因 {@link NotDirectoryException}）、または調べられない場合
+     */
+    private static boolean isExistingBackupRoot(Path backupRoot, SpacePath backupRootPath) {
+        BasicFileAttributes attrs;
+        try {
+            attrs = Files.readAttributes(backupRoot, BasicFileAttributes.class, NOFOLLOW);
+        } catch (NoSuchFileException e) {
+            return false;
+        } catch (IOException e) {
+            throw new SpaceIoException("backup ディレクトリを調べられません: " + backupRootPath, e);
+        }
+        if (!attrs.isDirectory()) {
+            throw new SpaceIoException("領域ルートの直下の backup がディレクトリではないため退避できません: " + backupRootPath,
+                    new NotDirectoryException(backupRoot.toString()));
+        }
+        return true;
+    }
+
+    /**
+     * 退避の本体。root の配下を、シンボリックリンクをたどらずに深さ優先で歩き、各項目を dest の同じ相対パスへ写す。
+     *
+     * <p>ディレクトリは、dest に同じ相対パスのディレクトリを（既定の属性で）作ってから中に入り、元は残す。中に入る前に
+     * 作るので、移す先の親ディレクトリは必ずある。それ以外の項目は {@link #moveItem} で移す。領域ルートの直下の
+     * {@code backup} と、予約接頭辞で始まる名前の項目は、移さず、中にも入らない。名前の検査（{@link SpacePath} への
+     * 変換）はしない。歩く順番は決めない。
+     *
+     * @param root 領域ルートの実パス
+     * @param backupRoot 領域ルートの直下の {@code backup} の実パス
+     * @param dest 退避先の実パス（作成済み）
+     * @throws IOException 歩けない、ディレクトリを作れない、または移せない場合（そこで止める）
+     */
+    private void moveTree(Path root, Path backupRoot, Path dest) throws IOException {
+        Files.walkFileTree(root, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                if (dir.equals(root)) {
+                    return FileVisitResult.CONTINUE;
+                }
+                if (isBackupRoot(root, backupRoot, dir) || isReservedEntry(dir)) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                Files.createDirectory(dest.resolve(root.relativize(dir)));
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                if (file.equals(backupRoot) || isReservedEntry(file)) {
+                    return FileVisitResult.CONTINUE;
+                }
+                moveItem(file, dest.resolve(root.relativize(file)), attrs);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    /**
+     * dir が領域ルートの直下の {@code backup} か。大文字小文字を区別しないファイルシステム（macOS・Windows）では、
+     * {@code Backup} のような名前で同じディレクトリが見えるので、領域ルートの直下の要素に限って実体が同じかも確かめる。
+     */
+    private static boolean isBackupRoot(Path root, Path backupRoot, Path dir) throws IOException {
+        if (dir.equals(backupRoot)) {
+            return true;
+        }
+        Path name = dir.getFileName();
+        return root.equals(dir.getParent()) && name != null && name.toString().equalsIgnoreCase(BACKUP_DIR)
+                && Files.isSameFile(dir, backupRoot);
+    }
+
+    /** 名前が予約接頭辞で始まるか（大文字小文字は区別しない）。 */
+    private static boolean isReservedEntry(Path path) {
+        Path name = path.getFileName();
+        return name != null && SpacePathSupport.isReservedName(name.toString());
+    }
+
+    /**
+     * 退避で、ディレクトリ以外の項目そのものを target へ移す。
+     *
+     * <p>まず {@link AtomicMover} で移す。アトミックに移動できない（{@link AtomicMoveNotSupportedException}）場合だけ、
+     * 次のとおり切り替える。
+     * <ul>
+     *   <li>{@link SpacePath} で表せない名前の項目：失敗</li>
+     *   <li>通常のファイル：一時名を経由してコピーし（{@link #copyAtomically}。書きかけを見せない）、元を消す</li>
+     *   <li>シンボリックリンク：同じリンク先を指すリンクを作り、元のリンクを消す。リンク先には触れない</li>
+     *   <li>それ以外（特殊ファイル）：失敗</li>
+     * </ul>
+     * コピーの後に元を消せなかった場合は、その項目が退避先と元の両方に残る。
+     *
+     * @param source 移す項目
+     * @param target 退避先での名前（親ディレクトリは作成済み）
+     * @param attrs source の属性（リンクをたどらずに読んだもの）
+     * @throws IOException 移せない場合
+     */
+    private void moveItem(Path source, Path target, BasicFileAttributes attrs) throws IOException {
+        AtomicMoveNotSupportedException unsupported;
+        try {
+            mover.move(source, target);
+            return;
+        } catch (AtomicMoveNotSupportedException e) {
+            unsupported = e; // 別ファイルシステム：種類ごとに切り替える
+        }
+        Path name = source.getFileName();
+        if (name == null || !isRepresentableName(name.toString())) {
+            throw notMovable(source, target, "パスの規則で表せない名前の項目は、別のファイルシステムへは移せません", unsupported);
+        }
+        if (attrs.isSymbolicLink()) {
+            Files.createSymbolicLink(target, Files.readSymbolicLink(source));
+            Files.delete(source);
+        } else if (attrs.isRegularFile()) {
+            copyAtomically(source, target);
+            Files.delete(source);
+        } else {
+            throw notMovable(source, target, "特殊ファイルは、別のファイルシステムへは移せません", unsupported);
+        }
+    }
+
+    /** 別のファイルシステムへ移せない種類の項目の失敗。アトミックに移動できなかった例外を suppressed に加える。 */
+    private static FileSystemException notMovable(Path source, Path target, String reason,
+            AtomicMoveNotSupportedException unsupported) {
+        FileSystemException e = new FileSystemException(source.toString(), target.toString(), reason);
+        e.addSuppressed(unsupported);
+        return e;
+    }
+
+    /** 名前（1 要素）が {@link SpacePath} の規則で表せるか。 */
+    private static boolean isRepresentableName(String name) {
+        try {
+            SpacePathSupport.validate(name);
+            return true;
+        } catch (InvalidSpacePathException e) {
+            return false;
         }
     }
 

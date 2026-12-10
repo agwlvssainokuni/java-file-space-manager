@@ -24,6 +24,8 @@ import cherry.filespace.config.SpaceDefinition;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -183,7 +185,22 @@ public final class FileSpaces {
 
     /** テスト用：アトミックな移動とハードリンクの作成を差し替えたマネージャを作る。 */
     FileSpaceManager openManager(AtomicMover mover, LinkCreator linkCreator) {
-        return new DefaultFileSpaceManager(this, mover, linkCreator);
+        // 標準の時計：サーバーの既定のタイムゾーンの時計（Clock.systemDefaultZone() と同じもの）
+        return openManager(mover, linkCreator, Clock.system(ZoneId.systemDefault()));
+    }
+
+    /** テスト用：退避（{@link FileSpaceManager#backup}）の時刻を取る時計を差し替えたマネージャを作る。 */
+    FileSpaceManager openManager(Clock clock) {
+        return openManager(AtomicMover.DEFAULT, LinkCreator.DEFAULT, clock);
+    }
+
+    /**
+     * テスト用：アトミックな移動・ハードリンクの作成・退避の時計を差し替えたマネージャを作る。
+     *
+     * <p>標準の時計は、サーバーの既定のタイムゾーンの時計である。利用側から時計やタイムゾーンを選ぶ方法は設けない。
+     */
+    FileSpaceManager openManager(AtomicMover mover, LinkCreator linkCreator, Clock clock) {
+        return new DefaultFileSpaceManager(this, mover, linkCreator, clock);
     }
 
     /**

@@ -26,15 +26,15 @@
 
 ### Step 2: 退避の操作 — 実装（FR1〜FR7・BR1.1〜BR7.1）
 
-- [ ] `FileSpaceManager` に `SpacePath backup(Space space)` を足し、Javadoc に、対象の領域、退避先と名前の形、移し方（ディレクトリは残す、それ以外は移す、リンクはたどらない）、除外するもの、権限、例外（`SpaceAccessDeniedException`・`SpaceIoException` とそれぞれの場合）、途中の失敗で戻さないこと、排他を取らないことを書く（BR1.1）。
-- [ ] `DefaultFileSpaceManager` に時計（`java.time.Clock`）を持たせ、`backup` を実装する。
+- [x] `FileSpaceManager` に `SpacePath backup(Space space)` を足し、Javadoc に、対象の領域、退避先と名前の形、移し方（ディレクトリは残す、それ以外は移す、リンクはたどらない）、除外するもの、権限、例外（`SpaceAccessDeniedException`・`SpaceIoException` とそれぞれの場合）、途中の失敗で戻さないこと、排他を取らないことを書く（BR1.1）。
+- [x] `DefaultFileSpaceManager` に時計（`java.time.Clock`）を持たせ、`backup` を実装する。
   - 判定（WF1）：`ensureOpen`（BR4.5）→ null の検査（BR1.1）→ 一時領域の拒否（BR4.4）→ 自領域の判定と拒否の文（既存の `isOwn`・`deniedShared`・`deniedRun` を使う。BR4.1・BR4.2）→ `rootOf`（BR4.3）。ここまでファイルシステムに触れない。
   - 準備（WF2）：ルート直下の `backup` をリンクをたどらずに調べ、ディレクトリでなければ `SpaceIoException`（原因 `NotDirectoryException`。BR6.2）。なければ作る（BR1.4）。時計から時刻を 1 回だけ取り、`yyyy-MM-dd_HHmmssSSS` にする（BR1.2・BR5.1）。退避先を `Files.createDirectory` で作り、既にあれば `SpaceIoException`（原因 `FileAlreadyExistsException`。BR6.1）。
   - 移す（WF3）：`Files.walkFileTree` でリンクをたどらずに歩く。ルートの直下の `backup` と予約名（`SpacePathSupport.isReservedName`）は飛ばす（BR3.1・BR3.2）。ディレクトリは退避先に作ってから入る（既定の属性。BR2.2）。それ以外は `AtomicMover` で移し（BR2.1・BR2.3〜BR2.5）、`AtomicMoveNotSupportedException` のときだけ、規則で表せない名前と特殊ファイルは失敗、通常のファイルは既存の `copyAtomically` でコピーしてから元を消す、シンボリックリンクは同じリンク先のリンクを作ってから元を消す（BR2.6）。
   - 途中の失敗（WF4）：止めて、「退避の途中で失敗しました。移した分は元に戻していません。退避先: <SpacePath>」の `SpaceIoException` を、原因の `IOException` 付きで投げる（BR6.3）。文に実パスを書かない（BR6.5）。
   - 完了（WF5）：`space.path("backup/" + 名前)` を返す。空の領域でも同じ（BR1.3・BR6.4）。
   - `backup` に関わる特別扱いを、既存の操作には入れない（BR7.1）。
-- [ ] `FileSpaces` の `openManager` に時計を渡す経路を足す。公開の `openManager()` は既定のタイムゾーンの時計（`Clock.systemDefaultZone()`）を使う。パッケージ内に、時計を渡せる多重定義を足す（既存の `AtomicMover`・`LinkCreator` の多重定義と並べる。BR5.2）。
+- [x] `FileSpaces` の `openManager` に時計を渡す経路を足す。公開の `openManager()` は既定のタイムゾーンの時計（`Clock.systemDefaultZone()`）を使う。パッケージ内に、時計を渡せる多重定義を足す（既存の `AtomicMover`・`LinkCreator` の多重定義と並べる。BR5.2）。
 
 ### Step 3: 退避の操作 — テスト（NFR1〜NFR3・NFR6）
 
