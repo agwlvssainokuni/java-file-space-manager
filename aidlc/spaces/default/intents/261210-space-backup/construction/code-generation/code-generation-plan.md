@@ -38,11 +38,11 @@
 
 ### Step 3: 退避の操作 — テスト（NFR1〜NFR3・NFR6）
 
-- [ ] `src/test/java/cherry/filespace/BackupStructureTest` を足す（unit-test-instructions.md の表のとおり。FR1・FR2.1〜FR2.5・FR3・FR6.4・FR7）。
-- [ ] `src/test/java/cherry/filespace/BackupAccessTest` を足す（FR4・NFR6）。
-- [ ] `src/test/java/cherry/filespace/BackupFailureTest` を足す（FR1.2・FR2.2 の属性・FR2.6・FR5・FR6.1〜FR6.3・NFR6）。別のファイルシステムは `SpaceTestSupport.CROSS_FS`、途中の失敗は特定の項目で失敗する `AtomicMover`、時刻は `Clock.fixed` で模擬する。
-- [ ] リンク・FIFO・規則で表せない名前・POSIX の権限を使うテストは、作れない環境では `assumeTrue` で飛ばす（NFR2）。
-- [ ] この 3 つのテストクラスと、ライブラリ全体のテスト（既存の 387 件を含む。NFR1）を走らせる。
+- [x] `src/test/java/cherry/filespace/BackupStructureTest` を足す（unit-test-instructions.md の表のとおり。FR1・FR2.1〜FR2.5・FR3・FR6.4・FR7）。
+- [x] `src/test/java/cherry/filespace/BackupAccessTest` を足す（FR4・NFR6）。
+- [x] `src/test/java/cherry/filespace/BackupFailureTest` を足す（FR1.2・FR2.2 の属性・FR2.6・FR5・FR6.1〜FR6.3・NFR6）。別のファイルシステムは `SpaceTestSupport.CROSS_FS`、途中の失敗は特定の項目で失敗する `AtomicMover`、時刻は `Clock.fixed` で模擬する。
+- [x] リンク・FIFO・規則で表せない名前・POSIX の権限を使うテストは、作れない環境では `assumeTrue` で飛ばす（NFR2）。
+- [x] この 3 つのテストクラスと、ライブラリ全体のテスト（既存の 387 件を含む。NFR1）を走らせる。
 
 ### Step 4: 事例 — 実装（FR8・BR8.1〜BR8.5）
 
