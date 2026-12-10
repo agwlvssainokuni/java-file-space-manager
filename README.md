@@ -347,9 +347,9 @@ includeBuild("../java-file-space-manager")
 ```kotlin
 // build.gradle.kts（利用側）
 dependencies {
-    implementation("cherry.filespace:java-file-space-manager:0.2.0")
+    implementation("cherry.filespace:java-file-space-manager:0.3.0")
     // ArchUnit（archunit-junit5）も一緒に入る
-    testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.2.0"))
+    testImplementation(testFixtures("cherry.filespace:java-file-space-manager:0.3.0"))
 }
 ```
 

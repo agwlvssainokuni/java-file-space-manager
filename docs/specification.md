@@ -1085,7 +1085,7 @@ NullPointerException                 null の引数（一部）
 |---|---|
 | Java | Java 25（Gradle のツールチェーンで指定） |
 | ビルド | Gradle Wrapper（`gradlew`）。プラグインは `java-library`、`java-test-fixtures`、`net.ltgt.errorprone`、`com.diffplug.spotless`、`jacoco` |
-| 座標 | `cherry.filespace:java-file-space-manager:0.2.0`（`group = "cherry.filespace"`、`version = "0.2.0"`、`rootProject.name = "java-file-space-manager"`） |
+| 座標 | `cherry.filespace:java-file-space-manager:0.3.0`（`group = "cherry.filespace"`、`version = "0.3.0"`、`rootProject.name = "java-file-space-manager"`） |
 | 実行時の依存 | JSpecify（`org.jspecify:jspecify:1.0.1`）だけ。`api` で依存する |
 | `testFixtures` の依存 | ArchUnit（`com.tngtech.archunit:archunit-junit5:1.5.1`）を `testFixturesApi` で依存する |
 | コンパイル時だけの依存 | Error Prone（`error_prone_core:2.53.0`）、NullAway（`nullaway:0.14.4`） |
