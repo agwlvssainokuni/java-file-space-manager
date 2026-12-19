@@ -54,7 +54,7 @@ repositories {
 dependencies {
     api("org.jspecify:jspecify:1.0.1")
 
-    errorprone("com.google.errorprone:error_prone_core:2.53.0")
+    errorprone("com.google.errorprone:error_prone_core:2.54.0")
     errorprone("com.uber.nullaway:nullaway:0.14.4")
 
     testFixturesApi("com.tngtech.archunit:archunit-junit5:1.5.1")
