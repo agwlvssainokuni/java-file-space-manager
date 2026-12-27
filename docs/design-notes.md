@@ -566,7 +566,7 @@ Error Prone（NullAway 以外の標準チェック）は、本体・`testFixture
 | `javaProbe` | `src/test/resources/nullaway-probe/**/*.java`（NullAway の確認用ソース。リソースなので Java のソースセットに入らない） |
 | `kotlinGradle` | ルートの `*.gradle.kts`（`build.gradle.kts`、`settings.gradle.kts`） |
 
-対象外：Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/**`。第三者のヘッダがある）、Markdown、`LICENSE`、`.gitignore`、`.idea/**`。
+対象外：Gradle 自身のファイル（`gradlew`、`gradlew.bat`、`gradle/wrapper/**`。第三者のヘッダがある）、Markdown、`LICENSE`、`.gitignore`。
 
 **区切り**：Spotless は、区切り（正規表現）に当たる最初の行より前を「ヘッダ」とみなし、定義のヘッダに置き換える。そのため、本文の最初の行が必ず区切りに当たるようにする。
 
