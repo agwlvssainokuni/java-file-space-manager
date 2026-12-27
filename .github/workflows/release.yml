@@ -97,7 +97,6 @@ jobs:
       # 説明文は .github/release-notes.md のひな形から作る。@CHANGES@ の行はタグの注釈（このリリースの変更点）に
       # 置き換え、その後ろに前のタグとの比較のリンクを自動で付ける。
       # 依存の座標は build.gradle.kts から取り出す（Dependabot が版を上げても説明文がずれないように）。
-      # 0.x の間はプレリリースとして出す。
       - name: リリースの作成
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,14 +120,9 @@ jobs:
           awk -v changes="${RUNNER_TEMP}/changes.md" \
               '$0 == "@CHANGES@" { while ((getline line < changes) > 0) print line; next } { print }' \
               "${RUNNER_TEMP}/template.md" > "${RUNNER_TEMP}/release-notes.md"
-          prerelease=()
-          case "${TAG}" in
-            v0.*) prerelease=(--prerelease) ;;
-          esac
           gh release create "${TAG}" \
             --verify-tag \
             --title "${TAG}" \
             --notes-file "${RUNNER_TEMP}/release-notes.md" \
             --generate-notes \
-            "${prerelease[@]}" \
             build/libs/*.jar build/libs/SHA256SUMS
