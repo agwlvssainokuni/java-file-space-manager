@@ -10,7 +10,7 @@
 
 ## 前提と構成
 
-- Java 25（ツールチェーン）、Spring Boot 4.2.0（Spring MVC）。
+- Java 25（ツールチェーン）、Spring Boot 4.2.1（Spring MVC）。
 - このディレクトリは、本体とは別の Gradle のビルドです。自前の Gradle Wrapper を持ち、本体は複合ビルド（`includeBuild("../..")`）で取り込みます。
 
 ```kotlin

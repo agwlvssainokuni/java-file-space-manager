@@ -1088,7 +1088,7 @@ NullPointerException                 null の引数（一部）
 | 座標 | `cherry.filespace:java-file-space-manager:0.3.0`（`group = "cherry.filespace"`、`version = "0.3.0"`、`rootProject.name = "java-file-space-manager"`） |
 | 実行時の依存 | JSpecify（`org.jspecify:jspecify:1.0.1`）だけ。`api` で依存する |
 | `testFixtures` の依存 | ArchUnit（`com.tngtech.archunit:archunit-junit5:1.5.1`）を `testFixturesApi` で依存する |
-| コンパイル時だけの依存 | Error Prone（`error_prone_core:2.53.0`）、NullAway（`nullaway:0.14.4`） |
+| コンパイル時だけの依存 | Error Prone（`error_prone_core:2.54.0`）、NullAway（`nullaway:0.14.4`） |
 | テスト | JUnit（`junit-bom:6.1.3`。JUnit Jupiter） |
 | ソースの文字コード | UTF-8 |
 
