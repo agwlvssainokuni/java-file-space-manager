@@ -1,6 +1,9 @@
 # java-file-space-manager
 
 [![CI](https://github.com/agwlvssainokuni/java-file-space-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/agwlvssainokuni/java-file-space-manager/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/agwlvssainokuni/java-file-space-manager)](https://github.com/agwlvssainokuni/java-file-space-manager/releases/latest)
+[![License](https://img.shields.io/github/license/agwlvssainokuni/java-file-space-manager)](LICENSE)
+[![Java 25+](https://img.shields.io/badge/Java-25%2B-blue)](#ビルドテスト計測)
 
 Web アプリとバッチアプリの両方から使える、**ディレクトリトラバーサル耐性を持ったファイル操作基盤**の概念検証（PoC）です。
 
